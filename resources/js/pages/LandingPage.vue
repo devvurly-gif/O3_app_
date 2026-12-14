@@ -1,7 +1,34 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import axios from 'axios'
 
 const currentLang = ref<'fr' | 'en'>('fr')
+
+interface Plan {
+  key: string
+  name: string
+  tagline: string
+  price_month: number
+  price_year: number
+  setup_fee: number
+  features: string[]
+  limits: { users?: number | null; pos_terminals?: number | null; storage_gb?: number | null }
+}
+
+// The prices shown are the ones billed (central admin, "Formules et prix").
+const plans = ref<Plan[]>([])
+const plansFailed = ref(false)
+
+onMounted(async () => {
+  try {
+    const { data } = await axios.get('/api/central/register/plans')
+    plans.value = data.plans
+  } catch {
+    plansFailed.value = true
+  }
+})
+
+const money = (value: number) => value.toLocaleString('fr-FR')
 
 // Build demo URL dynamically based on current domain
 // Landing page is always served from the central domain, so host = central domain
@@ -34,12 +61,6 @@ const t = {
       ctaSub: 'Aucune carte bancaire requise',
       demo: 'Voir la démo',
     },
-    stats: [
-      { value: '99.9%', label: 'Disponibilité', icon: 'server' },
-      { value: '<2min', label: 'Mise en route', icon: 'clock' },
-      { value: '256-bit', label: 'Chiffrement SSL', icon: 'lock' },
-      { value: '24/7', label: 'Support', icon: 'support' },
-    ],
     howItWorks: {
       title: 'Démarrez en 3 étapes simples',
       subtitle: 'Pas de complexité, pas d\'installation. Votre ERP est prêt en quelques minutes.',
@@ -56,72 +77,46 @@ const t = {
         { icon: 'sales', title: 'Gestion des Ventes', desc: 'Devis, Bons de commande, Bons de livraison, Factures — flux automatisé de bout en bout.' },
         { icon: 'purchase', title: 'Gestion des Achats', desc: 'Commandes fournisseurs, réception, contrôle qualité et rapprochement factures.' },
         { icon: 'stock', title: 'Gestion du Stock', desc: 'Multi-entrepôts, mouvements temps réel, transferts inter-dépôts, alertes de réapprovisionnement.' },
-        { icon: 'pos', title: 'Point de Vente (POS)', desc: 'Caisse tactile, gestion des sessions, tickets, multi-terminaux. Fonctionne hors-ligne.' },
+        { icon: 'pos', title: 'Point de Vente (POS)', desc: 'Caisse tactile, gestion des sessions, tickets, multi-terminaux.' },
         { icon: 'invoice', title: 'Facturation & Paiements', desc: 'Factures conformes, suivi des paiements, relances automatiques, gestion des crédits clients.' },
         { icon: 'report', title: 'Rapports & Analyses', desc: 'Tableau de bord temps réel, chiffre d\'affaires, marges, top produits, export Excel.' },
         { icon: 'ecommerce', title: 'Boutique e-Commerce', desc: 'Créez et gérez votre site web e-commerce directement depuis la plateforme. Catalogue en ligne, commandes, paiements.' },
         { icon: 'messaging', title: 'WhatsApp & Email', desc: 'Restez en contact avec vos clients via WhatsApp et Email. Relances, confirmations de commande, promotions.' },
       ],
     },
-    testimonials: {
-      title: 'Ce que disent nos clients',
-      subtitle: 'Des entrepreneurs marocains qui nous font confiance au quotidien',
-      items: [
-        { name: 'Youssef El Mansouri', role: 'Gérant, TechnoShop Casablanca', text: 'O3 App a transformé ma gestion. Le POS est incroyablement rapide et la facturation automatique me fait gagner 2h par jour.', avatar: 'Y' },
-        { name: 'Fatima Zahra Bennani', role: 'Directrice, Bennani Import-Export', text: 'Enfin un ERP adapté au marché marocain ! La gestion des achats et du stock multi-dépôts est exactement ce qu\'il me fallait.', avatar: 'F' },
-        { name: 'Karim Tazi', role: 'Fondateur, Espace Déco Marrakech', text: 'Mise en place en 2 minutes, pas de serveur à gérer. Le support est réactif et en français. Je recommande à 100%.', avatar: 'K' },
-      ],
-    },
     pricing: {
       title: 'Tarifs simples et transparents',
-      subtitle: 'Choisissez le plan qui correspond à votre activité. Essai gratuit de 14 jours.',
-      plans: [
-        {
-          name: 'Starter',
-          price: '499',
-          period: 'MAD/mois',
-          desc: 'Idéal pour les petites entreprises',
-          features: ['Gestion des ventes complète', 'Gestion du stock', 'Sous-domaine gratuit', '500 emails/mois', '1 entrepôt', 'Support par email'],
-          cta: 'Commencer',
-          popular: false,
-          color: 'border-gray-200',
-        },
-        {
-          name: 'Business',
-          price: '999',
-          period: 'MAD/mois',
-          desc: 'Pour les entreprises en croissance',
-          features: ['Tout le plan Starter', 'Gestion des achats', 'Point de vente (POS)', 'Domaine personnalisé', '2000 emails/mois', '200 WhatsApp/mois', 'Multi-entrepôts', 'Support prioritaire'],
-          cta: 'Commencer',
-          popular: true,
-          color: 'border-orange-500',
-        },
-        {
-          name: 'Enterprise',
-          price: '1999',
-          period: 'MAD/mois',
-          desc: 'Solution complète sans limites',
-          features: ['Tout le plan Business', 'Module e-Commerce', 'WhatsApp illimité', 'Emails illimités', 'Domaine .ma personnalisé', 'Backup quotidien', 'Formation 2h incluse', 'Support téléphonique dédié'],
-          cta: 'Nous contacter',
-          popular: false,
-          color: 'border-gray-200',
-        },
-      ],
+      subtitle: 'Choisissez la formule qui correspond à votre activité. Essai gratuit de 14 jours.',
+      period: 'MAD HT / mois',
+      yearly: (price: string) => `ou ${price} MAD HT par an`,
+      setup: (price: string) => `Mise en service : ${price} MAD HT (une fois)`,
+      users: (n: number) => `${n} utilisateurs`,
+      terminals: (n: number) => `${n} terminaux de caisse`,
+      storage: (n: number) => `${n} Go de stockage`,
+      popular: 'Le plus choisi pour la caisse',
+      cta: 'Essayer gratuitement',
+      unavailable: 'Les tarifs ne peuvent pas être affichés pour le moment. Réessayez dans un instant.',
+      features: {
+        ventes: 'Ventes', achats: 'Achats', stock: 'Stock', tiers: 'Clients et fournisseurs', documents: 'Documents',
+        tresorerie: 'Trésorerie', multi_warehouse: 'Multi-entrepôts', price_lists: 'Listes de prix', reports: 'Rapports',
+        pos: 'Point de vente (caisse)', variants: 'Déclinaisons', imei: 'Suivi IMEI', ecom: 'Boutique en ligne',
+        ocr_import: 'Import automatique des factures', analytics: 'Analyses', paiement_bl: 'Paiement sur bon de livraison',
+      },
     },
     cta: {
       title: 'Prêt à digitaliser votre entreprise ?',
-      subtitle: 'Rejoignez les entreprises marocaines qui font confiance à O3 App pour gérer leur activité.',
+      subtitle: 'Testez O3 App avec vos propres produits, clients et factures.',
       button: 'Créer mon compte gratuitement',
       sub: '14 jours d\'essai gratuit — Aucun engagement',
     },
     footer: {
       desc: 'Solution ERP Cloud pour les entreprises marocaines. Ventes, Achats, Stock, POS — tout en un.',
       product: 'Produit',
-      links: ['Fonctionnalités', 'Tarifs', 'Sécurité', 'API'],
+      links: [['Fonctionnalités', '#features'], ['Tarifs', '#pricing']],
       support: 'Support',
-      supportLinks: ['Documentation', 'Formation', 'Contact', 'WhatsApp'],
+      supportLinks: [['Se connecter', '/login'], ['Essai gratuit', '/register']],
       legal: 'Légal',
-      legalLinks: ['CGU', 'Confidentialité', 'Mentions légales'],
+      legalLinks: [['CGU', '/legal/cgs'], ['Confidentialité', '/legal/privacy'], ['Mentions légales', '/legal/mentions']],
       copy: '2026 O3 App. Tous droits réservés. Fait avec amour au Maroc.',
     },
   },
@@ -158,72 +153,46 @@ const t = {
         { icon: 'sales', title: 'Sales Management', desc: 'Quotes, Orders, Delivery Notes, Invoices — fully automated end-to-end workflow.' },
         { icon: 'purchase', title: 'Purchase Management', desc: 'Supplier orders, receiving, quality control and invoice matching.' },
         { icon: 'stock', title: 'Inventory Management', desc: 'Multi-warehouse, real-time movements, inter-depot transfers, reorder alerts.' },
-        { icon: 'pos', title: 'Point of Sale (POS)', desc: 'Touch register, session management, tickets, multi-terminal. Works offline.' },
+        { icon: 'pos', title: 'Point of Sale (POS)', desc: 'Touch register, session management, tickets, multi-terminal.' },
         { icon: 'invoice', title: 'Invoicing & Payments', desc: 'Compliant invoices, payment tracking, auto-reminders, credit management.' },
         { icon: 'report', title: 'Reports & Analytics', desc: 'Real-time dashboard, revenue, margins, top products, Excel export.' },
         { icon: 'ecommerce', title: 'e-Commerce Website', desc: 'Create and manage your online store directly from the platform. Product catalog, orders, payments.' },
         { icon: 'messaging', title: 'WhatsApp & Email', desc: 'Stay in touch with your clients via WhatsApp and Email. Reminders, order confirmations, promotions.' },
       ],
     },
-    testimonials: {
-      title: 'What our clients say',
-      subtitle: 'Moroccan entrepreneurs who trust us every day',
-      items: [
-        { name: 'Youssef El Mansouri', role: 'Manager, TechnoShop Casablanca', text: 'O3 App transformed my management. The POS is incredibly fast and automatic invoicing saves me 2 hours a day.', avatar: 'Y' },
-        { name: 'Fatima Zahra Bennani', role: 'Director, Bennani Import-Export', text: 'Finally an ERP adapted to the Moroccan market! Purchase and multi-warehouse stock management is exactly what I needed.', avatar: 'F' },
-        { name: 'Karim Tazi', role: 'Founder, Espace Déco Marrakech', text: 'Setup in 2 minutes, no server to manage. Support is responsive and helpful. I recommend 100%.', avatar: 'K' },
-      ],
-    },
     pricing: {
       title: 'Simple, transparent pricing',
       subtitle: 'Choose the plan that fits your business. 14-day free trial included.',
-      plans: [
-        {
-          name: 'Starter',
-          price: '499',
-          period: 'MAD/mo',
-          desc: 'Perfect for small businesses',
-          features: ['Complete sales management', 'Inventory management', 'Free subdomain', '500 emails/month', '1 warehouse', 'Email support'],
-          cta: 'Get started',
-          popular: false,
-          color: 'border-gray-200',
-        },
-        {
-          name: 'Business',
-          price: '999',
-          period: 'MAD/mo',
-          desc: 'For growing businesses',
-          features: ['Everything in Starter', 'Purchase management', 'Point of Sale (POS)', 'Custom domain', '2000 emails/month', '200 WhatsApp/month', 'Multi-warehouse', 'Priority support'],
-          cta: 'Get started',
-          popular: true,
-          color: 'border-orange-500',
-        },
-        {
-          name: 'Enterprise',
-          price: '1999',
-          period: 'MAD/mo',
-          desc: 'Complete solution, no limits',
-          features: ['Everything in Business', 'e-Commerce module', 'Unlimited WhatsApp', 'Unlimited emails', 'Custom .ma domain', 'Daily backup', '2h training included', 'Dedicated phone support'],
-          cta: 'Contact us',
-          popular: false,
-          color: 'border-gray-200',
-        },
-      ],
+      period: 'MAD excl. VAT / month',
+      yearly: (price: string) => `or ${price} MAD excl. VAT per year`,
+      setup: (price: string) => `Setup: ${price} MAD excl. VAT (once)`,
+      users: (n: number) => `${n} users`,
+      terminals: (n: number) => `${n} point-of-sale terminals`,
+      storage: (n: number) => `${n} GB storage`,
+      popular: 'Most chosen for point of sale',
+      cta: 'Start free trial',
+      unavailable: 'Prices cannot be shown right now. Please try again shortly.',
+      features: {
+        ventes: 'Sales', achats: 'Purchases', stock: 'Inventory', tiers: 'Customers and suppliers', documents: 'Documents',
+        tresorerie: 'Cash management', multi_warehouse: 'Multi-warehouse', price_lists: 'Price lists', reports: 'Reports',
+        pos: 'Point of sale', variants: 'Product variants', imei: 'IMEI tracking', ecom: 'Online store',
+        ocr_import: 'Automatic invoice import', analytics: 'Analytics', paiement_bl: 'Payment on delivery note',
+      },
     },
     cta: {
       title: 'Ready to digitalize your business?',
-      subtitle: 'Join Moroccan businesses that trust O3 App to manage their operations.',
+      subtitle: 'Try O3 App with your own products, customers and invoices.',
       button: 'Create my free account',
       sub: '14-day free trial — No commitment',
     },
     footer: {
       desc: 'Cloud ERP solution for Moroccan businesses. Sales, Purchases, Inventory, POS — all in one.',
       product: 'Product',
-      links: ['Features', 'Pricing', 'Security', 'API'],
+      links: [['Features', '#features'], ['Pricing', '#pricing']],
       support: 'Support',
-      supportLinks: ['Documentation', 'Training', 'Contact', 'WhatsApp'],
+      supportLinks: [['Log in', '/login'], ['Free trial', '/register']],
       legal: 'Legal',
-      legalLinks: ['Terms', 'Privacy', 'Legal notice'],
+      legalLinks: [['Terms', '/legal/cgs'], ['Privacy', '/legal/privacy'], ['Legal notice', '/legal/mentions']],
       copy: '2026 O3 App. All rights reserved. Made with love in Morocco.',
     },
   },
@@ -234,6 +203,17 @@ const l = ref(t.fr)
 function switchLang(lang: 'fr' | 'en') {
   currentLang.value = lang
   l.value = t[lang]
+}
+
+function planLines(plan: Plan): string[] {
+  const p = l.value.pricing
+  const names = p.features as Record<string, string>
+  return [
+    plan.limits.users ? p.users(plan.limits.users) : '',
+    plan.limits.pos_terminals ? p.terminals(plan.limits.pos_terminals) : '',
+    plan.limits.storage_gb ? p.storage(plan.limits.storage_gb) : '',
+    ...plan.features.map((f) => names[f] ?? f),
+  ].filter(Boolean)
 }
 
 function getFeatureIcon(icon: string) {
@@ -249,8 +229,6 @@ function getFeatureIcon(icon: string) {
   }
   return icons[icon] || ''
 }
-
-const avatarColors = ['from-orange-500 to-amber-400', 'from-pink-500 to-rose-400', 'from-emerald-500 to-teal-400']
 const stepIcons = ['user-plus', 'cog', 'rocket']
 
 function getStepIcon(index: number) {
@@ -340,25 +318,6 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
               </a>
             </div>
             <p class="mt-4 text-sm text-gray-500">{{ l.hero.ctaSub }}</p>
-
-            <!-- Trust avatars -->
-            <div class="mt-8 flex items-center gap-3 justify-center lg:justify-start">
-              <div class="flex -space-x-3">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-amber-400 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white">M</div>
-                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-rose-400 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white">A</div>
-                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-400 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white">S</div>
-                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-400 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white">R</div>
-                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gray-600 to-gray-500 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white">+</div>
-              </div>
-              <div class="text-left">
-                <div class="flex items-center gap-1">
-                  <svg v-for="i in 5" :key="i" class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                </div>
-                <p class="text-xs text-gray-400 mt-0.5">{{ currentLang === 'fr' ? '+150 entreprises marocaines' : '+150 Moroccan businesses' }}</p>
-              </div>
-            </div>
           </div>
 
           <!-- Right: Dashboard Mockup Illustration -->
@@ -506,36 +465,6 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
                 <p class="text-xs text-gray-400">Boutique Atlas</p>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Stats Bar with Icons -->
-    <section class="py-10 bg-gray-900 border-y border-gray-800">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
-          <div v-for="stat in l.stats" :key="stat.label" class="text-center">
-            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gray-800 shadow-sm border border-gray-700 flex items-center justify-center">
-              <!-- Server -->
-              <svg v-if="stat.icon === 'server'" class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 17.25v-.228a4.5 4.5 0 00-.12-1.03l-2.268-9.64a3.375 3.375 0 00-3.285-2.602H7.923a3.375 3.375 0 00-3.285 2.602l-2.268 9.64a4.5 4.5 0 00-.12 1.03v.228m19.5 0a3 3 0 01-3 3H5.25a3 3 0 01-3-3m19.5 0a3 3 0 00-3-3H5.25a3 3 0 00-3 3m16.5 0h.008v.008h-.008v-.008zm-3 0h.008v.008h-.008v-.008z" />
-              </svg>
-              <!-- Clock -->
-              <svg v-if="stat.icon === 'clock'" class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <!-- Lock -->
-              <svg v-if="stat.icon === 'lock'" class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-              </svg>
-              <!-- Support -->
-              <svg v-if="stat.icon === 'support'" class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" />
-              </svg>
-            </div>
-            <p class="text-2xl font-bold text-white">{{ stat.value }}</p>
-            <p class="text-sm text-gray-400 mt-1">{{ stat.label }}</p>
           </div>
         </div>
       </div>
@@ -878,49 +807,6 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
       </div>
     </section>
 
-    <!-- Testimonials Section -->
-    <section class="py-24 px-4 sm:px-6 lg:px-8 bg-gray-950">
-      <div class="max-w-6xl mx-auto">
-        <div class="text-center mb-16">
-          <span class="inline-flex items-center px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-semibold rounded-full mb-4 border border-emerald-500/20">
-            {{ currentLang === 'fr' ? 'TEMOIGNAGES' : 'TESTIMONIALS' }}
-          </span>
-          <h2 class="text-3xl sm:text-4xl font-bold text-white">{{ l.testimonials.title }}</h2>
-          <p class="mt-4 text-lg text-gray-400 max-w-2xl mx-auto">{{ l.testimonials.subtitle }}</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div
-            v-for="(testimonial, idx) in l.testimonials.items"
-            :key="testimonial.name"
-            class="bg-gray-900 rounded-2xl border border-gray-800 p-8 hover:shadow-xl hover:shadow-orange-500/5 transition-all duration-300 relative"
-          >
-            <!-- Quote icon -->
-            <svg class="w-10 h-10 text-gray-700 mb-4" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10H14.017zM0 21v-7.391c0-5.704 3.731-9.57 8.983-10.609L9.978 5.151c-2.432.917-3.995 3.638-3.995 5.849h4V21H0z" />
-            </svg>
-            <p class="text-gray-400 leading-relaxed mb-6 text-sm">{{ testimonial.text }}</p>
-            <div class="flex items-center gap-4">
-              <!-- Avatar -->
-              <div :class="['w-12 h-12 rounded-full bg-gradient-to-br flex items-center justify-center text-white text-lg font-bold shadow-md', avatarColors[idx]]">
-                {{ testimonial.avatar }}
-              </div>
-              <div>
-                <p class="font-semibold text-white text-sm">{{ testimonial.name }}</p>
-                <p class="text-xs text-gray-500">{{ testimonial.role }}</p>
-              </div>
-            </div>
-            <!-- Stars -->
-            <div class="flex items-center gap-0.5 mt-4">
-              <svg v-for="i in 5" :key="i" class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Pricing Section -->
     <section id="pricing" class="py-24 px-4 sm:px-6 lg:px-8 bg-gray-900">
       <div class="max-w-6xl mx-auto">
@@ -931,62 +817,41 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
           <h2 class="text-3xl sm:text-4xl font-bold text-white">{{ l.pricing.title }}</h2>
           <p class="mt-4 text-lg text-gray-400 max-w-2xl mx-auto">{{ l.pricing.subtitle }}</p>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <p v-if="plansFailed" class="text-center text-gray-400">{{ l.pricing.unavailable }}</p>
+        <div v-else class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto items-start">
           <div
-            v-for="plan in l.pricing.plans"
-            :key="plan.name"
+            v-for="plan in plans"
+            :key="plan.key"
             :class="[
-              'relative bg-gray-800/50 rounded-2xl p-8 transition-all duration-300',
-              plan.popular ? 'border-2 border-orange-500 shadow-xl shadow-orange-500/10 scale-105 bg-gray-800' : 'border border-gray-700 hover:shadow-lg',
+              'relative rounded-2xl p-8 transition',
+              plan.key === 'pro' ? 'border-2 border-orange-500 shadow-xl shadow-orange-500/10 bg-gray-800' : 'border border-gray-700',
             ]"
           >
-            <span
-              v-if="plan.popular"
-              class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-orange-700 text-white text-xs font-bold rounded-full"
-            >
-              {{ currentLang === 'fr' ? 'Le plus populaire' : 'Most popular' }}
-            </span>
-
-            <!-- Plan icon -->
-            <div :class="['w-14 h-14 rounded-2xl flex items-center justify-center mb-4', plan.popular ? 'bg-orange-500/10' : 'bg-gray-700']">
-              <!-- Starter: single user -->
-              <svg v-if="plan.name === 'Starter'" :class="['w-7 h-7', plan.popular ? 'text-orange-500' : 'text-gray-400']" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-              </svg>
-              <!-- Business: building -->
-              <svg v-if="plan.name === 'Business'" :class="['w-7 h-7', plan.popular ? 'text-orange-500' : 'text-gray-400']" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-              </svg>
-              <!-- Enterprise: rocket -->
-              <svg v-if="plan.name === 'Enterprise'" :class="['w-7 h-7', plan.popular ? 'text-orange-500' : 'text-gray-400']" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.58-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-              </svg>
-            </div>
-
+            <span v-if="plan.key === 'pro'" class="absolute -top-3 left-8 px-3 py-1 text-xs font-semibold text-white bg-orange-700 rounded-full">{{ l.pricing.popular }}</span>
             <h3 class="text-xl font-bold text-white">{{ plan.name }}</h3>
-            <p class="text-sm text-gray-400 mt-1">{{ plan.desc }}</p>
-            <div class="mt-6 mb-6">
-              <span class="text-4xl font-extrabold text-white">{{ plan.price }}</span>
-              <span class="text-base text-gray-400 ml-1">{{ plan.period }}</span>
+            <p class="text-sm text-gray-400 mt-1">{{ plan.tagline }}</p>
+            <div class="mt-6">
+              <span class="text-4xl font-extrabold text-white">{{ money(plan.price_month) }}</span>
+              <span class="text-base text-gray-400 ml-1">{{ l.pricing.period }}</span>
             </div>
-            <ul class="space-y-3 mb-8">
-              <li v-for="f in plan.features" :key="f" class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <p class="mt-1 text-sm text-gray-400">{{ l.pricing.yearly(money(plan.price_year)) }}</p>
+            <p v-if="plan.setup_fee" class="mt-1 text-sm text-gray-400">{{ l.pricing.setup(money(plan.setup_fee)) }}</p>
+            <ul class="space-y-3 my-8">
+              <li v-for="line in planLines(plan)" :key="line" class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>
-                <span class="text-sm text-gray-300">{{ f }}</span>
+                <span class="text-sm text-gray-300">{{ line }}</span>
               </li>
             </ul>
             <a
               href="/register"
               :class="[
                 'block text-center w-full py-3 text-sm font-semibold rounded-xl transition',
-                plan.popular
-                  ? 'bg-orange-700 text-white hover:bg-orange-800 shadow-lg shadow-orange-500/25'
-                  : 'bg-gray-700 text-gray-200 hover:bg-gray-600',
+                plan.key === 'pro' ? 'bg-orange-700 text-white hover:bg-orange-800' : 'bg-gray-700 text-gray-200 hover:bg-gray-600',
               ]"
             >
-              {{ plan.cta }}
+              {{ l.pricing.cta }}
             </a>
           </div>
         </div>
@@ -1006,16 +871,6 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
         </svg>
       </div>
       <div class="max-w-3xl mx-auto text-center relative z-10">
-        <!-- Floating avatars around CTA -->
-        <div class="flex justify-center mb-8">
-          <div class="flex -space-x-4">
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-bold ring-4 ring-gray-700/50">H</div>
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center text-white font-bold ring-4 ring-gray-700/50">N</div>
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center text-white font-bold ring-4 ring-gray-700/50">L</div>
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white font-bold ring-4 ring-gray-700/50">O</div>
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-gray-400 to-gray-500 flex items-center justify-center text-white font-bold ring-4 ring-gray-700/50">Z</div>
-          </div>
-        </div>
 
         <h2 class="text-3xl sm:text-4xl font-bold text-white">{{ l.cta.title }}</h2>
         <p class="mt-4 text-lg text-gray-300">{{ l.cta.subtitle }}</p>
@@ -1051,21 +906,21 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
           <div>
             <h4 class="text-sm font-semibold text-white mb-4">{{ l.footer.product }}</h4>
             <ul class="space-y-2">
-              <li v-for="link in l.footer.links" :key="link"><a href="#" class="text-sm hover:text-white transition">{{ link }}</a></li>
+              <li v-for="[label, href] in l.footer.links" :key="href"><a :href="href" class="text-sm hover:text-white transition">{{ label }}</a></li>
             </ul>
           </div>
           <!-- Support -->
           <div>
             <h4 class="text-sm font-semibold text-white mb-4">{{ l.footer.support }}</h4>
             <ul class="space-y-2">
-              <li v-for="link in l.footer.supportLinks" :key="link"><a href="#" class="text-sm hover:text-white transition">{{ link }}</a></li>
+              <li v-for="[label, href] in l.footer.supportLinks" :key="href"><a :href="href" class="text-sm hover:text-white transition">{{ label }}</a></li>
             </ul>
           </div>
           <!-- Legal -->
           <div>
             <h4 class="text-sm font-semibold text-white mb-4">{{ l.footer.legal }}</h4>
             <ul class="space-y-2">
-              <li v-for="link in l.footer.legalLinks" :key="link"><a href="#" class="text-sm hover:text-white transition">{{ link }}</a></li>
+              <li v-for="[label, href] in l.footer.legalLinks" :key="href"><a :href="href" class="text-sm hover:text-white transition">{{ label }}</a></li>
             </ul>
           </div>
         </div>

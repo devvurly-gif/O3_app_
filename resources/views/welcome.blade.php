@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
+    {{-- Vrai seulement quand la page est servie par les routes centrales (routes/web.php). --}}
+    <script>window.__O3_CENTRAL__ = @json($central ?? false);</script>
     <meta charset="utf-8">
     {{-- maximum-scale et user-scalable=no empechaient d'agrandir la page :
          un utilisateur malvoyant ne pouvait pas zoomer, et le RGAA l'exige

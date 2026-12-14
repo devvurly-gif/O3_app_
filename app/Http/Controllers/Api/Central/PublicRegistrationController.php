@@ -7,6 +7,7 @@ use App\Enums\TenantStatus;
 use App\Mail\TenantSignupNotificationMail;
 use App\Mail\TenantVerificationMail;
 use App\Models\Tenant;
+use App\Services\PlanService;
 use App\Services\SubscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,6 +53,34 @@ class PublicRegistrationController extends Controller
      * Live availability check called by the registration form as the
      * user types. Returns { available: bool, reason?: string }.
      */
+    /**
+     * Tarifs publics : les mêmes que ceux facturés (config + réglages du back-office).
+     */
+    public function plans(PlanService $plans): JsonResponse
+    {
+        return response()->json([
+            'trial_days' => (int) config('plans.trial_days', 14),
+            'plans'      => collect($plans->all())->map(fn (array $plan) => [
+                'key'         => $plan['key'],
+                'name'        => $plan['name'],
+                'tagline'     => $plan['tagline'] ?? '',
+                'price_month' => $plan['price_month_cents'] / 100,
+                'price_year'  => $plan['price_year_cents'] / 100,
+                'setup_fee'   => ($plan['setup_fee_cents'] ?? 0) / 100,
+                'features'    => array_values($plan['features'] ?? []),
+                'limits'      => $plan['limits'] ?? [],
+            ])->values(),
+        ]);
+    }
+
+    /**
+     * Identité de l'éditeur, pour les pages légales. Seuls les champs renseignés sortent.
+     */
+    public function publisher(): JsonResponse
+    {
+        return response()->json((object) array_filter((array) config('billing.issuer', [])));
+    }
+
     public function checkSubdomain(Request $request): JsonResponse
     {
         $id = strtolower(trim((string) $request->query('id', '')));

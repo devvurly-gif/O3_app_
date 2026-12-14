@@ -9,6 +9,7 @@ declare module 'vue-router' {
     breadcrumb?: string
     adminOnly?: boolean
     guest?: boolean
+    public?: boolean
   }
 }
 
@@ -16,6 +17,8 @@ const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/dashboard' },
 
   { path: '/landing', component: () => import('../pages/LandingPage.vue'), meta: { guest: true, layout: 'none' } },
+  // Readable by anyone, signed in or not.
+  { path: '/legal/:doc(cgs|privacy|mentions)', component: () => import('../pages/LegalPage.vue'), meta: { public: true, layout: 'none' } },
   { path: '/login', component: () => import('../pages/auth/Login.vue'), meta: { guest: true } },
 
   // ── Public registration funnel (central domain) ──────────────────
@@ -352,12 +355,15 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
 
+  if (to.meta.public) return undefined
+
   // ── 1. Auth check ──────────────────────────────────────────────
   const isAuthenticated = auth.isAuthenticated
 
   // Helper: check if on central domain
   const centralDomains = ['localhost', '127.0.0.1', import.meta.env.VITE_CENTRAL_DOMAIN].filter(Boolean)
-  const onCentralDomain = centralDomains.includes(window.location.hostname)
+  const onCentralDomain =
+    (window as { __O3_CENTRAL__?: boolean }).__O3_CENTRAL__ === true || centralDomains.includes(window.location.hostname)
 
   // Guest-only page (login, landing) — redirect after login
   if (to.meta.guest) {

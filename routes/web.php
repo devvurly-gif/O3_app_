@@ -27,7 +27,7 @@ foreach (config('tenancy.central_domains') as $domain) {
 
         // SPA catch-all for central admin panel
         Route::get('/{any}', function () {
-            return view('welcome');
+            return view('welcome', ['central' => true]);
         })->where('any', '.*');
     });
 }

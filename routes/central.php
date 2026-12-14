@@ -22,6 +22,10 @@ use Illuminate\Support\Facades\Route;
 // allocates a real database, so each accepted POST is expensive. The
 // availability check + verify endpoint can tolerate higher throughput.
 Route::prefix('api/central/register')->middleware('api')->group(function () {
+    Route::get('plans', [PublicRegistrationController::class, 'plans'])
+        ->middleware('throttle:60,1');
+    Route::get('publisher', [PublicRegistrationController::class, 'publisher'])
+        ->middleware('throttle:60,1');
     Route::get('check-subdomain', [PublicRegistrationController::class, 'checkSubdomain'])
         ->middleware('throttle:30,1');
     Route::post('/', [PublicRegistrationController::class, 'register'])
