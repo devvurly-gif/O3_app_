@@ -52,20 +52,25 @@ class AgentsProvisioningTest extends TestCase
 
         $first = $this->service()->enable($tenant);
         $this->assertSame(['installed' => 7, 'total' => 7], $first);
-        $this->assertSame(['achats', 'stocks', 'ventes', 'expedition'], Agent::where('is_active', true)->orderBy('id')->pluck('domain')->sort()->values()->sortBy(fn ($d) => array_search($d, ['achats', 'stocks', 'ventes', 'expedition']))->values()->all());
+        $this->assertEqualsCanonicalizing(AgentsProvisioning::ACTIVE_ON_INSTALL, Agent::where('is_active', true)->pluck('domain')->all());
+        $this->assertSame(0, Agent::whereNull('user_id')->count());                                  // chaque agent a son compte
+        $this->assertSame('true', \App\Models\Setting::get('agents', 'router_enabled'));
+        $this->assertNull(\App\Models\Setting::get('agents', 'orchestrator_ai_enabled'));           // sans clé, pas d'IA
         $this->assertTrue(Tenant::find($tenant->id)->agentsUsable());
 
         $this->assertSame(['installed' => 0, 'total' => 7], $this->service()->enable($tenant));      // relancer ne crée aucun doublon
         $this->assertSame(7, Agent::count());
 
-        Agent::where('domain', 'recouvrement')->update(['is_active' => true]);                       // un réglage fait depuis reste
+        Agent::where('domain', 'recouvrement')->update(['is_active' => false]);                      // un réglage fait depuis reste
+        \App\Models\Setting::set('agents', 'router_enabled', 'false');
         $this->service()->disable($tenant);
         $fresh = Tenant::find($tenant->id);
         $this->assertFalse($fresh->agentsEnabled());
         $this->assertFalse($fresh->agentsUsable());
         $this->assertSame(7, Agent::count());                                                         // rien n'est supprimé
         $this->service()->enable($tenant);
-        $this->assertTrue(Agent::where('domain', 'recouvrement')->value('is_active'));                // et le réglage est retrouvé tel quel
+        $this->assertFalse((bool) Agent::where('domain', 'recouvrement')->value('is_active'));        // et le réglage est retrouvé tel quel
+        $this->assertSame('false', \App\Models\Setting::get('agents', 'router_enabled'));
     }
 
     public function test_it_is_refused_with_the_reason_and_installs_nothing_without_the_right_plan_or_payment(): void
