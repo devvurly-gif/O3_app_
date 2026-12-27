@@ -644,7 +644,7 @@ class CatalogAssistant
     /** @return array{body: string, meta: array<string, mixed>} */
     private function actOnce(User $admin, int $eventId, string $n): array
     {
-        $event = AgentEvent::whereIn('type', ['catalogue_completion', 'catalogue_prix', 'catalogue_activation', 'catalogue_codes_barres', 'catalogue_photos', 'catalogue_publication', 'promotion_proposition', 'catalogue_marque', 'catalogue_site', 'relance_devis', 'reappro_commande', 'transfert_entrepots', 'rapprochement_paiement', 'echeancier_paiement', 'relance_versement', 'releve_import'])->find($eventId);
+        $event = AgentEvent::whereIn('type', ['catalogue_completion', 'catalogue_prix', 'catalogue_activation', 'catalogue_codes_barres', 'catalogue_photos', 'catalogue_publication', 'promotion_proposition', 'catalogue_marque', 'catalogue_site', 'relance_devis', 'reappro_commande', 'transfert_entrepots', 'rapprochement_paiement', 'echeancier_paiement', 'relance_versement', 'releve_import', ThirdPartnerAssistant::TYPE])->find($eventId);
         if (!$event) {
             return $this->reply("Je ne trouve pas le lot #{$eventId}.", error: true);
         }
@@ -680,6 +680,7 @@ class CatalogAssistant
                     'echeancier_paiement'    => $this->planChat->apply($admin, $event),
                     'relance_versement'      => $this->planChat->applyReminder($admin, $event),
                     'releve_import'          => $this->statementChat->apply($admin, $event),
+                    ThirdPartnerAssistant::TYPE => app(ThirdPartnerAssistant::class)->apply($admin, $event),
                     default                  => $this->applyPrices($event),
                 };
 

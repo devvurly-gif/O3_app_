@@ -46,6 +46,7 @@ class Orchestrator
         private MentionResolver $mentions,
         private GlossaryAssistant $glossary,
         private ExportAssistant $exports,
+        private ThirdPartnerAssistant $thirdParties,
     ) {
     }
 
@@ -268,6 +269,8 @@ class Orchestrator
         return match (true) {
             // Un document déposé (« prépare le brouillon d'achat du document #12 », « ignore le document #12 »…).
             (bool) preg_match('/\bdocuments?\s*#?\s*(\d+)/', $n, $doc)                            => $this->intake->act($admin, (int) $doc[1], $n),
+            // « Créer le fournisseur X » : fiche proposée, créée au clic. Lu sur la phrase d'origine pour garder le nom tel qu'écrit.
+            $this->thirdParties->matches($text)                                                    => $this->thirdParties->propose($admin, $text),
             // Atelier des agents : recruter, planifier des routines, retenir des consignes, catalogue des tâches.
             (bool) preg_match('/\b(active\w*|desactive\w*|coupe\w*|arrete\w*|stoppe\w*)\b.*\be-?mails?\b.*\broutines?\b|\b(active\w*|desactive\w*|coupe\w*|arrete\w*|stoppe\w*)\b.*\broutines?\b.*\be-?mails?\b/', $n) => $this->studio->routineEmail($admin, !preg_match('/\b(desactive|coupe|arrete|stoppe)\w*/', $n)),
             ($studio = $this->studioIntent($n)) !== null                                          => $this->studioAnswer($admin, $studio, $text, $n),
@@ -397,6 +400,7 @@ class Orchestrator
             "{$intro}\n\n"
             . "• « état des agents » : la situation des agents, des événements et des validations en attente\n"
             . "• « événements à trier » : les messages que le routeur n'a su confier à personne\n"
+            . "• « créer le fournisseur … » ou « créer le client … » : je propose la fiche, vous la créez d'un clic\n"
             . "• « prépare un inventaire » : l'agent Stocks prépare la feuille à compter (ajoutez un nom d'entrepôt, ou « articles à vérifier » pour cibler)\n"
             . "• « contrôle les encaissements » : l'agent Recouvrement contrôle les paiements et prépare les relances\n"
             . "• « relances à valider » : ce qui attend votre validation\n"
@@ -1113,7 +1117,7 @@ class Orchestrator
         return $this->reply(
             "Voici ce que l'on peut faire dans O3 App, par domaine :\n\n" . implode("\n", $lines)
             . "\n\nDites le nom de ce que vous cherchez (ex. « les fiches produits », « créer une facture », « la corbeille ») et je vous indique le bon écran."
-            . "\n\nCe que je peux lancer moi-même, par les agents : préparer un inventaire, contrôler les encaissements et préparer les relances. Le reste se fait dans les écrans, par vous.",
+            . "\n\nCe que je peux lancer moi-même, par les agents : préparer un inventaire, contrôler les encaissements et préparer les relances, et créer une fiche client ou fournisseur (« créer le fournisseur … »). Le reste se fait dans les écrans, par vous.",
             'capabilities',
             links: [['label' => 'Activité des agents', 'to' => '/settings/agents']],
         );

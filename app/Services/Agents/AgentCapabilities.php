@@ -16,6 +16,7 @@ class AgentCapabilities
         'achats' => [
             'tasks' => [
                 ['Lire une facture fournisseur (photo ou PDF) et préparer un brouillon d\'achat', 'déposez le fichier avec le trombone'],
+                ['Créer une fiche fournisseur ou client, après votre clic', '« créer le fournisseur … »'],
                 ['Brouillons de bons de commande fournisseurs chaque matin', 'planificateur (07:30)'],
                 ['Contrôler les fiches produits : photo, description, catégorie, marque, prix, code-barres', '« mettre à jour les fiches produits »'],
                 ['Compléter descriptions, catégories, marques et descriptions longues (IA)', '« complète les descriptions, catégories et marques des fiches produits »'],
