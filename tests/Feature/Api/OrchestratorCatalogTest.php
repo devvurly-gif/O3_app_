@@ -601,4 +601,14 @@ class OrchestratorCatalogTest extends TestCase
         $this->assertStringContainsString('Contrôle des fiches produits', $r->json('reply.body'));
         $this->assertTrue($r->json('reply.ai'));
     }
+
+    public function test_everyday_wordings_reach_the_photo_list_and_the_completeness_check(): void
+    {
+        foreach (['photos pour les produits', 'ajoute des photos aux fiches'] as $text) {
+            $this->assertStringContainsString('sans photo', $this->say($text)->json('reply.body'), $text);
+        }
+        foreach (['agent ai pour controler la completude de fiches produits', 'complétude des fiches produits'] as $text) {
+            $this->assertStringContainsString('Contrôle des fiches produits', $this->say($text)->json('reply.body'), $text);
+        }
+    }
 }
