@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Treasury;
 
 use App\Models\CashCategory;
+use App\Models\CashTransaction;
 use App\Models\Payment;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -36,10 +37,13 @@ class UpdateCashTransactionRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $v) {
+            /** @var CashTransaction|null $cashTransaction */
+            $cashTransaction = $this->route('cash_transaction');
+
             // Seul un rattachement nouveau est controle : refuser un document
             // deja porte par l'ecriture bloquerait toute modification ulterieure
             // d'une ligne pourtant legitime.
-            $current = $this->route('cash_transaction')?->document_header_id;
+            $current = $cashTransaction?->document_header_id;
             $target  = $this->document_header_id ? (int) $this->document_header_id : null;
 
             if ($target && $target !== $current) {
@@ -52,7 +56,7 @@ class UpdateCashTransactionRequest extends FormRequest
 
             // Le sens peut ne pas être renvoyé sur une modification partielle :
             // dans ce cas c'est celui déjà en base qui fait foi.
-            $direction = $this->ct_direction ?? $this->route('cash_transaction')?->ct_direction;
+            $direction = $this->ct_direction ?? $cashTransaction?->ct_direction;
             if (!$direction) {
                 return;
             }

@@ -72,6 +72,7 @@ class BulkSalePriceUpdater
      * donc dans la meme somme.
      *
      * @param array<string, mixed> $filters
+     * @return Builder<Product>
      */
     public function query(array $filters): Builder
     {

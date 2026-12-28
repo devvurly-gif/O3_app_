@@ -194,7 +194,7 @@ class PosService
      *     refusee : un manque non justifie ne doit pas pouvoir etre absorbe
      *     d'un clic.
      *
-     * @return array{recettes: array<int, array<string, mixed>>, ecart: ?CashTransaction}
+     * @return array{recettes: array<int, CashTransaction>, ecart: ?CashTransaction}
      */
     public function validateSession(PosSession $session, ?string $varianceReason, ?int $validatorId): array
     {
@@ -234,7 +234,7 @@ class PosService
      * compte credite. Des especes vont en caisse, une carte en banque — les
      * fondre en une ligne rendrait tout solde de compte faux.
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, CashTransaction>
      */
     private function postSessionTakings(PosSession $session, ?int $validatorId): array
     {
@@ -327,7 +327,7 @@ class PosService
     }
 
     /** Le poste ou atterrissent les recettes de caisse. */
-    private function salesCategoryId(): ?int
+    private function salesCategoryId(): int
     {
         return CashCategory::firstOrCreate(
             ['cc_title' => 'Ventes comptoir'],

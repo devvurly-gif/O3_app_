@@ -319,7 +319,7 @@ class FacturerBonsReception extends Command
             $supplier->recalculateEncours();
             $this->newLine();
             $this->info('Encours ' . $supplier->tp_title . ' : '
-                . number_format($supplier->fresh()->encours_actuel, 2, ',', ' ') . ' MAD');
+                . number_format((float) $supplier->fresh()->encours_actuel, 2, ',', ' ') . ' MAD');
         }
 
         $this->newLine();

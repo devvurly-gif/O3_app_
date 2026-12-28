@@ -227,6 +227,7 @@ class PurchaseImportService
             $norm = $this->normSku($sku);
             $product = null;
             $action  = 'link';
+            $eanCands = collect();
 
             $exact = $catalog->firstWhere('p_sku', $sku);
             if ($exact) {

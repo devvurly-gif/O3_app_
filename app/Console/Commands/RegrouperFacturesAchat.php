@@ -132,7 +132,7 @@ class RegrouperFacturesAchat extends Command
 
         if ($supplier) {
             $this->info('Encours ' . $supplier->tp_title . ' : '
-                . number_format($supplier->fresh()->encours_actuel, 2, ',', ' ') . ' MAD');
+                . number_format((float) $supplier->fresh()->encours_actuel, 2, ',', ' ') . ' MAD');
         }
 
         return self::SUCCESS;
