@@ -132,4 +132,22 @@ class OrchestratorPaymentPlanTest extends TestCase
         $this->assertStringContainsString("n'a aucune facture de vente impayée", $this->say('propose un échéancier pour Bati Plus en 3 mensualités')['body']);
         $this->assertSame(0, AgentEvent::where('type', 'echeancier_paiement')->count());
     }
+
+    public function test_delivery_notes_count_only_with_payment_on_delivery_and_never_twice(): void
+    {
+        $this->invoice('FV-1', 900);
+        $note = function (string $ref, float $due, string $status) {
+            $d = DocumentHeader::factory()->create(['document_type' => 'DeliveryNote', 'status' => $status, 'issued_at' => '2026-09-02', 'reference' => $ref, 'thirdPartner_id' => $this->atlas->id]);
+            DocumentFooter::factory()->create(['document_header_id' => $d->id, 'total_ht' => round($due / 1.2, 2), 'total_ttc' => $due, 'amount_paid' => 0, 'amount_due' => $due]);
+        };
+        $note('BL-OUVERT', 300, 'confirmed');
+        $note('BL-FACTURE', 900, 'converted');   // déjà repris sur une facture
+
+        $proposal = $this->say('propose un échéancier pour Atlas en 3 mensualités');
+        $this->say($proposal['suggestions'][0]['text']);
+        $this->assertStringContainsString('900,00 MAD à l\'origine, reste dû aujourd\'hui 900,00 MAD', $this->say('échéanciers en cours')['body']);
+
+        Setting::set('ventes', 'paiement_sur_bl', 'true');
+        $this->assertStringContainsString('reste dû aujourd\'hui 1 200,00 MAD', $this->say('échéanciers en cours')['body']);
+    }
 }

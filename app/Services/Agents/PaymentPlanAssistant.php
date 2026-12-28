@@ -44,11 +44,7 @@ class PaymentPlanAssistant
             return $this->reply('Je n\'ai pas compris la date « à partir du … ». Format : « à partir du 15/11 » ou « à partir du 15/11/2026 ».');
         }
 
-        $types = ['InvoiceSale'];
-        Setting::get('ventes', 'paiement_sur_bl', 'false') === 'true' && $types[] = 'DeliveryNote';
-        $docs = DB::table('document_headers as d')->join('document_footers as f', 'f.document_header_id', '=', 'd.id')
-            ->whereNull('d.deleted_at')->where('d.thirdPartner_id', $client->id)->whereIn('d.document_type', $types)->whereNotIn('d.status', ['draft', 'cancelled'])->where('f.amount_due', '>', 0)
-            ->orderBy('d.issued_at')->orderBy('d.id')->get(['d.reference', 'd.issued_at', 'f.amount_due']);
+        $docs = $this->owed($client->id)->where('f.amount_due', '>', 0)->orderBy('d.issued_at')->orderBy('d.id')->get(['d.reference', 'd.issued_at', 'f.amount_due']);
         if ($docs->isEmpty()) {
             return $this->reply("{$client->title} n'a aucune facture de vente impayée : pas d'échéancier à proposer.");
         }
@@ -110,14 +106,13 @@ class PaymentPlanAssistant
         $lines = $plans->map(function (AgentEvent $e) use ($today) {
             $p = $e->payload;
             $upcoming = collect($p['installments'] ?? [])->first(fn ($i) => $i['date'] >= $today);
-            $due = (float) DB::table('document_headers as d')->join('document_footers as f', 'f.document_header_id', '=', 'd.id')->whereNull('d.deleted_at')->where('d.thirdPartner_id', $p['client_id'] ?? 0)
-                ->whereIn('d.document_type', ['InvoiceSale', 'DeliveryNote'])->whereNotIn('d.status', ['draft', 'cancelled'])->sum('f.amount_due');
+            $due = (float) $this->owed((int) ($p['client_id'] ?? 0))->sum('f.amount_due');
 
             return "• {$p['client']} — " . count($p['installments'] ?? []) . ' versements, ' . $this->money((float) $p['total']) . ' à l\'origine, reste dû aujourd\'hui ' . $this->money($due)
                 . ($upcoming ? ' — prochain : ' . Carbon::parse($upcoming['date'])->format('d/m/Y') . ' (' . $this->money((float) $upcoming['amount']) . ')' : ' — tous les versements sont échus');
         });
 
-        return $this->reply("Échéanciers enregistrés :\n\n" . $lines->implode("\n") . "\n\nLe « reste dû » est lu sur les factures du client (tous documents confondus) : il baisse quand vous enregistrez les versements reçus.");
+        return $this->reply("Échéanciers enregistrés :\n\n" . $lines->implode("\n") . "\n\nLe « reste dû » est lu sur les factures du client (et ses bons de livraison non facturés si le paiement sur BL est activé) : il baisse quand vous enregistrez les versements reçus.");
     }
 
     /**
@@ -201,8 +196,7 @@ class PaymentPlanAssistant
             if ($clientId === 0 || $installments === [] || empty($p['recorded_at'])) {
                 continue;
             }
-            $balance = (float) DB::table('document_headers as d')->join('document_footers as f', 'f.document_header_id', '=', 'd.id')->whereNull('d.deleted_at')->where('d.thirdPartner_id', $clientId)
-                ->whereIn('d.document_type', ['InvoiceSale', 'DeliveryNote'])->whereNotIn('d.status', ['draft', 'cancelled'])->sum('f.amount_due');
+            $balance = (float) $this->owed($clientId)->sum('f.amount_due');
             if ($balance <= 0.004) {
                 continue;
             }
@@ -231,6 +225,25 @@ class PaymentPlanAssistant
         usort($out, fn ($a, $b) => $b['days'] <=> $a['days']);
 
         return $out;
+    }
+
+    /**
+     * Les documents dont le reste à payer compte : les factures de vente, et les bons de livraison si le paiement sur BL
+     * est activé. Un bon déjà facturé est écarté : sa facture le remplace, le compter doublerait le montant.
+     * La proposition, le suivi et les retards lisent tous cette même définition.
+     */
+    private function owed(int $clientId): \Illuminate\Database\Query\Builder
+    {
+        $withNotes = Setting::get('ventes', 'paiement_sur_bl', 'false') === 'true';
+
+        return DB::table('document_headers as d')->join('document_footers as f', 'f.document_header_id', '=', 'd.id')
+            ->whereNull('d.deleted_at')->where('d.thirdPartner_id', $clientId)->whereNotIn('d.status', ['draft', 'cancelled'])
+            ->where(function ($q) use ($withNotes) {
+                $q->where('d.document_type', 'InvoiceSale');
+                $withNotes && $q->orWhere(fn ($note) => $note->where('d.document_type', 'DeliveryNote')->whereNotIn('d.status', ['converted', 'delivered'])
+                    ->whereNotExists(fn ($child) => $child->selectRaw('1')->from('document_headers as i')->whereColumn('i.parent_id', 'd.id')
+                        ->where('i.document_type', 'InvoiceSale')->whereNull('i.deleted_at')));
+            });
     }
 
     /** @return array<int, array{n: int, date: string, amount: float}> */
