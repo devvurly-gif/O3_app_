@@ -8,6 +8,7 @@ use App\Enums\TenantStatus;
 use App\Mail\PlanChangeRequestMail;
 use App\Models\Tenant;
 use App\Models\TenantPayment;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -41,8 +42,8 @@ class SubscriptionService
         $endsAt = CarbonImmutable::now()->addDays((int) config('plans.trial_days', 14));
 
         $tenant->status               = TenantStatus::Trial;
-        $tenant->trial_ends_at        = $endsAt;
-        $tenant->subscription_ends_at = $endsAt;
+        $tenant->trial_ends_at        = Carbon::instance($endsAt);
+        $tenant->subscription_ends_at = Carbon::instance($endsAt);
 
         return $this->plans->applyTo(
             $tenant,
@@ -85,7 +86,7 @@ class SubscriptionService
             ]);
 
             $tenant->status               = TenantStatus::Active;
-            $tenant->subscription_ends_at = $endsAt;
+            $tenant->subscription_ends_at = Carbon::instance($endsAt);
             $tenant->requested_plan       = null;
             $tenant->requested_at         = null;
 

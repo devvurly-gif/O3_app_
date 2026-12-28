@@ -161,6 +161,10 @@ class DocumentGroupingService
 
     // ── Fabrication ───────────────────────────────────────────────
 
+    /**
+     * @param Collection<int, DocumentHeader> $sources
+     * @return array{invoice: DocumentHeader, payments_moved: int, replaced: int}
+     */
     private function build(
         Collection $sources,
         ?string $issuedAt,
@@ -179,7 +183,12 @@ class DocumentGroupingService
 
         try {
             return DB::transaction(function () use ($sources, $issuedAt, $supplierRef, $targetType, $deleteSources) {
-                $first     = $sources->first();
+                $first = $sources->first();
+
+                if ($first === null) {
+                    throw new HttpException(422, 'Aucun document sélectionné.');
+                }
+
                 $totalTtc  = $this->sumFooter($sources, 'total_ttc');
                 $totalPaid = $this->sumFooter($sources, 'amount_paid');
 
@@ -264,6 +273,9 @@ class DocumentGroupingService
      * un écran, rien n'empêche de cocher les bons de deux fournisseurs et de
      * fabriquer une dette attribuée au mauvais tiers.
      */
+    /**
+     * @param Collection<int, DocumentHeader> $sources
+     */
     private function guardCommon(Collection $sources, string $expectedType, string $typeMessage): void
     {
         if ($sources->isEmpty()) {
@@ -289,6 +301,9 @@ class DocumentGroupingService
 
     // ── Plomberie ─────────────────────────────────────────────────
 
+    /**
+     * @param Collection<int, DocumentHeader> $sources
+     */
     private function copyLines(Collection $sources, DocumentHeader $grouped): void
     {
         $now       = now();
@@ -329,6 +344,9 @@ class DocumentGroupingService
      * pointerait vers un document supprimé : le montant payé disparaîtrait du
      * reste dû, et la dette fournisseur remonterait toute seule.
      */
+    /**
+     * @param Collection<int, DocumentHeader> $sources
+     */
     private function movePayments(Collection $sources, DocumentHeader $grouped): int
     {
         $moved = 0;
@@ -343,6 +361,9 @@ class DocumentGroupingService
         return $moved;
     }
 
+    /**
+     * @param Collection<int, DocumentHeader> $sources
+     */
     private function buildNotes(Collection $sources, ?string $supplierRef, bool $fromInvoices): string
     {
         $refs = $fromInvoices
@@ -369,6 +390,9 @@ class DocumentGroupingService
         return $notes;
     }
 
+    /**
+     * @param Collection<int, DocumentHeader> $sources
+     */
     private function sumFooter(Collection $sources, string $column): float
     {
         return round($sources->sum(fn ($d) => (float) ($d->footer?->{$column} ?? 0)), 2);

@@ -45,7 +45,7 @@ class AuthService
             ]);
         }
 
-        if ($user->isCashier() && !$this->tenantFeatures()['pos']) {
+        if ($user->isCashier() && !in_array('pos', $this->tenantFeatures(), true)) {
             throw ValidationException::withMessages([
                 'email' => ['La fonctionnalité POS n\'est pas activée pour ce compte. Contactez votre administrateur.'],
             ]);
