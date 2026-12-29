@@ -6,7 +6,7 @@
         <h2 class="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.02em] text-gray-900 dark:text-white">
           Activité des agents
         </h2>
-        <p class="text-sm text-[#8A8F9C] dark:text-gray-400 mt-1">
+        <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">
           Ce que le routeur reçoit et à quel agent il le confie. Lecture seule : les agents préparent des brouillons, la
           validation reste la vôtre.
         </p>
@@ -23,7 +23,7 @@
           Routeur {{ summary?.router_on ? 'activé' : 'désactivé' }}
         </span>
         <button
-          class="px-3 py-2 text-sm font-medium rounded-[11px] border border-[#ECEEF2] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50"
+          class="px-3 py-2 text-sm font-medium rounded-[11px] border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50"
           :disabled="loading"
           @click="load()"
         >
@@ -37,9 +37,9 @@
       <div
         v-for="card in cards"
         :key="card.label"
-        class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl px-4 py-3"
+        class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl px-4 py-3"
       >
-        <p class="text-xs text-[#8A8F9C] dark:text-gray-400">{{ card.label }}</p>
+        <p class="text-xs text-stone-500 dark:text-gray-400">{{ card.label }}</p>
         <p class="text-2xl font-extrabold mt-1" :class="card.tone">{{ card.value }}</p>
       </div>
     </div>
@@ -55,7 +55,7 @@
           :class="
             agentFilter === a.domain
               ? 'border-primary-600 ring-1 ring-primary-600'
-              : 'border-[#ECEEF2] dark:border-gray-700'
+              : 'border-stone-200 dark:border-gray-700'
           "
         >
           <button type="button" class="block w-full text-left px-4 pt-3 pb-2" @click="openAgent(a)">
@@ -68,7 +68,7 @@
               <span v-if="a.last_event_at">· dernier {{ timeAgo(a.last_event_at) }}</span>
             </span>
           </button>
-          <div class="flex items-center justify-between gap-2 px-4 py-2 border-t border-[#ECEEF2] dark:border-gray-700">
+          <div class="flex items-center justify-between gap-2 px-4 py-2 border-t border-stone-200 dark:border-gray-700">
             <label class="flex items-center gap-2 cursor-pointer select-none">
               <button
                 type="button"
@@ -117,10 +117,10 @@
         <section
           role="dialog"
           :aria-label="`Tâches de l'agent ${selectedAgent.name}`"
-          class="w-full max-w-2xl max-h-[calc(100vh-2rem)] overflow-y-auto bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-[#ECEEF2] dark:border-gray-700"
+          class="w-full max-w-2xl max-h-[calc(100vh-2rem)] overflow-y-auto bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-gray-700"
         >
           <header
-            class="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#ECEEF2] dark:border-gray-700"
+            class="flex items-start justify-between gap-3 px-5 py-4 border-b border-stone-200 dark:border-gray-700"
           >
             <div>
               <h3 class="text-base font-bold text-gray-800 dark:text-gray-100">{{ selectedAgent.name }}</h3>
@@ -212,7 +212,7 @@
               <li
                 v-for="t in selectedAgent.tasks"
                 :key="t.label"
-                class="rounded-xl border border-[#ECEEF2] dark:border-gray-700 px-3 py-2.5"
+                class="rounded-xl border border-stone-200 dark:border-gray-700 px-3 py-2.5"
               >
                 <p class="text-sm text-gray-800 dark:text-gray-100">{{ t.label }}</p>
                 <div v-if="promptOf(t.how)" class="mt-1.5 flex items-center gap-2">
@@ -252,9 +252,9 @@
     </Teleport>
 
     <!-- Order -->
-    <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl px-4 py-4">
+    <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl px-4 py-4">
       <h3 class="text-sm font-bold text-gray-700 dark:text-gray-200">Donner un ordre à l'agent Stocks</h3>
-      <p class="text-xs text-[#8A8F9C] dark:text-gray-400 mt-0.5">
+      <p class="text-xs text-stone-500 dark:text-gray-400 mt-0.5">
         L'agent prépare une feuille d'inventaire à compter (Excel). Il ne modifie aucun stock : vous comptez, puis vous
         ajustez vous-même.
       </p>
@@ -319,7 +319,7 @@
     </div>
 
     <!-- Events -->
-    <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-hidden">
+    <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-hidden">
       <p v-if="!events.length && !loading" class="px-4 py-10 text-center text-sm text-gray-400">
         Aucun événement pour l'instant.
         <span v-if="!summary?.router_on"
@@ -330,7 +330,7 @@
         <table class="w-full text-sm">
           <thead>
             <tr
-              class="text-left text-xs text-[#8A8F9C] dark:text-gray-400 border-b border-[#ECEEF2] dark:border-gray-700"
+              class="text-left text-xs text-stone-500 dark:text-gray-400 border-b border-stone-200 dark:border-gray-700"
             >
               <th class="px-4 py-2.5 font-semibold">Quand</th>
               <th class="px-4 py-2.5 font-semibold">Source</th>
@@ -396,7 +396,7 @@
 
       <div
         v-if="meta.last_page > 1"
-        class="flex items-center justify-between px-4 py-2.5 border-t border-[#ECEEF2] dark:border-gray-700 text-sm"
+        class="flex items-center justify-between px-4 py-2.5 border-t border-stone-200 dark:border-gray-700 text-sm"
       >
         <span class="text-gray-500 dark:text-gray-400">{{ meta.total }} événements</span>
         <div class="flex items-center gap-2">
@@ -432,11 +432,11 @@
         v-show="showChat"
         role="dialog"
         aria-label="Orchestrateur : le chef des agents"
-        class="fixed bottom-4 right-4 z-40 w-[min(440px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] flex flex-col bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl shadow-2xl"
+        class="fixed bottom-4 right-4 z-40 w-[min(440px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] flex flex-col bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl shadow-2xl"
         @keydown.esc="showChat = false"
       >
         <header
-          class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[#ECEEF2] dark:border-gray-700 shrink-0"
+          class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-stone-200 dark:border-gray-700 shrink-0"
         >
           <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100">Orchestrateur · chef des agents</h3>
           <button
@@ -852,16 +852,16 @@ onBeforeUnmount(() => {
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   border-radius: 11px;
-  border: 1px solid #eceef2;
+  border: 1px solid #E6E3DD;
   background: white;
-  color: #374151;
+  color: #494741;
 }
 .filter:disabled {
   opacity: 0.5;
 }
 :global(.dark) .filter {
-  background: #1f2937;
-  border-color: #374151;
-  color: #e5e7eb;
+  background: #34322E;
+  border-color: #494741;
+  color: #E6E3DD;
 }
 </style>

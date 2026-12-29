@@ -5,14 +5,14 @@
       <h2 class="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.02em] text-gray-900 dark:text-white">
         Inventaire
       </h2>
-      <p class="text-sm text-[#8A8F9C] dark:text-gray-400 mt-1">
+      <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">
         L'agent Stocks prépare la feuille à compter. Vous comptez ici ou sur papier, puis vous appliquez vous-même les
         écarts : l'agent ne modifie jamais le stock.
       </p>
     </div>
 
     <!-- New inventory -->
-    <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl px-4 py-4">
+    <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl px-4 py-4">
       <h3 class="text-sm font-bold text-gray-700 dark:text-gray-200">Nouvel inventaire</h3>
       <div class="flex items-end gap-3 flex-wrap mt-3">
         <label class="text-xs text-gray-500 dark:text-gray-400">
@@ -45,7 +45,7 @@
     </div>
 
     <!-- History -->
-    <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-hidden">
+    <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-hidden">
       <p v-if="!sessions.length && !loading" class="px-4 py-10 text-center text-sm text-gray-400">
         Aucun inventaire pour l'instant.
       </p>
@@ -53,7 +53,7 @@
         <table class="w-full text-sm">
           <thead>
             <tr
-              class="text-left text-xs text-[#8A8F9C] dark:text-gray-400 border-b border-[#ECEEF2] dark:border-gray-700"
+              class="text-left text-xs text-stone-500 dark:text-gray-400 border-b border-stone-200 dark:border-gray-700"
             >
               <th class="px-4 py-2.5 font-semibold">Feuille</th>
               <th class="px-4 py-2.5 font-semibold">Date</th>
@@ -68,7 +68,7 @@
               v-for="s in sessions"
               :key="s.event_id"
               class="border-b border-gray-50 dark:border-gray-700 last:border-0"
-              :class="active?.event_id === s.event_id ? 'bg-[#F6F3FF] dark:bg-gray-700/60' : ''"
+              :class="active?.event_id === s.event_id ? 'bg-primary-50 dark:bg-gray-700/60' : ''"
             >
               <td class="px-4 py-2.5 font-semibold text-gray-800 dark:text-gray-100">
                 #{{ s.event_id }}
@@ -116,10 +116,10 @@
     <!-- Counting -->
     <div
       v-if="active"
-      class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-hidden"
+      class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-hidden"
     >
       <div
-        class="flex items-center justify-between gap-3 flex-wrap px-4 py-3 border-b border-[#ECEEF2] dark:border-gray-700"
+        class="flex items-center justify-between gap-3 flex-wrap px-4 py-3 border-b border-stone-200 dark:border-gray-700"
       >
         <div>
           <h3 class="text-sm font-bold text-gray-700 dark:text-gray-200">
@@ -180,7 +180,7 @@
         <table class="w-full text-sm">
           <thead class="sticky top-0 bg-white dark:bg-gray-800">
             <tr
-              class="text-left text-xs text-[#8A8F9C] dark:text-gray-400 border-b border-[#ECEEF2] dark:border-gray-700"
+              class="text-left text-xs text-stone-500 dark:text-gray-400 border-b border-stone-200 dark:border-gray-700"
             >
               <th class="px-4 py-2.5 font-semibold">Article</th>
               <th class="px-4 py-2.5 font-semibold">Entrepôt</th>
@@ -446,16 +446,16 @@ onMounted(() => {
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   border-radius: 11px;
-  border: 1px solid #eceef2;
+  border: 1px solid #E6E3DD;
   background: white;
-  color: #374151;
+  color: #494741;
 }
 .field:disabled {
   opacity: 0.6;
 }
 :global(.dark) .field {
-  background: #1f2937;
-  border-color: #374151;
-  color: #e5e7eb;
+  background: #34322E;
+  border-color: #494741;
+  color: #E6E3DD;
 }
 </style>

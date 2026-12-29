@@ -7,7 +7,7 @@
         :class="
           ai.enabled
             ? 'border-emerald-300 text-emerald-700 dark:text-emerald-300'
-            : 'border-[#ECEEF2] dark:border-gray-700 text-gray-600 dark:text-gray-300'
+            : 'border-stone-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'
         "
         :disabled="togglingAi || (!ai.configured && !ai.enabled)"
         :title="
@@ -21,7 +21,7 @@
       </button>
       <button
         v-if="messages.length"
-        class="px-3 py-2 text-sm rounded-[11px] border border-[#ECEEF2] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+        class="px-3 py-2 text-sm rounded-[11px] border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
         :disabled="sending"
         @click="clearSession"
       >
@@ -34,7 +34,7 @@
       class="relative bg-white dark:bg-gray-800 border rounded-2xl flex flex-col min-h-[360px]"
       :class="[
         heightClass,
-        dragging ? 'border-primary-600 ring-2 ring-primary-500/30' : 'border-[#ECEEF2] dark:border-gray-700',
+        dragging ? 'border-primary-600 ring-2 ring-primary-500/30' : 'border-stone-200 dark:border-gray-700',
       ]"
       @dragover.prevent="dragging = true"
       @dragleave.prevent="dragging = false"
@@ -42,7 +42,7 @@
     >
       <div
         v-if="dragging"
-        class="absolute inset-0 z-10 rounded-2xl bg-[#F6F3FF]/90 dark:bg-gray-800/90 flex items-center justify-center text-sm font-semibold text-accent pointer-events-none"
+        class="absolute inset-0 z-10 rounded-2xl bg-primary-50/90 dark:bg-gray-800/90 flex items-center justify-center text-sm font-semibold text-accent pointer-events-none"
       >
         Déposez vos photos ou PDF ici
       </div>
@@ -76,14 +76,14 @@
                   :href="l.to"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-gray-800 text-accent border border-[#E4DEFF] dark:border-gray-600 hover:bg-white transition"
+                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-gray-800 text-accent border border-primary-100 dark:border-gray-600 hover:bg-white transition"
                 >
                   {{ l.label }} ↗
                 </a>
                 <router-link
                   v-else
                   :to="l.to"
-                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-gray-800 text-accent border border-[#E4DEFF] dark:border-gray-600 hover:bg-white transition"
+                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-gray-800 text-accent border border-primary-100 dark:border-gray-600 hover:bg-white transition"
                   @click="emit('navigate')"
                 >
                   {{ l.label }} →
@@ -117,11 +117,11 @@
       </div>
 
       <!-- Raccourcis -->
-      <div class="flex flex-wrap gap-2 px-4 pt-3 border-t border-[#ECEEF2] dark:border-gray-700">
+      <div class="flex flex-wrap gap-2 px-4 pt-3 border-t border-stone-200 dark:border-gray-700">
         <button
           v-for="s in SHORTCUTS"
           :key="s.text"
-          class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E4DEFF] dark:border-gray-600 text-accent hover:bg-[#F6F3FF] dark:hover:bg-gray-700 transition disabled:opacity-50"
+          class="text-xs font-semibold px-3 py-1.5 rounded-full border border-primary-100 dark:border-gray-600 text-accent hover:bg-primary-50 dark:hover:bg-gray-700 transition disabled:opacity-50"
           :disabled="sending"
           @click="send(s.text, false)"
         >
@@ -134,7 +134,7 @@
         <li
           v-for="(f, i) in files"
           :key="f.name + i"
-          class="flex items-center gap-1.5 max-w-full text-xs px-2.5 py-1 rounded-full bg-[#F6F3FF] dark:bg-gray-700 text-accent dark:text-gray-100 border border-[#E4DEFF] dark:border-gray-600"
+          class="flex items-center gap-1.5 max-w-full text-xs px-2.5 py-1 rounded-full bg-primary-50 dark:bg-gray-700 text-accent dark:text-gray-100 border border-primary-100 dark:border-gray-600"
         >
           <span class="truncate max-w-[200px]">📎 {{ f.name }}</span>
           <button
@@ -161,7 +161,7 @@
         />
         <button
           type="button"
-          class="px-3 py-2.5 text-base rounded-[11px] border border-[#ECEEF2] dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50"
+          class="px-3 py-2.5 text-base rounded-[11px] border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50"
           :disabled="sending"
           :title="
             ai.enabled
@@ -411,16 +411,16 @@ defineExpose({ send: (text: string) => send(text, false) })
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   border-radius: 11px;
-  border: 1px solid #eceef2;
+  border: 1px solid #E6E3DD;
   background: white;
-  color: #374151;
+  color: #494741;
 }
 .field:disabled {
   opacity: 0.6;
 }
 :global(.dark) .field {
-  background: #1f2937;
-  border-color: #374151;
-  color: #e5e7eb;
+  background: #34322E;
+  border-color: #494741;
+  color: #E6E3DD;
 }
 </style>

@@ -1,9 +1,9 @@
 <template>
   <figure class="w-24">
     <a v-if="src" :href="src" target="_blank" rel="noopener">
-      <img :src="src" :alt="label" class="w-24 h-24 object-contain rounded-lg bg-white border border-[#E4DEFF] dark:border-gray-600" />
+      <img :src="src" :alt="label" class="w-24 h-24 object-contain rounded-lg bg-white border border-primary-100 dark:border-gray-600" />
     </a>
-    <div v-else class="w-24 h-24 rounded-lg bg-white/60 dark:bg-gray-800 border border-dashed border-[#E4DEFF] dark:border-gray-600 flex items-center justify-center text-[10px] text-gray-400 px-1 text-center">
+    <div v-else class="w-24 h-24 rounded-lg bg-white/60 dark:bg-gray-800 border border-dashed border-primary-100 dark:border-gray-600 flex items-center justify-center text-[10px] text-gray-400 px-1 text-center">
       {{ failed ? 'Aperçu indisponible' : '…' }}
     </div>
     <figcaption class="text-[10px] mt-0.5 text-center break-all opacity-70">{{ label }}</figcaption>

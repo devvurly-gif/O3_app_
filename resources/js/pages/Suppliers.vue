@@ -4,11 +4,11 @@
     <div class="flex items-start justify-between gap-3 flex-wrap">
       <div>
         <h2 class="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.02em] text-gray-900 dark:text-white">{{ $t('suppliers.title') }}</h2>
-        <p class="text-sm text-[#8A8F9C] dark:text-gray-400 mt-1">{{ $t('suppliers.subtitle') }}</p>
+        <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">{{ $t('suppliers.subtitle') }}</p>
       </div>
       <div class="flex items-center gap-2.5">
         <button
-          class="flex items-center gap-2 px-3.5 sm:px-[18px] py-2.5 border border-[#E1E3E9] dark:border-gray-600 text-gray-900 dark:text-gray-300 text-sm font-semibold rounded-[11px] bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+          class="flex items-center gap-2 px-3.5 sm:px-[18px] py-2.5 border border-stone-200 dark:border-gray-600 text-gray-900 dark:text-gray-300 text-sm font-semibold rounded-[11px] bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
           v-if="canExport"
           :disabled="exporting"
           @click="onExport"
@@ -36,57 +36,57 @@
 
     <!-- Stat cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-        <div class="w-9 h-9 rounded-[10px] bg-[#EFF1F5] dark:bg-gray-700 flex items-center justify-center mb-3.5">
-          <svg class="w-[17px] h-[17px]" fill="none" stroke="#5B6070" stroke-width="1.6" viewBox="0 0 20 20">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+        <div class="w-9 h-9 rounded-[10px] bg-stone-100 dark:bg-gray-700 flex items-center justify-center mb-3.5">
+          <svg class="w-[17px] h-[17px]" fill="none" stroke="#5F5D57" stroke-width="1.6" viewBox="0 0 20 20">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
           </svg>
         </div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-gray-900 dark:text-white">{{ store.meta.total ?? items.length }}</div>
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('suppliers.title') }}</div>
+        <div class="text-[13px] text-stone-500 dark:text-gray-400 mt-0.5">{{ $t('suppliers.title') }}</div>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
         <div class="w-9 h-9 rounded-[10px] bg-[#EAF7F0] dark:bg-[#2FA86B]/20 flex items-center justify-center mb-3.5">
           <svg class="w-[17px] h-[17px]" fill="none" stroke="#2FA86B" stroke-width="1.8" viewBox="0 0 20 20">
             <path d="M4 12l4 4 8-9" />
           </svg>
         </div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-gray-900 dark:text-white">{{ statActive }}</div>
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('common.active') }}</div>
+        <div class="text-[13px] text-stone-500 dark:text-gray-400 mt-0.5">{{ $t('common.active') }}</div>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
         <div class="w-9 h-9 rounded-[10px] bg-[#FDECEC] dark:bg-[#C6383E]/20 flex items-center justify-center mb-3.5">
           <svg class="w-[17px] h-[17px]" fill="none" stroke="#E5484D" stroke-width="1.8" viewBox="0 0 20 20">
             <line x1="10" y1="5" x2="10" y2="12" /><circle cx="10" cy="15" r="0.8" fill="#E5484D" />
           </svg>
         </div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-[#E5484D]">{{ statOverLimit }}</div>
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('suppliers.statOverLimit') ?? 'En dépassement' }}</div>
+        <div class="text-[13px] text-stone-500 dark:text-gray-400 mt-0.5">{{ $t('suppliers.statOverLimit') ?? 'En dépassement' }}</div>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
         <div class="w-9 h-9 rounded-[10px] bg-[#FFF1E6] dark:bg-primary-500/20 flex items-center justify-center mb-3.5">
           <svg class="w-[17px] h-[17px] text-accent" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 15V5m0 0L1 8m3-3l3 3m6 0v10m0 0l3-3m-3 3l-3-3" />
           </svg>
         </div>
         <div class="text-xl sm:text-[22px] font-extrabold text-gray-900 dark:text-white">{{ formatNumber(statEncours) }}</div>
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('suppliers.statEncours') ?? 'Encours total (DH)' }}</div>
+        <div class="text-[13px] text-stone-500 dark:text-gray-400 mt-0.5">{{ $t('suppliers.statEncours') ?? 'Encours total (DH)' }}</div>
       </div>
     </div>
 
     <!-- Filters -->
-    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-[14px] p-3">
+    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-[14px] p-3">
       <input
         :aria-label="$t('suppliers.search')"
         v-model="search"
         type="text"
         :placeholder="$t('suppliers.search')"
-        class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent w-64"
+        class="px-3.5 py-2.5 text-input rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent w-64"
       />
       <select
         :aria-label="$t('a11y.filterStatus')"
         v-model="statusFilter"
-        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 text-stone-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
       >
         <option value="">{{ $t('common.allStatus') }}</option>
         <option value="1">{{ $t('common.active') }}</option>
@@ -125,7 +125,7 @@
       <template #cell-tp_status="{ value }">
         <span
           class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
-          :class="value ? 'bg-[#E5F7ED] text-[#1F8A50]' : 'bg-[#F0F1F4] text-[#7A7F8C]'"
+          :class="value ? 'bg-[#E5F7ED] text-[#1F8A50]' : 'bg-stone-100 text-stone-500'"
         >
           {{ value ? $t('common.active') : $t('common.inactive') }}
         </span>

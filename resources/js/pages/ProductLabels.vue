@@ -1090,7 +1090,7 @@ function labelHtml(p: Product): string {
       const src = p.p_ean13 ? renderBarcodeDataUrl(p.p_ean13) : ''
       return src
         ? `<img style="${pos}width:${l.size}mm;height:${l.height}mm" src="${src}" />`
-        : `<div style="${pos}font-size:6pt;color:#9ca3af;font-style:italic">Pas de code EAN</div>`
+        : `<div style="${pos}font-size:6pt;color:#A3A099;font-style:italic">Pas de code EAN</div>`
     }
 
     const box = l.boxed ? 'border:1.5pt solid #111827;padding:0.3mm 1mm;' : ''
@@ -1178,7 +1178,7 @@ function tsplError(e: unknown): string {
 
 function printViaBrowser() {
   const labels = previewLabels.value.map(labelHtml).join('')
-  const border = label.border ? 'border:0.2mm solid #9ca3af;' : ''
+  const border = label.border ? 'border:0.2mm solid #A3A099;' : ''
 
   // Roll printers (e.g. Zebra GC420t) feed one label at a time, so the page
   // itself is the label. Sheet mode flows them across an A4 page instead.

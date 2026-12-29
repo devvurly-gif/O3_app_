@@ -500,7 +500,7 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
             <div class="mb-4 mx-auto w-full max-w-[200px] h-32 rounded-xl bg-gray-900 border border-gray-800 overflow-hidden flex items-center justify-center">
               <!-- Step 1: Account creation form illustration -->
               <svg v-if="index === 0" class="w-full h-full p-4" viewBox="0 0 180 100" fill="none">
-                <rect x="20" y="10" width="140" height="80" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="20" y="10" width="140" height="80" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <rect x="35" y="25" width="110" height="12" rx="4" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1" />
                 <rect x="35" y="45" width="110" height="12" rx="4" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1" />
                 <rect x="35" y="65" width="60" height="14" rx="6" fill="#F97316" />
@@ -510,13 +510,13 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
               </svg>
               <!-- Step 2: Settings/Config illustration -->
               <svg v-if="index === 1" class="w-full h-full p-4" viewBox="0 0 180 100" fill="none">
-                <rect x="15" y="10" width="150" height="80" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="15" y="10" width="150" height="80" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <!-- Sidebar -->
-                <rect x="15" y="10" width="40" height="80" rx="8" fill="#F9FAFB" />
-                <rect x="22" y="22" width="26" height="4" rx="2" fill="#D1D5DB" />
+                <rect x="15" y="10" width="40" height="80" rx="8" fill="#FAF9F7" />
+                <rect x="22" y="22" width="26" height="4" rx="2" fill="#CDC9C1" />
                 <rect x="22" y="32" width="20" height="4" rx="2" fill="#FDBA74" />
-                <rect x="22" y="42" width="24" height="4" rx="2" fill="#D1D5DB" />
-                <rect x="22" y="52" width="18" height="4" rx="2" fill="#D1D5DB" />
+                <rect x="22" y="42" width="24" height="4" rx="2" fill="#CDC9C1" />
+                <rect x="22" y="52" width="18" height="4" rx="2" fill="#CDC9C1" />
                 <!-- Content -->
                 <rect x="65" y="22" width="90" height="8" rx="3" fill="#FFF7ED" stroke="#FED7AA" stroke-width="0.5" />
                 <rect x="65" y="38" width="90" height="8" rx="3" fill="#FFF7ED" stroke="#FED7AA" stroke-width="0.5" />
@@ -526,7 +526,7 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
               </svg>
               <!-- Step 3: Rocket/Dashboard illustration -->
               <svg v-if="index === 2" class="w-full h-full p-4" viewBox="0 0 180 100" fill="none">
-                <rect x="15" y="10" width="150" height="80" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="15" y="10" width="150" height="80" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <!-- Mini chart bars -->
                 <rect x="30" y="65" width="16" height="15" rx="3" fill="#FED7AA" />
                 <rect x="52" y="50" width="16" height="30" rx="3" fill="#FDBA74" />
@@ -567,16 +567,16 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
             <div class="w-full h-36 mb-5 rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 overflow-hidden flex items-center justify-center">
               <!-- Sales illustration -->
               <svg v-if="feature.icon === 'sales'" class="w-full h-full p-5" viewBox="0 0 200 120" fill="none">
-                <rect x="10" y="10" width="120" height="100" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="10" y="10" width="120" height="100" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <text x="20" y="30" fill="#EA580C" font-size="8" font-weight="bold">{{ currentLang === 'fr' ? 'DEVIS #247' : 'QUOTE #247' }}</text>
-                <line x1="20" y1="36" x2="120" y2="36" stroke="#E5E7EB" stroke-width="1" />
+                <line x1="20" y1="36" x2="120" y2="36" stroke="#E6E3DD" stroke-width="1" />
                 <rect x="20" y="42" width="60" height="5" rx="2" fill="#FED7AA" />
                 <rect x="90" y="42" width="24" height="5" rx="2" fill="#FDBA74" />
                 <rect x="20" y="52" width="50" height="5" rx="2" fill="#FED7AA" />
                 <rect x="90" y="52" width="24" height="5" rx="2" fill="#FDBA74" />
                 <rect x="20" y="62" width="55" height="5" rx="2" fill="#FED7AA" />
                 <rect x="90" y="62" width="24" height="5" rx="2" fill="#FDBA74" />
-                <line x1="20" y1="74" x2="120" y2="74" stroke="#E5E7EB" stroke-width="1" />
+                <line x1="20" y1="74" x2="120" y2="74" stroke="#E6E3DD" stroke-width="1" />
                 <text x="70" y="86" fill="#C2410C" font-size="10" font-weight="bold">12,450 MAD</text>
                 <!-- Arrow -->
                 <path d="M140 50 L165 50" stroke="#F97316" stroke-width="2" stroke-linecap="round" />
@@ -589,7 +589,7 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
               </svg>
               <!-- Purchase illustration -->
               <svg v-if="feature.icon === 'purchase'" class="w-full h-full p-5" viewBox="0 0 200 120" fill="none">
-                <rect x="10" y="20" width="80" height="80" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="10" y="20" width="80" height="80" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <text x="18" y="38" fill="#EA580C" font-size="7" font-weight="bold">{{ currentLang === 'fr' ? 'FOURNISSEUR' : 'SUPPLIER' }}</text>
                 <circle cx="50" cy="60" r="15" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.5" />
                 <path d="M43 60 L50 60 L50 53" stroke="#F97316" stroke-width="2" stroke-linecap="round" />
@@ -609,7 +609,7 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
               <!-- Stock illustration -->
               <svg v-if="feature.icon === 'stock'" class="w-full h-full p-5" viewBox="0 0 200 120" fill="none">
                 <!-- Warehouse 1 -->
-                <rect x="10" y="30" width="55" height="60" rx="6" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="10" y="30" width="55" height="60" rx="6" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <rect x="18" y="14" width="40" height="20" rx="4" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1" />
                 <text x="24" y="28" fill="#92400E" font-size="7" font-weight="bold">{{ currentLang === 'fr' ? 'Dpt A' : 'Wh A' }}</text>
                 <rect x="18" y="42" width="38" height="8" rx="2" fill="#FED7AA" />
@@ -623,7 +623,7 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
                 <path d="M88 42 L95 45 L90 50" fill="#10B981" />
                 <path d="M92 65 L72 55" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3" />
                 <!-- Warehouse 2 -->
-                <rect x="100" y="15" width="55" height="60" rx="6" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="100" y="15" width="55" height="60" rx="6" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <rect x="108" y="0" width="40" height="20" rx="4" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1" />
                 <text x="115" y="14" fill="#166534" font-size="7" font-weight="bold">{{ currentLang === 'fr' ? 'Dpt B' : 'Wh B' }}</text>
                 <rect x="108" y="28" width="38" height="8" rx="2" fill="#D1FAE5" />
@@ -653,35 +653,35 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
                 <rect x="60" y="35" width="16" height="4" rx="1" fill="#10B981" opacity="0.5" />
                 <rect x="92" y="35" width="16" height="4" rx="1" fill="#F59E0B" opacity="0.5" />
                 <!-- Cart/Total panel -->
-                <rect x="148" y="5" width="45" height="90" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
-                <rect x="154" y="14" width="33" height="5" rx="2" fill="#F3F4F6" />
-                <rect x="154" y="24" width="33" height="5" rx="2" fill="#F3F4F6" />
-                <rect x="154" y="34" width="33" height="5" rx="2" fill="#F3F4F6" />
-                <line x1="154" y1="50" x2="187" y2="50" stroke="#E5E7EB" stroke-width="1" />
+                <rect x="148" y="5" width="45" height="90" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
+                <rect x="154" y="14" width="33" height="5" rx="2" fill="#F4F2EF" />
+                <rect x="154" y="24" width="33" height="5" rx="2" fill="#F4F2EF" />
+                <rect x="154" y="34" width="33" height="5" rx="2" fill="#F4F2EF" />
+                <line x1="154" y1="50" x2="187" y2="50" stroke="#E6E3DD" stroke-width="1" />
                 <text x="154" y="62" fill="#EA580C" font-size="8" font-weight="bold">Total</text>
                 <text x="154" y="74" fill="#111827" font-size="9" font-weight="bold">2,340</text>
                 <rect x="154" y="80" width="33" height="10" rx="4" fill="#10B981" />
                 <text x="159" y="88" fill="white" font-size="6" font-weight="bold">{{ currentLang === 'fr' ? 'Payer' : 'Pay' }}</text>
                 <!-- Ticket receipt floating -->
-                <rect x="120" y="95" width="30" height="20" rx="2" fill="white" stroke="#D1D5DB" stroke-width="1" transform="rotate(-10 135 105)" />
+                <rect x="120" y="95" width="30" height="20" rx="2" fill="white" stroke="#CDC9C1" stroke-width="1" transform="rotate(-10 135 105)" />
               </svg>
               <!-- Invoice illustration -->
               <svg v-if="feature.icon === 'invoice'" class="w-full h-full p-5" viewBox="0 0 200 120" fill="none">
-                <rect x="40" y="5" width="120" height="110" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="40" y="5" width="120" height="110" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <!-- Header -->
                 <rect x="50" y="15" width="50" height="8" rx="3" fill="#EA580C" />
                 <text x="55" y="22" fill="white" font-size="6" font-weight="bold">FACTURE</text>
                 <rect x="115" y="15" width="35" height="8" rx="3" fill="#FED7AA" />
                 <!-- Info rows -->
-                <rect x="50" y="32" width="70" height="4" rx="1" fill="#F3F4F6" />
-                <rect x="50" y="40" width="55" height="4" rx="1" fill="#F3F4F6" />
+                <rect x="50" y="32" width="70" height="4" rx="1" fill="#F4F2EF" />
+                <rect x="50" y="40" width="55" height="4" rx="1" fill="#F4F2EF" />
                 <!-- Table -->
                 <rect x="50" y="52" width="100" height="6" rx="2" fill="#FFF7ED" />
-                <rect x="50" y="62" width="100" height="5" rx="1" fill="#F9FAFB" />
-                <rect x="50" y="70" width="100" height="5" rx="1" fill="white" stroke="#F3F4F6" stroke-width="0.5" />
-                <rect x="50" y="78" width="100" height="5" rx="1" fill="#F9FAFB" />
+                <rect x="50" y="62" width="100" height="5" rx="1" fill="#FAF9F7" />
+                <rect x="50" y="70" width="100" height="5" rx="1" fill="white" stroke="#F4F2EF" stroke-width="0.5" />
+                <rect x="50" y="78" width="100" height="5" rx="1" fill="#FAF9F7" />
                 <!-- Total -->
-                <line x1="50" y1="90" x2="150" y2="90" stroke="#E5E7EB" stroke-width="1" />
+                <line x1="50" y1="90" x2="150" y2="90" stroke="#E6E3DD" stroke-width="1" />
                 <text x="90" y="102" fill="#EA580C" font-size="10" font-weight="bold">15,750 MAD</text>
                 <!-- Check mark badge -->
                 <circle cx="155" cy="15" r="12" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1.5" />
@@ -693,7 +693,7 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
               <!-- Report illustration -->
               <svg v-if="feature.icon === 'report'" class="w-full h-full p-5" viewBox="0 0 200 120" fill="none">
                 <!-- Dashboard layout -->
-                <rect x="10" y="5" width="180" height="110" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="10" y="5" width="180" height="110" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <!-- Pie chart -->
                 <circle cx="55" cy="45" r="25" fill="#FED7AA" />
                 <path d="M55 20 A25 25 0 0 1 80 45 L55 45 Z" fill="#F97316" />
@@ -707,9 +707,9 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
                 <rect x="172" y="20" width="12" height="60" rx="3" fill="#C2410C" />
                 <!-- Legend dots -->
                 <circle cx="105" cy="20" r="3" fill="#F97316" />
-                <rect x="112" y="18" width="20" height="4" rx="1" fill="#D1D5DB" />
+                <rect x="112" y="18" width="20" height="4" rx="1" fill="#CDC9C1" />
                 <circle cx="140" cy="20" r="3" fill="#F97316" />
-                <rect x="147" y="18" width="20" height="4" rx="1" fill="#D1D5DB" />
+                <rect x="147" y="18" width="20" height="4" rx="1" fill="#CDC9C1" />
                 <!-- KPI cards bottom -->
                 <rect x="20" y="82" width="50" height="22" rx="4" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1" />
                 <text x="28" y="96" fill="#16A34A" font-size="8" font-weight="bold">+23%</text>
@@ -721,25 +721,25 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
               <!-- e-Commerce illustration -->
               <svg v-if="feature.icon === 'ecommerce'" class="w-full h-full p-5" viewBox="0 0 200 120" fill="none">
                 <!-- Browser window -->
-                <rect x="10" y="5" width="180" height="110" rx="8" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="10" y="5" width="180" height="110" rx="8" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <!-- Browser bar -->
-                <rect x="10" y="5" width="180" height="18" rx="8" fill="#F9FAFB" />
+                <rect x="10" y="5" width="180" height="18" rx="8" fill="#FAF9F7" />
                 <circle cx="22" cy="14" r="3" fill="#FCA5A5" />
                 <circle cx="32" cy="14" r="3" fill="#FDE68A" />
                 <circle cx="42" cy="14" r="3" fill="#86EFAC" />
-                <rect x="55" y="10" width="80" height="8" rx="4" fill="#E5E7EB" />
+                <rect x="55" y="10" width="80" height="8" rx="4" fill="#E6E3DD" />
                 <!-- Product grid -->
                 <rect x="20" y="30" width="45" height="35" rx="4" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1" />
                 <rect x="25" y="35" width="35" height="15" rx="2" fill="#FDBA74" opacity="0.3" />
-                <rect x="25" y="53" width="25" height="4" rx="1" fill="#D1D5DB" />
+                <rect x="25" y="53" width="25" height="4" rx="1" fill="#CDC9C1" />
                 <text x="25" y="64" fill="#F97316" font-size="6" font-weight="bold">290 MAD</text>
                 <rect x="75" y="30" width="45" height="35" rx="4" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1" />
                 <rect x="80" y="35" width="35" height="15" rx="2" fill="#FDBA74" opacity="0.3" />
-                <rect x="80" y="53" width="25" height="4" rx="1" fill="#D1D5DB" />
+                <rect x="80" y="53" width="25" height="4" rx="1" fill="#CDC9C1" />
                 <text x="80" y="64" fill="#F97316" font-size="6" font-weight="bold">450 MAD</text>
                 <rect x="130" y="30" width="45" height="35" rx="4" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1" />
                 <rect x="135" y="35" width="35" height="15" rx="2" fill="#FDBA74" opacity="0.3" />
-                <rect x="135" y="53" width="25" height="4" rx="1" fill="#D1D5DB" />
+                <rect x="135" y="53" width="25" height="4" rx="1" fill="#CDC9C1" />
                 <text x="135" y="64" fill="#F97316" font-size="6" font-weight="bold">120 MAD</text>
                 <!-- Cart button -->
                 <rect x="130" y="80" width="55" height="18" rx="8" fill="#F97316" />
@@ -748,8 +748,8 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
                 <circle cx="178" cy="79" r="7" fill="#EF4444" />
                 <text x="176" y="82" fill="white" font-size="6" font-weight="bold">3</text>
                 <!-- Search bar -->
-                <rect x="20" y="80" width="100" height="18" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1" />
-                <text x="30" y="92" fill="#9CA3AF" font-size="6">Rechercher...</text>
+                <rect x="20" y="80" width="100" height="18" rx="8" fill="#FAF9F7" stroke="#E6E3DD" stroke-width="1" />
+                <text x="30" y="92" fill="#A3A099" font-size="6">Rechercher...</text>
               </svg>
               <!-- WhatsApp & Email illustration -->
               <svg v-if="feature.icon === 'messaging'" class="w-full h-full p-5" viewBox="0 0 200 120" fill="none">
@@ -770,7 +770,7 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
                 <text x="72" y="50" fill="#25D366" font-size="5">✓✓</text>
                 <text x="62" y="68" fill="#25D366" font-size="5">✓✓</text>
                 <!-- Email panel -->
-                <rect x="105" y="10" width="85" height="100" rx="10" fill="white" stroke="#E5E7EB" stroke-width="1.5" />
+                <rect x="105" y="10" width="85" height="100" rx="10" fill="white" stroke="#E6E3DD" stroke-width="1.5" />
                 <!-- Email icon -->
                 <circle cx="125" cy="25" r="10" fill="#F97316" />
                 <text x="120" y="29" fill="white" font-size="10">✉</text>
@@ -778,13 +778,13 @@ const stepColors = ['from-orange-500 to-orange-600', 'from-gray-700 to-gray-800'
                 <!-- Email items -->
                 <rect x="113" y="40" width="70" height="16" rx="4" fill="#FFF7ED" stroke="#FED7AA" stroke-width="0.5" />
                 <rect x="117" y="44" width="35" height="3" rx="1" fill="#FDBA74" />
-                <rect x="117" y="50" width="55" height="2" rx="1" fill="#E5E7EB" />
+                <rect x="117" y="50" width="55" height="2" rx="1" fill="#E6E3DD" />
                 <rect x="113" y="60" width="70" height="16" rx="4" fill="#FFF7ED" stroke="#FED7AA" stroke-width="0.5" />
                 <rect x="117" y="64" width="40" height="3" rx="1" fill="#FDBA74" />
-                <rect x="117" y="70" width="50" height="2" rx="1" fill="#E5E7EB" />
+                <rect x="117" y="70" width="50" height="2" rx="1" fill="#E6E3DD" />
                 <rect x="113" y="80" width="70" height="16" rx="4" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="0.5" />
                 <rect x="117" y="84" width="30" height="3" rx="1" fill="#86EFAC" />
-                <rect x="117" y="90" width="45" height="2" rx="1" fill="#E5E7EB" />
+                <rect x="117" y="90" width="45" height="2" rx="1" fill="#E6E3DD" />
                 <!-- Send button -->
                 <circle cx="175" cy="104" r="5" fill="#F97316" />
                 <text x="173" y="107" fill="white" font-size="5">▶</text>
