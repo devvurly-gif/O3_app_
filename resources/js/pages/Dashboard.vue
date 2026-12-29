@@ -184,12 +184,12 @@ const revenueChartOptions = computed(() => ({
   scales: {
     x: {
       grid: { display: false },
-      ticks: { color: '#9CA3AF', font: { size: 11 } },
+      ticks: { color: '#A3A099', font: { size: 11 } },
     },
     y: {
       grid: { color: 'rgba(156,163,175,0.15)' },
       ticks: {
-        color: '#9CA3AF',
+        color: '#A3A099',
         font: { size: 10 },
         callback: (v: any) => v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v,
       },

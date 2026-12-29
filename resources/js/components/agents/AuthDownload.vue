@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/80 dark:bg-gray-800 text-accent border border-[#E4DEFF] dark:border-gray-600 hover:bg-white transition disabled:opacity-50"
+    class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/80 dark:bg-gray-800 text-accent border border-primary-100 dark:border-gray-600 hover:bg-white transition disabled:opacity-50"
     :disabled="busy"
     @click="download"
   >

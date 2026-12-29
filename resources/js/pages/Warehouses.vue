@@ -4,7 +4,7 @@
     <div class="flex items-start justify-between gap-3 flex-wrap">
       <div>
         <h2 class="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.02em] text-gray-900 dark:text-white">{{ $t('warehouses.title') }}</h2>
-        <p class="text-sm text-[#8A8F9C] dark:text-gray-400 mt-1">{{ $t('warehouses.subtitle') }}</p>
+        <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">{{ $t('warehouses.subtitle') }}</p>
       </div>
       <button
         v-if="canCreate"
@@ -20,48 +20,48 @@
 
     <!-- Stat cards -->
     <div class="grid grid-cols-3 gap-3 sm:gap-4">
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-        <div class="w-9 h-9 rounded-[10px] bg-[#EFF1F5] dark:bg-gray-700 flex items-center justify-center mb-3.5">
-          <svg class="w-[17px] h-[17px]" fill="none" stroke="#5B6070" stroke-width="1.6" viewBox="0 0 20 20">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+        <div class="w-9 h-9 rounded-[10px] bg-stone-100 dark:bg-gray-700 flex items-center justify-center mb-3.5">
+          <svg class="w-[17px] h-[17px]" fill="none" stroke="#5F5D57" stroke-width="1.6" viewBox="0 0 20 20">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l7-7 7 7M4.5 8.5v7a1 1 0 001 1h3v-4h3v4h3a1 1 0 001-1v-7" />
           </svg>
         </div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-gray-900 dark:text-white">{{ items.length }}</div>
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('warehouses.title') }}</div>
+        <div class="text-[13px] text-stone-500 dark:text-gray-400 mt-0.5">{{ $t('warehouses.title') }}</div>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
         <div class="w-9 h-9 rounded-[10px] bg-[#EAF7F0] dark:bg-[#2FA86B]/20 flex items-center justify-center mb-3.5">
           <svg class="w-[17px] h-[17px]" fill="none" stroke="#2FA86B" stroke-width="1.8" viewBox="0 0 20 20">
             <path d="M4 12l4 4 8-9" />
           </svg>
         </div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-gray-900 dark:text-white">{{ statActive }}</div>
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('common.active') }}</div>
+        <div class="text-[13px] text-stone-500 dark:text-gray-400 mt-0.5">{{ $t('common.active') }}</div>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-        <div class="w-9 h-9 rounded-[10px] bg-[#F0F1F4] dark:bg-gray-700 flex items-center justify-center mb-3.5">
-          <svg class="w-[17px] h-[17px]" fill="none" stroke="#7A7F8C" stroke-width="1.8" viewBox="0 0 20 20">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+        <div class="w-9 h-9 rounded-[10px] bg-stone-100 dark:bg-gray-700 flex items-center justify-center mb-3.5">
+          <svg class="w-[17px] h-[17px]" fill="none" stroke="#74716A" stroke-width="1.8" viewBox="0 0 20 20">
             <circle cx="10" cy="10" r="7" /><line x1="7" y1="7" x2="13" y2="13" />
           </svg>
         </div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-gray-900 dark:text-white">{{ items.length - statActive }}</div>
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('common.inactive') }}</div>
+        <div class="text-[13px] text-stone-500 dark:text-gray-400 mt-0.5">{{ $t('common.inactive') }}</div>
       </div>
     </div>
 
     <!-- Filters -->
-    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-[14px] p-3">
+    <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-[14px] p-3">
       <input
         :aria-label="$t('warehouses.search')"
         v-model="search"
         type="text"
         :placeholder="$t('warehouses.search')"
-        class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent w-64"
+        class="px-3.5 py-2.5 text-input rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent w-64"
       />
       <select
         :aria-label="$t('a11y.filterStatus')"
         v-model="statusFilter"
-        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
+        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 text-stone-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
       >
         <option value="">{{ $t('common.allStatus') }}</option>
         <option value="1">{{ $t('common.active') }}</option>
@@ -77,7 +77,7 @@
       <template #cell-wh_status="{ value }">
         <span
           class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
-          :class="value ? 'bg-[#E5F7ED] text-[#1F8A50]' : 'bg-[#F0F1F4] text-[#7A7F8C]'"
+          :class="value ? 'bg-[#E5F7ED] text-[#1F8A50]' : 'bg-stone-100 text-stone-500'"
         >
           {{ value ? $t('common.active') : $t('common.inactive') }}
         </span>
@@ -540,14 +540,14 @@ function exportStockXls() {
 </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
 </head><body>
 <table border="1" cellpadding="4" style="border-collapse:collapse;font-family:Calibri;font-size:11pt">
-    <tr><td colspan="9" style="font-size:14pt;font-weight:bold;background:#7c3aed;color:white">État du Stock — ${wh.wh_title} (${wh.wh_code})</td></tr>
+    <tr><td colspan="9" style="font-size:14pt;font-weight:bold;background:#C2410C;color:white">État du Stock — ${wh.wh_title} (${wh.wh_code})</td></tr>
     <tr><td colspan="9" style="font-size:9pt;color:#666">Exporté le ${fmtDate(new Date())} — ${items.length} produit(s)</td></tr>
     <tr></tr>
-    <tr style="background:#f3f4f6;font-weight:bold;font-size:10pt">
+    <tr style="background:#F4F2EF;font-weight:bold;font-size:10pt">
         <td>#</td><td>Code</td><td>Produit</td><td>SKU</td><td>EAN13</td><td>Quantité</td><td>Unité</td><td>Coût Moy.</td><td>Valeur (DH)</td>
     </tr>
     ${rows}
-    <tr style="background:#f3f4f6;font-weight:bold;border-top:2px solid #7c3aed">
+    <tr style="background:#F4F2EF;font-weight:bold;border-top:2px solid #C2410C">
         <td colspan="5" style="text-align:right">Total</td>
         <td style="mso-number-format:'0.00'">${fmt(totalQty)}</td>
         <td></td>
@@ -584,13 +584,13 @@ function printStockPdf() {
       const qty = Number(item.stockLevel)
       const avg = Number(item.wh_average ?? 0)
       return `<tr>
-            <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;text-align:center;font-size:12px;color:#6b7280">${idx + 1}</td>
-            <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;font-family:monospace;font-size:11px;color:#6b7280">${item.product?.p_code ?? ''}</td>
-            <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;font-weight:500">${item.product?.p_title ?? ''}</td>
-            <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;font-family:monospace;font-size:11px;color:#6b7280">${item.product?.p_sku ?? '—'}</td>
-            <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:600;font-family:monospace;color:${qty > 0 ? '#059669' : qty < 0 ? '#dc2626' : '#9ca3af'}">${fmt(qty)}</td>
-            <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;text-align:right;font-family:monospace;color:#4b5563">${fmt(avg)}</td>
-            <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:600;font-family:monospace">${fmt(qty * avg)}</td>
+            <td style="padding:6px 10px;border-bottom:1px solid #E6E3DD;text-align:center;font-size:12px;color:#74716A">${idx + 1}</td>
+            <td style="padding:6px 10px;border-bottom:1px solid #E6E3DD;font-family:monospace;font-size:11px;color:#74716A">${item.product?.p_code ?? ''}</td>
+            <td style="padding:6px 10px;border-bottom:1px solid #E6E3DD;font-weight:500">${item.product?.p_title ?? ''}</td>
+            <td style="padding:6px 10px;border-bottom:1px solid #E6E3DD;font-family:monospace;font-size:11px;color:#74716A">${item.product?.p_sku ?? '—'}</td>
+            <td style="padding:6px 10px;border-bottom:1px solid #E6E3DD;text-align:right;font-weight:600;font-family:monospace;color:${qty > 0 ? '#059669' : qty < 0 ? '#dc2626' : '#A3A099'}">${fmt(qty)}</td>
+            <td style="padding:6px 10px;border-bottom:1px solid #E6E3DD;text-align:right;font-family:monospace;color:#4b5563">${fmt(avg)}</td>
+            <td style="padding:6px 10px;border-bottom:1px solid #E6E3DD;text-align:right;font-weight:600;font-family:monospace">${fmt(qty * avg)}</td>
         </tr>`
     })
     .join('')
@@ -599,14 +599,14 @@ function printStockPdf() {
 <html><head><meta charset="utf-8"><title>Stock — ${wh.wh_title}</title>
 <style>
     @page { size: A4 landscape; margin: 15mm; }
-    body { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 13px; color: #1f2937; margin: 0; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #7c3aed; }
-    .header h1 { font-size: 20px; color: #7c3aed; margin: 0; }
-    .header .sub { font-size: 12px; color: #6b7280; margin-top: 4px; }
-    .header .date { font-size: 11px; color: #9ca3af; text-align: right; }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 13px; color: #34322E; margin: 0; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #C2410C; }
+    .header h1 { font-size: 20px; color: #C2410C; margin: 0; }
+    .header .sub { font-size: 12px; color: #74716A; margin-top: 4px; }
+    .header .date { font-size: 11px; color: #A3A099; text-align: right; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    thead th { background: #f3f4f6; padding: 8px 10px; font-size: 11px; text-transform: uppercase; color: #6b7280; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
-    tfoot td { background: #f9fafb; padding: 8px 10px; font-weight: 700; border-top: 2px solid #7c3aed; }
+    thead th { background: #F4F2EF; padding: 8px 10px; font-size: 11px; text-transform: uppercase; color: #74716A; font-weight: 600; border-bottom: 2px solid #E6E3DD; }
+    tfoot td { background: #FAF9F7; padding: 8px 10px; font-weight: 700; border-top: 2px solid #C2410C; }
     @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style></head><body>
 <div class="header">

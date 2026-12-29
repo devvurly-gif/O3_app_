@@ -81,11 +81,11 @@
       </div>
 
       <!-- Margin Indicator -->
-      <div v-if="form.p_salePrice > 0 && form.p_purchasePrice > 0" class="px-3 py-2 bg-primary-50 dark:bg-primary-500/20 border border-[#E4D9FE] dark:border-[#4C3999] rounded text-sm">
+      <div v-if="form.p_salePrice > 0 && form.p_purchasePrice > 0" class="px-3 py-2 bg-primary-50 dark:bg-primary-500/20 border border-primary-100 dark:border-primary-900 rounded text-sm">
         <p class="text-blue-800 dark:text-blue-200">
           <span class="font-semibold">Margin:</span>
           {{ marginPercent }}%
-          <span :class="marginPercent >= 20 ? 'text-green-600 dark:text-green-400' : 'text-accent dark:text-[#A78BFA]'">
+          <span :class="marginPercent >= 20 ? 'text-green-600 dark:text-green-400' : 'text-accent dark:text-primary-400'">
             ({{ marginPercent >= 20 ? 'Healthy' : 'Low' }})
           </span>
         </p>
@@ -110,7 +110,7 @@
       <!-- Inline add-tier form -->
       <div
         v-if="hasProduct && tierAdding"
-        class="p-2.5 bg-primary-50 dark:bg-primary-500/20 border border-[#E4D9FE] dark:border-[#4C3999] rounded-lg grid grid-cols-1 sm:grid-cols-4 gap-2"
+        class="p-2.5 bg-primary-50 dark:bg-primary-500/20 border border-primary-100 dark:border-primary-900 rounded-lg grid grid-cols-1 sm:grid-cols-4 gap-2"
       >
         <div class="sm:col-span-2">
           <label for="products-newtier-price-list-id" class="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">Grille</label>

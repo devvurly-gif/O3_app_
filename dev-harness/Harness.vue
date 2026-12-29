@@ -1,10 +1,10 @@
 <template>
-  <div class="min-h-screen bg-[#F6F7F9] dark:bg-gray-900">
+  <div class="min-h-screen bg-stone-50 dark:bg-gray-900">
     <header
       v-if="current !== 'shell'"
-      class="sticky top-0 z-50 flex items-center gap-2 border-b border-[#E1E3E9] bg-white px-4 py-2.5 dark:border-gray-700 dark:bg-gray-800"
+      class="sticky top-0 z-50 flex items-center gap-2 border-b border-stone-200 bg-white px-4 py-2.5 dark:border-gray-700 dark:bg-gray-800"
     >
-      <span class="mr-2 text-xs font-bold uppercase tracking-wider text-[#8A8F9C]">Banc</span>
+      <span class="mr-2 text-xs font-bold uppercase tracking-wider text-stone-500">Banc</span>
       <button
         v-for="screen in screens"
         :key="screen.key"
@@ -12,13 +12,13 @@
         :class="
           current === screen.key
             ? 'bg-primary-700 text-white'
-            : 'border border-[#E1E3E9] bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300'
+            : 'border border-stone-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300'
         "
         @click="current = screen.key"
       >
         {{ screen.label }}
       </button>
-      <span class="ml-auto text-xs text-[#8A8F9C]">donnees fixes — aucun backend</span>
+      <span class="ml-auto text-xs text-stone-500">donnees fixes — aucun backend</span>
     </header>
 
     <main class="p-4 sm:p-6">

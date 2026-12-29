@@ -115,7 +115,7 @@ const copyToClipboard = () => {
   margin-bottom: 0.5rem;
   font-weight: 500;
   font-size: 0.875rem;
-  color: #374151;
+  color: #494741;
 }
 
 .required {
@@ -133,7 +133,7 @@ const copyToClipboard = () => {
 textarea {
   flex: 1;
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid #CDC9C1;
   border-radius: 0.375rem;
   /* 16 px : en dessous, iOS zoome a la prise de focus (charte v0.3, §11).
      Ce composant se style en CSS et non en classes utilitaires : la valeur
@@ -163,7 +163,7 @@ textarea.is-error:focus {
 
 .form-input.is-disabled,
 textarea.is-disabled {
-  background-color: #f3f4f6;
+  background-color: #F4F2EF;
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -173,7 +173,7 @@ textarea.is-disabled {
   bottom: 0.5rem;
   right: 2.5rem;
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #A3A099;
 }
 
 .copy-btn {
@@ -201,19 +201,19 @@ textarea.is-disabled {
 .helper-text {
   margin-top: 0.375rem;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: #74716A;
 }
 
 /* Dark mode support */
 :global(.dark) .form-label {
-  color: #e5e7eb;
+  color: #E6E3DD;
 }
 
 :global(.dark) .form-input,
 :global(.dark) textarea {
-  background-color: #1f2937;
-  border-color: #374151;
-  color: #f3f4f6;
+  background-color: #34322E;
+  border-color: #494741;
+  color: #F4F2EF;
 }
 
 :global(.dark) .form-input:focus,
@@ -229,7 +229,7 @@ textarea.is-disabled {
 
 :global(.dark) .form-input.is-disabled,
 :global(.dark) textarea.is-disabled {
-  background-color: #374151;
-  color: #9ca3af;
+  background-color: #494741;
+  color: #A3A099;
 }
 </style>

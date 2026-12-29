@@ -6,7 +6,7 @@
         <h2 class="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.02em] text-gray-900 dark:text-white">
           {{ $t('treasury.title') }}
         </h2>
-        <p class="text-sm text-[#8A8F9C] dark:text-gray-400 mt-1">{{ $t('treasury.subtitle') }}</p>
+        <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">{{ $t('treasury.subtitle') }}</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <button
@@ -45,15 +45,15 @@
 
     <!-- ── Période ───────────────────────────────────────────────── -->
     <div
-      class="flex flex-wrap items-center gap-2.5 sm:gap-3 bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-[14px] p-3"
+      class="flex flex-wrap items-center gap-2.5 sm:gap-3 bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-[14px] p-3"
     >
-      <label class="text-[13px] font-semibold text-[#4A4F5B] dark:text-gray-300">{{ $t('treasury.period') }}</label>
+      <label class="text-[13px] font-semibold text-stone-700 dark:text-gray-300">{{ $t('treasury.period') }}</label>
       <input
         id="treasury-from"
         v-model="period.from"
         type="date"
         :aria-label="$t('treasury.from')"
-        class="px-3 py-2 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
+        class="px-3 py-2 text-input rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
       />
       <span class="text-gray-400">→</span>
       <input
@@ -61,12 +61,12 @@
         v-model="period.to"
         type="date"
         :aria-label="$t('treasury.to')"
-        class="px-3 py-2 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
+        class="px-3 py-2 text-input rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
       />
       <button
         v-for="shortcut in shortcuts"
         :key="shortcut.key"
-        class="px-3 py-1.5 text-[13px] font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 text-[#4A4F5B] dark:text-gray-300 hover:bg-[#F5F6F8] dark:hover:bg-gray-700 transition"
+        class="px-3 py-1.5 text-[13px] font-semibold rounded-[10px] border border-stone-200 dark:border-gray-600 text-stone-700 dark:text-gray-300 hover:bg-[#F5F6F8] dark:hover:bg-gray-700 transition"
         @click="applyShortcut(shortcut.key)"
       >
         {{ shortcut.label }}
@@ -75,26 +75,26 @@
 
     <!-- ── Cartes de synthèse ────────────────────────────────────── -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400">{{ $t('treasury.totalBalance') }}</div>
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+        <div class="text-[13px] text-stone-500 dark:text-gray-400">{{ $t('treasury.totalBalance') }}</div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-gray-900 dark:text-white mt-1 font-mono">
           {{ fmt(summary?.total_balance) }} <span class="text-sm font-normal text-gray-400">DH</span>
         </div>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400">{{ $t('treasury.totalIn') }}</div>
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+        <div class="text-[13px] text-stone-500 dark:text-gray-400">{{ $t('treasury.totalIn') }}</div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-emerald-600 mt-1 font-mono">
           {{ fmt(summary?.total_in) }} <span class="text-sm font-normal text-gray-400">DH</span>
         </div>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400">{{ $t('treasury.totalOut') }}</div>
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+        <div class="text-[13px] text-stone-500 dark:text-gray-400">{{ $t('treasury.totalOut') }}</div>
         <div class="text-2xl sm:text-[26px] font-extrabold text-red-600 mt-1 font-mono">
           {{ fmt(summary?.total_out) }} <span class="text-sm font-normal text-gray-400">DH</span>
         </div>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-        <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400">{{ $t('treasury.net') }}</div>
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-4 sm:p-5">
+        <div class="text-[13px] text-stone-500 dark:text-gray-400">{{ $t('treasury.net') }}</div>
         <div
           class="text-2xl sm:text-[26px] font-extrabold mt-1 font-mono"
           :class="Number(summary?.net ?? 0) >= 0 ? 'text-emerald-600' : 'text-red-600'"
@@ -105,7 +105,7 @@
     </div>
 
     <!-- ── Onglets ───────────────────────────────────────────────── -->
-    <div class="border-b border-[#ECEEF2] dark:border-gray-700 flex gap-1 overflow-x-auto">
+    <div class="border-b border-stone-200 dark:border-gray-700 flex gap-1 overflow-x-auto">
       <button
         v-for="tab in visibleTabs"
         :key="tab.key"
@@ -113,7 +113,7 @@
         :class="
           activeTab === tab.key
             ? 'border-primary-600 text-accent'
-            : 'border-transparent text-[#8A8F9C] dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+            : 'border-transparent text-stone-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
         "
         @click="activeTab = tab.key"
       >
@@ -123,7 +123,7 @@
 
     <!-- ── Onglet : Synthèse ─────────────────────────────────────── -->
     <div v-show="activeTab === 'summary'" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-5">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-5">
         <h3 class="text-sm font-bold text-gray-700 dark:text-gray-200 uppercase tracking-wide mb-4">
           {{ $t('treasury.accounts') }}
         </h3>
@@ -156,7 +156,7 @@
         </table>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-5">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl p-5">
         <h3 class="text-sm font-bold text-gray-700 dark:text-gray-200 uppercase tracking-wide mb-4">
           {{ $t('treasury.byCategory') }}
         </h3>
@@ -193,19 +193,19 @@
     <!-- ── Onglet : Journal ──────────────────────────────────────── -->
     <div v-show="activeTab === 'journal'" class="space-y-3">
       <div
-        class="flex flex-wrap items-center gap-2.5 bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-[14px] p-3"
+        class="flex flex-wrap items-center gap-2.5 bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-[14px] p-3"
       >
         <input
           v-model="journalFilters.search"
           type="text"
           :placeholder="$t('common.search')"
           :aria-label="$t('common.search')"
-          class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 w-56 focus:outline-none focus:ring-2 focus:ring-primary-600"
+          class="px-3.5 py-2.5 text-input rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 dark:text-gray-100 w-56 focus:outline-none focus:ring-2 focus:ring-primary-600"
         />
         <select
           v-model="journalFilters.direction"
           :aria-label="$t('treasury.direction')"
-          class="px-3 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-200"
+          class="px-3 py-2.5 text-input font-semibold rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 dark:text-gray-200"
         >
           <option value="">{{ $t('treasury.allDirections') }}</option>
           <option value="in">{{ $t('treasury.in') }}</option>
@@ -214,7 +214,7 @@
         <select
           v-model="journalFilters.source"
           :aria-label="$t('treasury.source')"
-          class="px-3 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-200"
+          class="px-3 py-2.5 text-input font-semibold rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 dark:text-gray-200"
         >
           <option value="all">{{ $t('treasury.allSources') }}</option>
           <option value="manual">{{ $t('treasury.sourceManual') }}</option>
@@ -223,14 +223,14 @@
         <select
           v-model="journalFilters.account_id"
           :aria-label="$t('treasury.account')"
-          class="px-3 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-200"
+          class="px-3 py-2.5 text-input font-semibold rounded-[10px] border border-stone-200 dark:border-gray-600 bg-stone-50 dark:bg-gray-700 dark:text-gray-200"
         >
           <option value="">{{ $t('treasury.allAccounts') }}</option>
           <option v-for="acc in accounts" :key="acc.id" :value="acc.id">{{ acc.ca_title }}</option>
         </select>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-hidden">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 uppercase text-xs">
@@ -278,7 +278,7 @@
                     :class="
                       row.source === 'payment'
                         ? 'bg-[#EEF2FF] text-[#4F46E5] dark:bg-indigo-500/20 dark:text-indigo-300'
-                        : 'bg-[#F0F1F4] text-[#7A7F8C] dark:bg-gray-700 dark:text-gray-300'
+                        : 'bg-stone-100 text-stone-500 dark:bg-gray-700 dark:text-gray-300'
                     "
                   >
                     {{ row.source === 'payment' ? $t('treasury.sourcePayment') : $t('treasury.sourceManual') }}
@@ -322,7 +322,7 @@
     <!-- ── Onglet : Écritures ────────────────────────────────────── -->
     <div
       v-show="activeTab === 'entries'"
-      class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-hidden"
+      class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-hidden"
     >
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
@@ -454,7 +454,7 @@
           {{ $t('treasury.addAccount') }}
         </button>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-x-auto">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 uppercase text-xs">
             <tr>
@@ -511,7 +511,7 @@
           {{ $t('treasury.addCategory') }}
         </button>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-x-auto">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 uppercase text-xs">
             <tr>
@@ -530,7 +530,7 @@
               <td class="px-4 py-3">
                 <span
                   class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold"
-                  :class="cat.cc_status ? 'bg-[#E5F7ED] text-[#1F8A50]' : 'bg-[#F0F1F4] text-[#7A7F8C]'"
+                  :class="cat.cc_status ? 'bg-[#E5F7ED] text-[#1F8A50]' : 'bg-stone-100 text-stone-500'"
                 >
                   {{ cat.cc_status ? $t('common.active') : $t('common.inactive') }}
                 </span>
@@ -560,7 +560,7 @@
     <div v-show="activeTab === 'recurrences'" class="space-y-3">
       <div class="flex justify-end gap-2">
         <button
-          class="px-4 py-2.5 border border-[#E1E3E9] dark:border-gray-600 text-[#4A4F5B] dark:text-gray-200 text-sm font-semibold rounded-[11px] hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+          class="px-4 py-2.5 border border-stone-200 dark:border-gray-600 text-stone-700 dark:text-gray-200 text-sm font-semibold rounded-[11px] hover:bg-gray-50 dark:hover:bg-gray-700 transition"
           :disabled="running"
           @click="runNow"
         >
@@ -573,7 +573,7 @@
           {{ $t('treasury.addRecurrence') }}
         </button>
       </div>
-      <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-x-auto">
+      <div class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 uppercase text-xs">
             <tr>

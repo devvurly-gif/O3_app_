@@ -57,7 +57,7 @@ const highlightModes = [
   { key: 'supplier' as HighlightMode, label: 'Fournisseur', color: 'bg-purple-500', lightColor: 'bg-purple-200/50 dark:bg-purple-500/30', borderColor: 'border-purple-500', textColor: 'text-purple-700 dark:text-purple-300', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
   { key: 'invoice_number' as HighlightMode, label: 'N Facture', color: 'bg-blue-500', lightColor: 'bg-blue-200/50 dark:bg-blue-500/30', borderColor: 'border-blue-500', textColor: 'text-blue-700 dark:text-blue-300', icon: 'M7 20l4-16m2 16l4-16M6 9h14M4 15h14' },
   { key: 'date' as HighlightMode, label: 'Date', color: 'bg-teal-500', lightColor: 'bg-teal-200/50 dark:bg-teal-500/30', borderColor: 'border-teal-500', textColor: 'text-teal-700 dark:text-teal-300', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
-  { key: 'items' as HighlightMode, label: 'Articles', color: 'bg-primary-700', lightColor: 'bg-[#E4D9FE]/50 dark:bg-primary-500/30', borderColor: 'border-primary-600', textColor: 'text-accent dark:text-[#C4B5FD]', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01' },
+  { key: 'items' as HighlightMode, label: 'Articles', color: 'bg-primary-700', lightColor: 'bg-primary-100/50 dark:bg-primary-500/30', borderColor: 'border-primary-600', textColor: 'text-accent dark:text-[#C4B5FD]', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01' },
   { key: 'totals' as HighlightMode, label: 'Totaux', color: 'bg-green-500', lightColor: 'bg-green-200/50 dark:bg-green-500/30', borderColor: 'border-green-500', textColor: 'text-green-700 dark:text-green-300', icon: 'M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z' },
 ]
 
@@ -764,7 +764,7 @@ function fmt(n: number) {
 function matchBadgeClass(score: number) {
   if (score >= 0.9) return 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
   if (score >= 0.5) return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
-  if (score > 0) return 'bg-primary-50 text-accent dark:bg-[#4C3999] dark:text-[#C4B5FD]'
+  if (score > 0) return 'bg-primary-50 text-accent dark:bg-primary-900 dark:text-[#C4B5FD]'
   return 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300'
 }
 
@@ -1156,10 +1156,10 @@ function matchLabel(score: number) {
               <div class="flex items-center gap-1">
                 <input :aria-label="`Désignation de la ligne`" v-model="line.designation" placeholder="Designation"
                   class="flex-1 px-2 py-1 text-xs border rounded focus:ring-1 focus:ring-teal-500 focus:outline-none"
-                  :class="activeField?.type === 'line' && activeField?.lineIdx === idx && activeField?.field === 'designation' ? 'border-[#A78BFA] ring-1 ring-[#E4D9FE] bg-primary-50 dark:bg-[#2A2151]' : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 dark:text-gray-200'" />
+                  :class="activeField?.type === 'line' && activeField?.lineIdx === idx && activeField?.field === 'designation' ? 'border-primary-400 ring-1 ring-primary-100 bg-primary-50 dark:bg-[#2A2151]' : 'border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 dark:text-gray-200'" />
                 <button type="button" @click="setActiveField({ type:'line', field:'designation', lineIdx: idx, label:`Désignation L${idx+1}` })"
-                  class="p-0.5 rounded hover:bg-primary-50 dark:hover:bg-[#4C3999] transition flex-shrink-0"
-                  :class="activeField?.type === 'line' && activeField?.lineIdx === idx && activeField?.field === 'designation' ? 'bg-primary-50 dark:bg-[#4C3999] ring-1 ring-[#A78BFA]' : ''"
+                  class="p-0.5 rounded hover:bg-primary-50 dark:hover:bg-primary-900 transition flex-shrink-0"
+                  :class="activeField?.type === 'line' && activeField?.lineIdx === idx && activeField?.field === 'designation' ? 'bg-primary-50 dark:bg-primary-900 ring-1 ring-primary-400' : ''"
                   title="Remplir depuis le PDF">
                   <svg class="w-3 h-3 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
                 </button>

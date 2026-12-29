@@ -168,9 +168,9 @@ withDefaults(
 .skeleton {
   background: linear-gradient(
     90deg,
-    #e5e7eb 25%,
-    #f3f4f6 50%,
-    #e5e7eb 75%
+    #E6E3DD 25%,
+    #F4F2EF 50%,
+    #E6E3DD 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
@@ -179,9 +179,9 @@ withDefaults(
 :where(.dark, .dark *) .skeleton {
   background: linear-gradient(
     90deg,
-    #374151 25%,
+    #494741 25%,
     #4b5563 50%,
-    #374151 75%
+    #494741 75%
   );
   background-size: 200% 100%;
 }

@@ -6,14 +6,14 @@
         <h2 class="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.02em] text-gray-900 dark:text-white">
           Messagerie commandes
         </h2>
-        <p class="text-sm text-[#8A8F9C] dark:text-gray-400 mt-1">
+        <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">
           Commandes reçues par WhatsApp, SMS ou chat, et saisie d'un BL en texte libre. Chaque commande comprise crée un
           BL en brouillon, à confirmer vous-même.
         </p>
       </div>
       <select
         v-model="channelFilter"
-        class="px-3 py-2 text-sm rounded-[11px] border border-[#ECEEF2] dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200"
+        class="px-3 py-2 text-sm rounded-[11px] border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200"
         @change="loadConversations"
       >
         <option value="">Tous les canaux</option>
@@ -24,10 +24,10 @@
     <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4">
       <!-- Conversations -->
       <div
-        class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-hidden flex flex-col max-h-[70vh]"
+        class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl overflow-hidden flex flex-col max-h-[70vh]"
       >
         <button
-          class="flex items-center gap-2 px-4 py-3 text-sm font-bold text-accent hover:bg-[#F6F3FF] dark:hover:bg-gray-700 border-b border-[#ECEEF2] dark:border-gray-700 transition"
+          class="flex items-center gap-2 px-4 py-3 text-sm font-bold text-accent hover:bg-primary-50 dark:hover:bg-gray-700 border-b border-stone-200 dark:border-gray-700 transition"
           @click="newConversation"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -44,7 +44,7 @@
             :key="c.key"
             class="w-full text-left px-4 py-3 border-b border-gray-50 dark:border-gray-700 last:border-0 transition"
             :class="
-              c.key === activeKey ? 'bg-[#F6F3FF] dark:bg-gray-700' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
+              c.key === activeKey ? 'bg-primary-50 dark:bg-gray-700' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
             "
             @click="openConversation(c)"
           >
@@ -72,11 +72,11 @@
 
       <!-- Fil + saisie -->
       <div
-        class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl flex flex-col min-h-[60vh] max-h-[70vh]"
+        class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl flex flex-col min-h-[60vh] max-h-[70vh]"
       >
-        <div class="px-5 py-3 border-b border-[#ECEEF2] dark:border-gray-700">
+        <div class="px-5 py-3 border-b border-stone-200 dark:border-gray-700">
           <p class="font-semibold text-gray-800 dark:text-gray-100">{{ activeTitle }}</p>
-          <p v-if="!activeKey" class="text-xs text-[#8A8F9C]">
+          <p v-if="!activeKey" class="text-xs text-stone-500">
             Choisissez le client, puis tapez la commande : un article par ligne, quantité puis produit.
           </p>
         </div>
@@ -95,7 +95,7 @@
               class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-line"
               :class="
                 m.direction === 'out'
-                  ? 'bg-[#F6F3FF] dark:bg-primary-500/20 text-gray-800 dark:text-gray-100 rounded-br-md'
+                  ? 'bg-primary-50 dark:bg-primary-500/20 text-gray-800 dark:text-gray-100 rounded-br-md'
                   : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-bl-md'
               "
             >
@@ -130,11 +130,11 @@
         </div>
 
         <!-- Saisie -->
-        <form class="border-t border-[#ECEEF2] dark:border-gray-700 p-4 space-y-3" @submit.prevent="send">
+        <form class="border-t border-stone-200 dark:border-gray-700 p-4 space-y-3" @submit.prevent="send">
           <div class="relative">
             <div
               v-if="customer"
-              class="flex items-center justify-between gap-2 px-3 py-2 rounded-[11px] bg-[#EFF1F5] dark:bg-gray-700 text-sm"
+              class="flex items-center justify-between gap-2 px-3 py-2 rounded-[11px] bg-stone-100 dark:bg-gray-700 text-sm"
             >
               <span class="text-gray-800 dark:text-gray-100">
                 Client : <strong>{{ customer.tp_title }}</strong>
@@ -149,12 +149,12 @@
                 v-model="customerSearch"
                 type="text"
                 placeholder="Rechercher le client (nom, code, téléphone)…"
-                class="w-full px-3 py-2 text-sm rounded-[11px] border border-[#ECEEF2] dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100"
+                class="w-full px-3 py-2 text-sm rounded-[11px] border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100"
                 @input="searchCustomers"
               />
               <div
                 v-if="customerResults.length"
-                class="absolute z-10 left-0 right-0 bottom-full mb-1 bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-xl shadow-lg max-h-60 overflow-y-auto"
+                class="absolute z-10 left-0 right-0 bottom-full mb-1 bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-xl shadow-lg max-h-60 overflow-y-auto"
               >
                 <button
                   v-for="r in customerResults"
@@ -177,12 +177,12 @@
             rows="4"
             maxlength="4000"
             :placeholder="'2 perceuse 18V\n5 boîte vis 4x40\nmarteau x3'"
-            class="w-full px-3 py-2 text-sm rounded-[11px] border border-[#ECEEF2] dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-mono"
+            class="w-full px-3 py-2 text-sm rounded-[11px] border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-mono"
             @keydown.ctrl.enter.prevent="send"
           ></textarea>
 
           <div class="flex items-center justify-between gap-3 flex-wrap">
-            <p class="text-xs text-[#8A8F9C]">
+            <p class="text-xs text-stone-500">
               Sans client choisi, indiquez-le en 1re ligne : « Client : code, téléphone ou nom exact ». Ctrl+Entrée pour
               envoyer.
             </p>
@@ -384,7 +384,7 @@ function channelClass(ch: string) {
     case 'web_client':
       return 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300'
     default:
-      return 'bg-[#EFF1F5] text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+      return 'bg-stone-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
   }
 }
 

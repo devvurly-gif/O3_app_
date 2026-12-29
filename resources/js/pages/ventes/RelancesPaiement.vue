@@ -6,7 +6,7 @@
         <h2 class="text-[26px] sm:text-[30px] font-extrabold tracking-[-0.02em] text-gray-900 dark:text-white">
           Relances de paiement
         </h2>
-        <p class="text-sm text-[#8A8F9C] dark:text-gray-400 mt-1">
+        <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">
           L'agent Recouvrement contrôle les encaissements et prépare les relances. Il n'envoie rien : chaque message
           part seulement quand vous le validez.
         </p>
@@ -34,9 +34,9 @@
       <div
         v-for="card in cards"
         :key="card.label"
-        class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl px-4 py-3"
+        class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl px-4 py-3"
       >
-        <p class="text-xs text-[#8A8F9C] dark:text-gray-400">{{ card.label }}</p>
+        <p class="text-xs text-stone-500 dark:text-gray-400">{{ card.label }}</p>
         <p class="text-2xl font-extrabold mt-1" :class="card.tone">{{ card.value }}</p>
       </div>
     </div>
@@ -48,7 +48,7 @@
       :class="
         data.last_control.anomalies.length
           ? 'border-amber-300 dark:border-amber-700'
-          : 'border-[#ECEEF2] dark:border-gray-700'
+          : 'border-stone-200 dark:border-gray-700'
       "
     >
       <p class="text-sm font-bold text-gray-700 dark:text-gray-200">
@@ -84,7 +84,7 @@
     <div class="space-y-3">
       <p
         v-if="data && !data.reminders.length && !loading"
-        class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl px-4 py-10 text-center text-sm text-gray-400"
+        class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl px-4 py-10 text-center text-sm text-gray-400"
       >
         Aucune relance. Lancez le contrôle pour préparer celles des factures en retard.
       </p>
@@ -92,7 +92,7 @@
       <div
         v-for="r in data?.reminders ?? []"
         :key="r.id"
-        class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl px-4 py-3"
+        class="bg-white dark:bg-gray-800 border border-stone-200 dark:border-gray-700 rounded-2xl px-4 py-3"
       >
         <div class="flex items-start justify-between gap-3 flex-wrap">
           <div>
@@ -297,16 +297,16 @@ onMounted(load)
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   border-radius: 11px;
-  border: 1px solid #eceef2;
+  border: 1px solid #E6E3DD;
   background: white;
-  color: #374151;
+  color: #494741;
 }
 .field:disabled {
   opacity: 0.6;
 }
 :global(.dark) .field {
-  background: #1f2937;
-  border-color: #374151;
-  color: #e5e7eb;
+  background: #34322E;
+  border-color: #494741;
+  color: #E6E3DD;
 }
 </style>
