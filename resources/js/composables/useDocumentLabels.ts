@@ -74,65 +74,66 @@ export interface StatusStyle {
 }
 
 export const statusConfig: Record<string, StatusStyle> = {
+  // Charte §6.5 : couleur ET libellé, jamais la couleur seule.
   draft: {
     label: 'Brouillon',
-    color: 'text-gray-700 dark:text-gray-300',
-    bg: 'bg-gray-100 dark:bg-gray-700',
-    dot: 'bg-gray-400',
+    color: 'text-stone-700 dark:text-stone-300',
+    bg: 'bg-stone-100 dark:bg-stone-800',
+    dot: 'bg-stone-400',
   },
   confirmed: {
     label: 'Confirmé',
-    color: 'text-blue-700 dark:text-blue-300',
-    bg: 'bg-blue-50 dark:bg-blue-900/30',
-    dot: 'bg-blue-500',
+    color: 'text-secondary-900 dark:text-secondary-300',
+    bg: 'bg-secondary-100 dark:bg-secondary-900/30',
+    dot: 'bg-secondary-600',
   },
   converted: {
     label: 'Converti',
-    color: 'text-purple-700 dark:text-purple-300',
-    bg: 'bg-purple-50 dark:bg-purple-900/30',
-    dot: 'bg-purple-500',
+    color: 'text-stone-800 dark:text-stone-300',
+    bg: 'bg-stone-200 dark:bg-stone-800',
+    dot: 'bg-stone-600',
   },
   delivered: {
     label: 'Livré',
-    color: 'text-green-700 dark:text-green-300',
-    bg: 'bg-green-50 dark:bg-green-900/30',
-    dot: 'bg-green-500',
+    color: 'text-secondary-900 dark:text-secondary-300',
+    bg: 'bg-secondary-100 dark:bg-secondary-900/30',
+    dot: 'bg-secondary-600',
   },
   received: {
     label: 'Reçu',
-    color: 'text-teal-700 dark:text-teal-300',
-    bg: 'bg-teal-50 dark:bg-teal-900/30',
-    dot: 'bg-teal-500',
+    color: 'text-secondary-900 dark:text-secondary-300',
+    bg: 'bg-secondary-100 dark:bg-secondary-900/30',
+    dot: 'bg-secondary-600',
   },
   pending: {
     label: 'En attente',
-    color: 'text-amber-700 dark:text-amber-300',
-    bg: 'bg-amber-50 dark:bg-amber-900/30',
-    dot: 'bg-amber-500',
+    color: 'text-primary-900 dark:text-primary-300',
+    bg: 'bg-primary-100 dark:bg-primary-900/30',
+    dot: 'bg-primary-600',
   },
   partial: {
     label: 'Partiel',
-    color: 'text-orange-700 dark:text-orange-300',
-    bg: 'bg-orange-50 dark:bg-orange-900/30',
-    dot: 'bg-orange-400',
+    color: 'text-primary-900 dark:text-primary-300',
+    bg: 'bg-primary-100 dark:bg-primary-900/30',
+    dot: 'bg-primary-600',
   },
   paid: {
     label: 'Payé',
-    color: 'text-emerald-700 dark:text-emerald-300',
-    bg: 'bg-emerald-50 dark:bg-emerald-900/30',
-    dot: 'bg-emerald-500',
+    color: 'text-success-900 dark:text-success-300',
+    bg: 'bg-success-100 dark:bg-success-900/30',
+    dot: 'bg-success-600',
   },
   applied: {
     label: 'Appliqué',
-    color: 'text-emerald-700 dark:text-emerald-300',
-    bg: 'bg-emerald-50 dark:bg-emerald-900/30',
-    dot: 'bg-emerald-500',
+    color: 'text-success-900 dark:text-success-300',
+    bg: 'bg-success-100 dark:bg-success-900/30',
+    dot: 'bg-success-600',
   },
   cancelled: {
     label: 'Annulé',
-    color: 'text-red-700 dark:text-red-300',
-    bg: 'bg-red-50 dark:bg-red-900/30',
-    dot: 'bg-red-500',
+    color: 'text-danger-900 dark:text-danger-300',
+    bg: 'bg-danger-100 dark:bg-danger-900/30',
+    dot: 'bg-danger-600',
   },
 }
 
@@ -181,32 +182,32 @@ export function partnerDocTypeLabel(type: string): string {
 }
 
 export const partnerDocTypeBadgeClasses: Record<string, string> = {
-  InvoiceSale: 'bg-[#F1ECFC] text-[#6D4CE0]',
-  CreditNoteSale: 'bg-[#F1ECFC] text-[#5B3FD1]',
-  InvoicePurchase: 'bg-violet-100 text-violet-700',
-  DeliveryNote: 'bg-emerald-100 text-emerald-700',
-  QuoteSale: 'bg-gray-100 text-gray-600',
-  CustomerOrder: 'bg-cyan-100 text-cyan-700',
-  ReceiptNotePurchase: 'bg-teal-100 text-teal-700',
-  PurchaseOrder: 'bg-indigo-100 text-indigo-700',
-  ReturnSale: 'bg-red-100 text-red-700',
-  ReturnPurchase: 'bg-red-100 text-red-700',
+  InvoiceSale: 'bg-primary-100 text-primary-900',
+  CreditNoteSale: 'bg-primary-50 text-primary-900',
+  InvoicePurchase: 'bg-secondary-100 text-secondary-900',
+  DeliveryNote: 'bg-success-100 text-success-900',
+  QuoteSale: 'bg-stone-100 text-stone-700',
+  CustomerOrder: 'bg-secondary-50 text-secondary-800',
+  ReceiptNotePurchase: 'bg-secondary-100 text-secondary-900',
+  PurchaseOrder: 'bg-stone-200 text-stone-800',
+  ReturnSale: 'bg-danger-100 text-danger-900',
+  ReturnPurchase: 'bg-danger-100 text-danger-900',
 }
 
 export function partnerDocTypeBadgeClass(type: string): string {
-  return partnerDocTypeBadgeClasses[type] ?? 'bg-gray-100 text-gray-600'
+  return partnerDocTypeBadgeClasses[type] ?? 'bg-stone-100 text-stone-700'
 }
 
 export const partnerStatusBadgeClasses: Record<string, string> = {
-  paid: 'bg-emerald-100 text-emerald-700',
-  partial: 'bg-amber-100 text-amber-700',
-  confirmed: 'bg-[#F1ECFC] text-[#6D4CE0]',
-  draft: 'bg-gray-100 text-gray-500',
-  cancelled: 'bg-red-100 text-red-600',
+  paid: 'bg-success-100 text-success-900',
+  partial: 'bg-primary-100 text-primary-900',
+  confirmed: 'bg-secondary-100 text-secondary-900',
+  draft: 'bg-stone-100 text-stone-700',
+  cancelled: 'bg-danger-100 text-danger-900',
 }
 
 export function partnerStatusBadgeClass(status: string): string {
-  return partnerStatusBadgeClasses[status] ?? 'bg-gray-100 text-gray-500'
+  return partnerStatusBadgeClasses[status] ?? 'bg-stone-100 text-stone-700'
 }
 
 /**

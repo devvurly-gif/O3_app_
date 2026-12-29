@@ -12,7 +12,7 @@
         </p>
       </div>
       <button
-        class="px-4 py-2 text-sm font-semibold rounded-[11px] bg-[#7C5CFC] text-white hover:bg-[#6A49F0] transition disabled:opacity-50"
+        class="px-4 py-2 text-sm font-semibold rounded-[11px] bg-primary-700 text-white hover:bg-primary-800 transition disabled:opacity-50"
         :disabled="controlling"
         @click="runControl"
       >
@@ -117,7 +117,7 @@
 
         <div v-if="canAct(r)" class="flex items-center gap-2 flex-wrap mt-3">
           <button
-            class="px-3 py-1.5 text-sm font-semibold rounded-[11px] bg-[#7C5CFC] text-white hover:bg-[#6A49F0] transition disabled:opacity-50"
+            class="px-3 py-1.5 text-sm font-semibold rounded-[11px] bg-primary-700 text-white hover:bg-primary-800 transition disabled:opacity-50"
             :disabled="busy === r.id"
             @click="validate(r)"
           >

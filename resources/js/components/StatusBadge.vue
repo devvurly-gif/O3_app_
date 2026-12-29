@@ -23,9 +23,9 @@ const label = computed(() => allStatusLabels[props.status] ?? props.status)
   <span
     v-if="variant === 'badge'"
     :class="[style.bg, style.color]"
-    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold"
+    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-caption font-medium whitespace-nowrap"
   >
-    <span :class="style.dot" class="w-2 h-2 rounded-full"></span>
+    <span :class="style.dot" class="w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
     {{ label }}
   </span>
 

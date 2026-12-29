@@ -8,7 +8,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button
-          class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-bold rounded-[11px] shadow-[0_8px_20px_-8px_rgba(124,92,252,0.6)] transition"
+          class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openCreate"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -57,12 +57,12 @@
         v-model="search"
         type="text"
         :placeholder="$t('brands.search')"
-        class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent w-64"
+        class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent w-64"
       />
       <select
         :aria-label="$t('a11y.filterStatus')"
         v-model="statusFilter"
-        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
       >
         <option value="">{{ $t('common.allStatus') }}</option>
         <option value="1">{{ $t('common.active') }}</option>
@@ -89,7 +89,7 @@
       <template #actions="{ row }">
         <div class="flex items-center justify-end gap-2">
           <button
-            class="p-1.5 rounded-lg text-[#7C5CFC] hover:bg-[#F1ECFC] transition"
+            class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
             :title="$t('common.update')"
             @click="openEdit(row)"
           >
@@ -141,7 +141,7 @@
             type="text"
             required
             :placeholder="$t('brands.namePlaceholder')"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
 
@@ -174,7 +174,7 @@
             id="brand-status"
             v-model="form.br_status"
             type="checkbox"
-            class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-[#7C5CFC] focus:ring-[#7C5CFC]"
+            class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-accent focus:ring-primary-600"
           />
           <label for="brand-status" class="text-sm text-gray-700 dark:text-gray-300">{{ $t('common.active') }}</label>
         </div>
@@ -188,7 +188,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg transition disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg transition disabled:opacity-60"
           :disabled="saving"
           @click="submit"
         >

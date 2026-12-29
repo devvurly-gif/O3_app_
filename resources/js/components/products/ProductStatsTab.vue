@@ -8,8 +8,8 @@
             <p class="text-xs text-purple-600 dark:text-purple-400 font-medium">Total Units Sold</p>
             <p class="text-lg font-bold text-purple-900 dark:text-purple-200 leading-tight">{{ statistics?.sales?.total_units ?? 0 }}</p>
           </div>
-          <div class="bg-[#F1ECFC] dark:bg-[#7C5CFC]/20 px-3 py-2 rounded border border-[#E4D9FE] dark:border-[#4C3999]">
-            <p class="text-xs text-[#7C5CFC] dark:text-[#A78BFA] font-medium">Total Revenue</p>
+          <div class="bg-primary-50 dark:bg-primary-500/20 px-3 py-2 rounded border border-[#E4D9FE] dark:border-[#4C3999]">
+            <p class="text-xs text-accent dark:text-[#A78BFA] font-medium">Total Revenue</p>
             <p class="text-lg font-bold text-blue-900 dark:text-blue-200 leading-tight">{{ (statistics?.sales?.total_revenue ?? 0).toFixed(2) }} MAD</p>
           </div>
           <div class="bg-indigo-50 dark:bg-indigo-900/20 px-3 py-2 rounded border border-indigo-200 dark:border-indigo-800">
@@ -39,8 +39,8 @@
             <p class="text-xs text-cyan-600 dark:text-cyan-400 font-medium">Avg Purchase Price</p>
             <p class="text-lg font-bold text-cyan-900 dark:text-cyan-200 leading-tight">{{ (statistics?.purchases?.avg_price ?? 0).toFixed(2) }} MAD</p>
           </div>
-          <div class="bg-[#F1ECFC] dark:bg-[#7C5CFC]/20 px-3 py-2 rounded border border-[#E4D9FE] dark:border-[#4C3999]">
-            <p class="text-xs text-[#6D4CE0] dark:text-[#A78BFA] font-medium">Purchase Transactions</p>
+          <div class="bg-primary-50 dark:bg-primary-500/20 px-3 py-2 rounded border border-[#E4D9FE] dark:border-[#4C3999]">
+            <p class="text-xs text-accent dark:text-[#A78BFA] font-medium">Purchase Transactions</p>
             <p class="text-lg font-bold text-[#3D2E85] dark:text-[#E4D9FE] leading-tight">{{ statistics?.purchases?.count ?? 0 }}</p>
           </div>
         </div>

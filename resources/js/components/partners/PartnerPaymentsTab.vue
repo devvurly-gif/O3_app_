@@ -31,7 +31,7 @@
       <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
         <tr v-for="pay in payments" :key="pay.id" class="hover:bg-gray-50 dark:hover:bg-gray-700">
           <td class="py-2.5 px-3 font-mono text-xs">{{ pay.payment_code }}</td>
-          <td class="py-2.5 px-3 font-mono text-xs text-[#7C5CFC]">{{ pay._doc_code }}</td>
+          <td class="py-2.5 px-3 font-mono text-xs text-accent">{{ pay._doc_code }}</td>
           <td class="py-2.5 px-3 text-gray-600 dark:text-gray-400">{{ formatDate(pay.paid_at) }}</td>
           <td class="py-2.5 px-3">
             <span

@@ -17,7 +17,7 @@
             step="0.01"
             required
             placeholder="0.00"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
 
@@ -34,7 +34,7 @@
             step="0.01"
             required
             placeholder="0.00"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
 
@@ -48,7 +48,7 @@
             min="0"
             step="0.01"
             placeholder="0.00"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
 
@@ -63,7 +63,7 @@
             max="100"
             step="0.01"
             placeholder="20"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
 
@@ -75,17 +75,17 @@
             v-model="form.p_unit"
             type="text"
             :placeholder="$t('products.unitPlaceholder')"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
       </div>
 
       <!-- Margin Indicator -->
-      <div v-if="form.p_salePrice > 0 && form.p_purchasePrice > 0" class="px-3 py-2 bg-[#F1ECFC] dark:bg-[#7C5CFC]/20 border border-[#E4D9FE] dark:border-[#4C3999] rounded text-sm">
+      <div v-if="form.p_salePrice > 0 && form.p_purchasePrice > 0" class="px-3 py-2 bg-primary-50 dark:bg-primary-500/20 border border-[#E4D9FE] dark:border-[#4C3999] rounded text-sm">
         <p class="text-blue-800 dark:text-blue-200">
           <span class="font-semibold">Margin:</span>
           {{ marginPercent }}%
-          <span :class="marginPercent >= 20 ? 'text-green-600 dark:text-green-400' : 'text-[#6D4CE0] dark:text-[#A78BFA]'">
+          <span :class="marginPercent >= 20 ? 'text-green-600 dark:text-green-400' : 'text-accent dark:text-[#A78BFA]'">
             ({{ marginPercent >= 20 ? 'Healthy' : 'Low' }})
           </span>
         </p>
@@ -100,7 +100,7 @@
           v-if="hasProduct"
           type="button"
           :disabled="tierAdding"
-          class="text-xs px-2.5 py-1 rounded-md bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white font-medium transition disabled:opacity-50"
+          class="text-xs px-2.5 py-1 rounded-md bg-primary-700 hover:bg-primary-800 text-white font-medium transition disabled:opacity-50"
           @click="tierAdding = !tierAdding"
         >
           {{ tierAdding ? 'Annuler' : '+ Ajouter un tarif' }}
@@ -110,7 +110,7 @@
       <!-- Inline add-tier form -->
       <div
         v-if="hasProduct && tierAdding"
-        class="p-2.5 bg-[#F1ECFC] dark:bg-[#7C5CFC]/20 border border-[#E4D9FE] dark:border-[#4C3999] rounded-lg grid grid-cols-1 sm:grid-cols-4 gap-2"
+        class="p-2.5 bg-primary-50 dark:bg-primary-500/20 border border-[#E4D9FE] dark:border-[#4C3999] rounded-lg grid grid-cols-1 sm:grid-cols-4 gap-2"
       >
         <div class="sm:col-span-2">
           <label for="products-newtier-price-list-id" class="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">Grille</label>

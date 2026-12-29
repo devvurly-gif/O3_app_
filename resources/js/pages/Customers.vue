@@ -23,7 +23,7 @@
           {{ exporting ? 'Export...' : 'Export' }}
         </button>
         <button
-          class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-bold rounded-[11px] shadow-[0_8px_20px_-8px_rgba(124,92,252,0.6)] transition"
+          class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openCreate"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -64,8 +64,8 @@
         <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('customers.statOverLimit') ?? 'En dépassement' }}</div>
       </div>
       <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-        <div class="w-9 h-9 rounded-[10px] bg-[#FFF1E6] dark:bg-[#7C5CFC]/20 flex items-center justify-center mb-3.5">
-          <svg class="w-[17px] h-[17px]" fill="none" stroke="#7C5CFC" stroke-width="1.8" viewBox="0 0 20 20">
+        <div class="w-9 h-9 rounded-[10px] bg-[#FFF1E6] dark:bg-primary-500/20 flex items-center justify-center mb-3.5">
+          <svg class="w-[17px] h-[17px] text-accent" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 15V5m0 0L1 8m3-3l3 3m6 0v10m0 0l3-3m-3 3l-3-3" />
           </svg>
         </div>
@@ -81,12 +81,12 @@
         v-model="search"
         type="text"
         :placeholder="$t('customers.search')"
-        class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent w-64"
+        class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent w-64"
       />
       <select
         :aria-label="$t('a11y.filterStatus')"
         v-model="statusFilter"
-        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
       >
         <option value="">{{ $t('common.allStatus') }}</option>
         <option value="1">{{ $t('common.active') }}</option>
@@ -160,7 +160,7 @@
             </svg>
           </button>
           <button
-            class="p-1.5 rounded-lg text-[#7C5CFC] hover:bg-[#F1ECFC] transition"
+            class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
             :title="$t('common.update')"
             @click="openEdit(row)"
           >
@@ -225,7 +225,7 @@
             class="flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap"
             :class="
               activeTab === tab.key
-                ? 'border-[#7C5CFC] text-[#7C5CFC]'
+                ? 'border-primary-600 text-accent'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             "
             @click="activeTab = tab.key"
@@ -235,7 +235,7 @@
             <span
               v-if="tab.badge !== undefined && tab.badge > 0"
               class="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-xs font-semibold leading-none"
-              :class="activeTab === tab.key ? 'bg-[#F1ECFC] text-[#6D4CE0]' : 'bg-gray-100 text-gray-600'"
+              :class="activeTab === tab.key ? 'bg-primary-50 text-accent' : 'bg-gray-100 text-gray-600'"
             >
               {{ tab.badge }}
             </span>
@@ -261,7 +261,7 @@
                     type="text"
                     required
                     :placeholder="$t('customers.namePlaceholder')"
-                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                   />
                 </div>
               </div>
@@ -277,7 +277,7 @@
                     v-model="form.tp_phone"
                     type="text"
                     placeholder="+212..."
-                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                   />
                 </div>
                 <div>
@@ -287,7 +287,7 @@
                     v-model="form.tp_email"
                     type="email"
                     placeholder="contact@example.com"
-                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                   />
                 </div>
                 <div>
@@ -297,7 +297,7 @@
                     v-model="form.tp_city"
                     type="text"
                     placeholder="Casablanca"
-                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                   />
                 </div>
                 <div class="sm:col-span-2">
@@ -307,7 +307,7 @@
                     v-model="form.tp_address"
                     rows="2"
                     :placeholder="$t('common.addressPlaceholder')"
-                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent resize-none"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent resize-none"
                   ></textarea>
                 </div>
               </div>
@@ -319,7 +319,7 @@
                 id="cust-status"
                 v-model="form.tp_status"
                 type="checkbox"
-                class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-[#7C5CFC] focus:ring-[#7C5CFC]"
+                class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-accent focus:ring-primary-600"
               />
               <label for="cust-status" class="text-sm text-gray-700 dark:text-gray-300">{{ $t('common.active') }}</label>
             </div>
@@ -344,7 +344,7 @@
                 </div>
                 <button
                   type="button"
-                  class="px-3.5 py-2 text-sm font-medium rounded-lg border border-[#7C5CFC] text-[#6D4CE0] hover:bg-[#F1ECFC] dark:hover:bg-gray-700 transition disabled:opacity-60"
+                  class="px-3.5 py-2 text-sm font-medium rounded-lg border border-primary-600 text-accent hover:bg-primary-50 dark:hover:bg-gray-700 transition disabled:opacity-60"
                   :disabled="pinBusy"
                   @click="askNewPin"
                 >
@@ -366,7 +366,7 @@
                   v-model="form.tp_Ice_Number"
                   type="text"
                   :placeholder="$t('customers.icePlaceholder')"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                 />
               </div>
               <div>
@@ -376,7 +376,7 @@
                   v-model="form.tp_Rc_Number"
                   type="text"
                   :placeholder="$t('customers.rcPlaceholder')"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                 />
               </div>
               <div>
@@ -386,7 +386,7 @@
                   v-model="form.tp_patente_Number"
                   type="text"
                   :placeholder="$t('customers.patentePlaceholder')"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                 />
               </div>
               <div>
@@ -396,7 +396,7 @@
                   v-model="form.tp_IdenFiscal"
                   type="text"
                   :placeholder="$t('customers.ifPlaceholder')"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                 />
               </div>
             </div>
@@ -484,7 +484,7 @@
                       min="0"
                       step="0.01"
                       placeholder="0.00"
-                      class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent pr-12"
+                      class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input font-mono focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent pr-12"
                     />
                     <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-gray-500 font-medium"
                       >DH</span
@@ -500,7 +500,7 @@
                   <select
                     id="customers-type-compte"
                     v-model="form.type_compte"
-                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                   >
                     <option value="normal">Normal</option>
                     <option value="en_compte">En Compte</option>
@@ -512,7 +512,7 @@
                     id="customers-frequence-facturation"
                     v-model="form.frequence_facturation"
                     :disabled="form.type_compte !== 'en_compte'"
-                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent disabled:bg-gray-100 disabled:text-gray-400"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent disabled:bg-gray-100 disabled:text-gray-400"
                   >
                     <option :value="null">—</option>
                     <option value="mensuelle">Mensuelle</option>
@@ -530,7 +530,7 @@
                 <select
                   id="customers-price-list-id"
                   v-model="form.price_list_id"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
                 >
                   <option :value="null">{{ $t('pricelists.selectList') }}</option>
                   <option v-for="pl in priceLists" :key="pl.id" :value="pl.id">
@@ -545,7 +545,7 @@
         <!-- TAB: Factures -->
         <div v-show="activeTab === 'factures'">
           <div v-if="loadingDetail" class="flex items-center justify-center py-12">
-            <svg class="w-6 h-6 animate-spin text-[#7C5CFC]" fill="none" viewBox="0 0 24 24">
+            <svg class="w-6 h-6 animate-spin text-accent" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
             </svg>
@@ -587,7 +587,7 @@
                 >
                   <td class="py-2.5 px-3 font-mono text-xs">
                     <button
-                      class="text-[#7C5CFC] hover:text-[#5B3FD1] hover:underline font-semibold transition"
+                      class="text-accent hover:text-accent hover:underline font-semibold transition"
                       @click="openDocumentDetail(inv)"
                     >
                       {{ inv.reference }}
@@ -677,7 +677,7 @@
             </button>
           </div>
           <div v-if="loadingDetail" class="flex items-center justify-center py-12">
-            <svg class="w-6 h-6 animate-spin text-[#7C5CFC]" fill="none" viewBox="0 0 24 24">
+            <svg class="w-6 h-6 animate-spin text-accent" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
             </svg>
@@ -713,7 +713,7 @@
               <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                 <tr v-for="pay in customerPayments" :key="pay.id" class="hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td class="py-2.5 px-3 font-mono text-xs">{{ pay.payment_code }}</td>
-                  <td class="py-2.5 px-3 font-mono text-xs text-[#7C5CFC]">{{ pay._doc_code }}</td>
+                  <td class="py-2.5 px-3 font-mono text-xs text-accent">{{ pay._doc_code }}</td>
                   <td class="py-2.5 px-3 text-gray-600 dark:text-gray-400">{{ formatDate(pay.paid_at) }}</td>
                   <td class="py-2.5 px-3">
                     <span
@@ -746,15 +746,15 @@
         <!-- TAB: Statistiques -->
         <div v-show="activeTab === 'statistiques'">
           <div v-if="loadingDetail" class="flex items-center justify-center py-12">
-            <svg class="w-6 h-6 animate-spin text-[#7C5CFC]" fill="none" viewBox="0 0 24 24">
+            <svg class="w-6 h-6 animate-spin text-accent" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
             </svg>
           </div>
           <div v-else class="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <!-- Total documents -->
-            <div class="bg-[#F1ECFC] rounded-xl p-4 border border-blue-100">
-              <p class="text-xs text-[#7C5CFC] font-medium mb-1">Total documents</p>
+            <div class="bg-primary-50 rounded-xl p-4 border border-blue-100">
+              <p class="text-xs text-accent font-medium mb-1">Total documents</p>
               <p class="text-2xl font-bold text-blue-900">{{ customerDocuments.length }}</p>
             </div>
             <!-- Documents impayés -->
@@ -820,7 +820,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg transition disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg transition disabled:opacity-60"
           :disabled="saving"
           @click="submit"
         >
@@ -870,7 +870,7 @@
     <!-- Document Detail Modal -->
     <BaseModal v-model="showDocumentDetailModal" :title="documentDetail?.reference ?? 'Document'" size="lg">
       <div v-if="documentDetailLoading" class="flex items-center justify-center py-12">
-        <svg class="w-6 h-6 animate-spin text-[#7C5CFC]" fill="none" viewBox="0 0 24 24">
+        <svg class="w-6 h-6 animate-spin text-accent" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
         </svg>
@@ -1012,7 +1012,7 @@
       <p class="text-sm text-gray-600 dark:text-gray-400">
         À remettre à <span class="font-semibold">{{ pinReveal?.name }}</span>. Il ne sera plus affiché : notez-le maintenant.
       </p>
-      <p class="my-5 text-center font-mono text-4xl font-bold tracking-[0.4em] text-[#6D4CE0] dark:text-[#B9A5FF]">
+      <p class="my-5 text-center font-mono text-4xl font-bold tracking-[0.4em] text-accent dark:text-[#B9A5FF]">
         {{ pinReveal?.pin }}
       </p>
       <p class="text-xs text-gray-500 dark:text-gray-400">
@@ -1022,7 +1022,7 @@
       </p>
       <template #footer>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg transition"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg transition"
           @click="showPinReveal = false"
         >
           J'ai noté le PIN
@@ -1044,7 +1044,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg transition disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg transition disabled:opacity-60"
           :disabled="pinBusy"
           @click="regeneratePin"
         >

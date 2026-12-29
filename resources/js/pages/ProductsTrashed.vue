@@ -41,7 +41,7 @@
           :aria-label="$t('products.search')"
           type="text"
           :placeholder="$t('products.search')"
-          class="w-full pl-9 pr-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+          class="w-full pl-9 pr-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
         />
       </div>
     </div>
@@ -63,7 +63,7 @@
       <template #actions="{ row }">
         <div class="flex items-center justify-end gap-2">
           <button
-            class="p-1.5 rounded-lg text-[#7C5CFC] hover:bg-[#F1ECFC] transition"
+            class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
             :title="$t('products.restore')"
             @click="confirmRestore(row)"
           >
@@ -113,7 +113,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg transition disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg transition disabled:opacity-60"
           :disabled="restoring"
           @click="doRestore"
         >

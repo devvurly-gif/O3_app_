@@ -20,21 +20,26 @@ const props = withDefaults(defineProps<Props>(), {
 const variantClasses = computed(
   () =>
     ({
-      primary: 'bg-primary-500 text-white hover:bg-primary-600 focus-visible:ring-primary-500',
+      // Fond en primary-700 : premier palier qui porte du blanc à 4,5:1 (charte §2.1).
+      primary:
+        'bg-primary-700 text-white hover:bg-primary-800 active:bg-primary-900 focus-visible:ring-primary-600',
       secondary:
-        'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus-visible:ring-gray-400',
-      danger: 'bg-danger-600 text-white hover:bg-danger-700 focus-visible:ring-danger-500',
+        'bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-600 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 active:bg-stone-200 dark:active:bg-stone-700 focus-visible:ring-stone-400',
+      danger:
+        'bg-danger-600 text-white hover:bg-danger-700 active:bg-danger-800 focus-visible:ring-danger-500',
       ghost:
-        'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:ring-gray-400',
+        'text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 active:bg-stone-200 dark:active:bg-stone-700 focus-visible:ring-stone-400',
     })[props.variant],
 )
 
+// Hauteurs de contrôle : 36 / 40 / 44 px. 44 px est la cible tactile minimale
+// du POS (charte §6).
 const sizeClasses = computed(
   () =>
     ({
-      sm: 'px-3 py-1.5 text-xs gap-1.5',
-      md: 'px-4 py-2 text-sm gap-2',
-      lg: 'px-5 py-2.5 text-base gap-2',
+      sm: 'h-9 px-3 text-caption gap-1.5',
+      md: 'h-10 px-4 text-label gap-2',
+      lg: 'h-11 px-5 text-body gap-2',
     })[props.size],
 )
 </script>
@@ -43,7 +48,7 @@ const sizeClasses = computed(
   <button
     :type="type"
     :disabled="disabled || loading"
-    class="inline-flex items-center justify-center rounded-lg font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
+    class="inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-950 disabled:opacity-50 disabled:cursor-not-allowed"
     :class="[variantClasses, sizeClasses]"
   >
     <svg

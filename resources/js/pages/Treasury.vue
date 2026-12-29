@@ -28,7 +28,7 @@
           {{ $t('treasury.newIncome') }}
         </button>
         <button
-          class="flex items-center gap-2 px-4 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-bold rounded-[11px] shadow-[0_8px_20px_-8px_rgba(124,92,252,0.6)] transition"
+          class="flex items-center gap-2 px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openTransfer"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -53,7 +53,7 @@
         v-model="period.from"
         type="date"
         :aria-label="$t('treasury.from')"
-        class="px-3 py-2 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+        class="px-3 py-2 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
       />
       <span class="text-gray-400">→</span>
       <input
@@ -61,7 +61,7 @@
         v-model="period.to"
         type="date"
         :aria-label="$t('treasury.to')"
-        class="px-3 py-2 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+        class="px-3 py-2 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
       />
       <button
         v-for="shortcut in shortcuts"
@@ -112,7 +112,7 @@
         class="px-4 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition"
         :class="
           activeTab === tab.key
-            ? 'border-[#7C5CFC] text-[#7C5CFC]'
+            ? 'border-primary-600 text-accent'
             : 'border-transparent text-[#8A8F9C] dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
         "
         @click="activeTab = tab.key"
@@ -200,7 +200,7 @@
           type="text"
           :placeholder="$t('common.search')"
           :aria-label="$t('common.search')"
-          class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 w-56 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+          class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 dark:text-gray-100 w-56 focus:outline-none focus:ring-2 focus:ring-primary-600"
         />
         <select
           v-model="journalFilters.direction"
@@ -378,7 +378,7 @@
                   :href="row.ct_attachment_path"
                   target="_blank"
                   rel="noopener"
-                  class="inline-flex p-1.5 text-gray-400 hover:text-[#7C5CFC] transition"
+                  class="inline-flex p-1.5 text-gray-400 hover:text-accent transition"
                   :title="$t('treasury.attachment')"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -391,7 +391,7 @@
                 </a>
                 <button
                   v-if="row.ct_status === 'active'"
-                  class="inline-flex p-1.5 text-gray-400 hover:text-[#7C5CFC] transition"
+                  class="inline-flex p-1.5 text-gray-400 hover:text-accent transition"
                   :title="$t('common.edit')"
                   @click="openTransaction(row.ct_direction, row)"
                 >
@@ -448,7 +448,7 @@
     <div v-show="activeTab === 'accounts'" class="space-y-3">
       <div class="flex justify-end">
         <button
-          class="px-4 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-bold rounded-[11px] transition"
+          class="px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openAccount()"
         >
           {{ $t('treasury.addAccount') }}
@@ -482,7 +482,7 @@
               </td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="inline-flex p-1.5 text-gray-400 hover:text-[#7C5CFC]"
+                  class="inline-flex p-1.5 text-gray-400 hover:text-accent"
                   :title="$t('common.edit')"
                   @click="openAccount(acc)"
                 >
@@ -505,7 +505,7 @@
     <div v-show="activeTab === 'categories'" class="space-y-3">
       <div class="flex justify-end">
         <button
-          class="px-4 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-bold rounded-[11px] transition"
+          class="px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openCategory()"
         >
           {{ $t('treasury.addCategory') }}
@@ -537,7 +537,7 @@
               </td>
               <td class="px-4 py-3 text-right">
                 <button
-                  class="inline-flex p-1.5 text-gray-400 hover:text-[#7C5CFC]"
+                  class="inline-flex p-1.5 text-gray-400 hover:text-accent"
                   :title="$t('common.edit')"
                   @click="openCategory(cat)"
                 >
@@ -567,7 +567,7 @@
           {{ running ? $t('common.loading') : $t('treasury.runNow') }}
         </button>
         <button
-          class="px-4 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-bold rounded-[11px] transition"
+          class="px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openRecurrence()"
         >
           {{ $t('treasury.addRecurrence') }}
@@ -607,7 +607,7 @@
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
                 <button
-                  class="inline-flex p-1.5 text-gray-400 hover:text-[#7C5CFC]"
+                  class="inline-flex p-1.5 text-gray-400 hover:text-accent"
                   :title="$t('common.edit')"
                   @click="openRecurrence(rec)"
                 >
@@ -650,7 +650,7 @@
             id="trz-label"
             v-model="form.ct_label"
             type="text"
-            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
           />
         </div>
         <div>
@@ -663,7 +663,7 @@
             type="number"
             step="0.01"
             min="0.01"
-            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
           />
         </div>
         <div>
@@ -674,7 +674,7 @@
             id="trz-date"
             v-model="form.ct_date"
             type="date"
-            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
           />
         </div>
         <div>
@@ -684,7 +684,7 @@
           <select
             id="trz-account"
             v-model="form.cash_account_id"
-            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
           >
             <option v-for="acc in activeAccounts" :key="acc.id" :value="acc.id">{{ acc.ca_title }}</option>
           </select>
@@ -696,7 +696,7 @@
           <select
             id="trz-category"
             v-model="form.cash_category_id"
-            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
           >
             <option :value="null">—</option>
             <option v-for="cat in categoriesForDirection" :key="cat.id" :value="cat.id">{{ cat.cc_title }}</option>
@@ -709,7 +709,7 @@
           <select
             id="trz-partner"
             v-model="form.thirdPartner_id"
-            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
           >
             <option :value="null">—</option>
             <option v-for="tp in partners" :key="tp.id" :value="tp.id">{{ tp.tp_title }}</option>
@@ -722,7 +722,7 @@
           <select
             id="trz-method"
             v-model="form.ct_method"
-            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
           >
             <option :value="null">—</option>
             <option v-for="m in methods" :key="m" :value="m">{{ $t('treasury.methods.' + m) }}</option>
@@ -748,7 +748,7 @@
             id="trz-notes"
             v-model="form.ct_notes"
             rows="2"
-            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+            class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-600"
           />
         </div>
         <p v-if="formError" class="sm:col-span-2 text-sm text-red-600">{{ formError }}</p>
@@ -844,7 +844,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg disabled:opacity-60"
           :disabled="saving"
           @click="submitTransfer"
         >
@@ -923,7 +923,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg disabled:opacity-60"
           :disabled="saving"
           @click="submitAccount"
         >
@@ -974,7 +974,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg disabled:opacity-60"
           :disabled="saving"
           @click="submitCategory"
         >
@@ -1108,7 +1108,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg disabled:opacity-60"
           :disabled="saving"
           @click="submitRecurrence"
         >

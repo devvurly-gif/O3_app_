@@ -4,7 +4,7 @@
       <button
         v-if="hasProduct"
         type="button"
-        class="shrink-0 w-full sm:w-56 aspect-square self-start rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:ring-2 hover:ring-[#7C5CFC] transition flex items-center justify-center"
+        class="shrink-0 w-full sm:w-56 aspect-square self-start rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:ring-2 hover:ring-primary-600 transition flex items-center justify-center"
         :title="primaryImage ? 'Gérer les images' : 'Ajouter une image'"
         @click="emit('open-media')"
       >
@@ -189,7 +189,7 @@
             id="product-status"
             v-model="form.p_status"
             type="checkbox"
-            class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-[#7C5CFC] focus:ring-[#7C5CFC]"
+            class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-accent focus:ring-primary-600"
           />
           <label for="product-status" class="text-sm text-gray-700 dark:text-gray-300">{{ $t('common.active') }}</label>
         </div>
@@ -237,7 +237,7 @@ const { form } = useProductEdit()
 
 const labelClass = 'block text-xs font-medium text-gray-600 dark:text-gray-400 mb-0.5'
 const inputClass =
-  'w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent'
+  'w-full px-3 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent'
 
 /** Indication d'URL de boutique affichee a cote de l'interrupteur. */
 const tenantDomain = computed(() => {

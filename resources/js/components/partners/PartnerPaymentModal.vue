@@ -29,7 +29,7 @@
               <span
                 class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase"
                 :class="doc.document_type === 'DeliveryNote'
-                  ? 'bg-[#F1ECFC] text-[#6D4CE0]'
+                  ? 'bg-primary-50 text-accent'
                   : doc.document_type === 'InvoicePurchase'
                     ? 'bg-purple-100 text-purple-700'
                     : 'bg-emerald-100 text-emerald-700'"
@@ -102,7 +102,7 @@
       </div>
 
       <div v-if="loading" class="flex items-center justify-center py-8">
-        <svg class="w-6 h-6 animate-spin text-[#7C5CFC]" fill="none" viewBox="0 0 24 24">
+        <svg class="w-6 h-6 animate-spin text-accent" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
         </svg>

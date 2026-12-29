@@ -26,9 +26,9 @@
     <div
       class="h-16 shrink-0 flex items-center gap-2.5 px-3 border-b border-slate-200 dark:border-slate-800 overflow-hidden"
     >
-      <div class="w-[34px] h-[34px] rounded-xl bg-[#7C5CFC] flex items-center justify-center shrink-0">
+      <div class="w-[34px] h-[34px] rounded-xl bg-primary-500 flex items-center justify-center shrink-0">
         <svg
-          class="w-[18px] h-[18px] text-white"
+          class="w-[18px] h-[18px] text-stone-900"
           fill="none"
           stroke="currentColor"
           stroke-width="2.4"
@@ -62,7 +62,7 @@
       <!-- Search -->
       <div class="shrink-0 px-3 pt-3 pb-2">
         <div
-          class="flex items-center gap-2 h-9 px-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 focus-within:border-[#7C5CFC]"
+          class="flex items-center gap-2 h-9 px-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 focus-within:border-primary-600"
         >
           <svg
             class="w-[15px] h-[15px] shrink-0 text-slate-400 dark:text-slate-500"
@@ -143,7 +143,7 @@
               </router-link>
               <button
                 type="button"
-                class="absolute right-1.5 w-[22px] h-[22px] rounded-md flex items-center justify-center text-[#7C5CFC]"
+                class="absolute right-1.5 w-[22px] h-[22px] rounded-md flex items-center justify-center text-accent"
                 :title="$t('nav.removeFavorite')"
                 @click.stop.prevent="toggleFavorite(link.to)"
               >
@@ -173,7 +173,7 @@
             >
               <span class="shrink-0 w-[17px] h-[17px] opacity-80" v-html="safeIcon(group.icon)" />
               <span class="flex-1 min-w-0 truncate text-left">{{ $t(group.labelKey) }}</span>
-              <span v-if="groupHasActive(group)" class="shrink-0 w-1.5 h-1.5 rounded-full bg-[#7C5CFC]" />
+              <span v-if="groupHasActive(group)" class="shrink-0 w-1.5 h-1.5 rounded-full bg-primary-700" />
               <span class="shrink-0 text-[10px] text-slate-400 dark:text-slate-500">{{ group.links.length }}</span>
               <svg
                 class="shrink-0 w-3 h-3 opacity-60 transition-transform duration-200"
@@ -212,7 +212,7 @@
                   class="absolute right-1.5 w-[22px] h-[22px] rounded-md flex items-center justify-center transition-opacity"
                   :class="
                     isFavorite(link.to)
-                      ? 'text-[#7C5CFC] opacity-100'
+                      ? 'text-accent opacity-100'
                       : 'text-slate-400 opacity-0 group-hover/row:opacity-60 hover:!opacity-100'
                   "
                   :title="isFavorite(link.to) ? $t('nav.removeFavorite') : $t('nav.addFavorite')"
@@ -281,7 +281,7 @@
         @click="pinGroup(group.id)"
       >
         <span class="w-[18px] h-[18px]" v-html="safeIcon(group.icon)" />
-        <span v-if="groupHasActive(group)" class="absolute left-1 top-1/2 -mt-2 w-[3px] h-4 rounded-sm bg-[#7C5CFC]" />
+        <span v-if="groupHasActive(group)" class="absolute left-1 top-1/2 -mt-2 w-[3px] h-4 rounded-sm bg-primary-700" />
       </button>
     </div>
 
@@ -291,7 +291,7 @@
       :class="showLabels ? 'justify-start' : 'justify-center'"
     >
       <div
-        class="w-8 h-8 rounded-full bg-[#7C5CFC] text-white text-[11px] font-bold uppercase flex items-center justify-center shrink-0"
+        class="w-8 h-8 rounded-full bg-primary-700 text-white text-[11px] font-bold uppercase flex items-center justify-center shrink-0"
       >
         {{ userInitials }}
       </div>
@@ -301,7 +301,7 @@
             <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{{ auth.userName || '—' }}</p>
             <span
               v-if="auth.userRole"
-              class="shrink-0 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#7C5CFC]/10 dark:bg-[#7C5CFC]/20 text-[#6d3ff0] dark:text-violet-300"
+              class="shrink-0 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-primary-500/10 dark:bg-primary-500/20 text-accent"
             >
               {{ auth.userRole }}
             </span>
@@ -341,7 +341,7 @@
         </span>
         <button
           type="button"
-          class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#7C5CFC]/10 dark:bg-[#7C5CFC]/20 text-[#6d3ff0] dark:text-violet-300"
+          class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-primary-500/10 dark:bg-primary-500/20 text-accent"
           @click="pinGroup(flyoutGroup.id)"
         >
           {{ $t('nav.pinShort') }}
@@ -405,7 +405,7 @@
             class="w-full flex items-center gap-2.5 h-10 px-2.5 rounded-lg text-[13.5px] transition-colors"
             :class="
               i === paletteIndex
-                ? 'bg-[#7C5CFC]/10 dark:bg-[#7C5CFC]/20 text-[#6d3ff0] dark:text-violet-300 font-semibold'
+                ? 'bg-primary-500/10 dark:bg-primary-500/20 text-accent font-semibold'
                 : 'text-slate-600 dark:text-slate-300 font-medium'
             "
             @mouseenter="paletteIndex = i"
@@ -593,12 +593,12 @@ function groupHasActive(group: SidebarGroup): boolean {
 }
 function rowClass(to: string): string {
   return isActive(to)
-    ? 'bg-[#7C5CFC]/10 dark:bg-[#7C5CFC]/20 text-[#6d3ff0] dark:text-violet-300 font-semibold shadow-[inset_2px_0_0_#7C5CFC]'
+    ? 'bg-primary-500/10 dark:bg-primary-500/20 text-accent font-semibold shadow-[inset_2px_0_0_var(--color-primary-600)]'
     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
 }
 function railClass(active: boolean): string {
   return active
-    ? 'bg-[#7C5CFC]/10 dark:bg-[#7C5CFC]/20 text-[#6d3ff0] dark:text-violet-300'
+    ? 'bg-primary-500/10 dark:bg-primary-500/20 text-accent'
     : 'text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-700 dark:hover:text-slate-200'
 }
 

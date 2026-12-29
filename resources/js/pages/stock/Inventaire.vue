@@ -34,7 +34,7 @@
           <input v-model="order.note" type="text" maxlength="500" class="field block mt-1 w-full" />
         </label>
         <button
-          class="px-4 py-2 text-sm font-semibold rounded-[11px] bg-[#7C5CFC] text-white hover:bg-[#6A49F0] transition disabled:opacity-50"
+          class="px-4 py-2 text-sm font-semibold rounded-[11px] bg-primary-700 text-white hover:bg-primary-800 transition disabled:opacity-50"
           :disabled="ordering"
           @click="createSession"
         >
@@ -101,7 +101,7 @@
                 </button>
                 <button
                   v-if="s.status !== 'error'"
-                  class="text-xs font-semibold text-[#7C5CFC] hover:underline"
+                  class="text-xs font-semibold text-accent hover:underline"
                   @click="open(s)"
                 >
                   {{ s.status === 'applied' ? 'Consulter' : 'Compter' }}
@@ -143,7 +143,7 @@
           <template v-if="active.status !== 'applied'">
             <button
               v-if="!confirming"
-              class="px-3 py-1.5 text-sm font-semibold rounded-[11px] bg-[#7C5CFC] text-white hover:bg-[#6A49F0] transition disabled:opacity-50"
+              class="px-3 py-1.5 text-sm font-semibold rounded-[11px] bg-primary-700 text-white hover:bg-primary-800 transition disabled:opacity-50"
               :disabled="!diffCount || applying"
               @click="confirming = true"
             >

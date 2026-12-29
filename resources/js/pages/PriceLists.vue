@@ -8,7 +8,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button
-          class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-bold rounded-[11px] shadow-[0_8px_20px_-8px_rgba(124,92,252,0.6)] transition"
+          class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openCreate"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -57,12 +57,12 @@
         v-model="search"
         type="text"
         :placeholder="$t('pricelists.search')"
-        class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent w-64"
+        class="px-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent w-64"
       />
       <select
         :aria-label="$t('a11y.filterChannel')"
         v-model="channelFilter"
-        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+        class="px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
       >
         <option value="">{{ $t('common.allStatus') }}</option>
         <option value="all">{{ $t('pricelists.channelAll') }}</option>
@@ -78,7 +78,7 @@
           <span class="font-medium text-gray-900 dark:text-gray-100">{{ row.name }}</span>
           <span
             v-if="row.is_default"
-            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F1ECFC] text-[#7C5CFC]"
+            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-50 text-accent"
           >
             {{ $t('pricelists.defaultBadge') }}
           </span>
@@ -123,7 +123,7 @@
             </svg>
           </button>
           <button
-            class="p-1.5 rounded-lg text-[#7C5CFC] hover:bg-[#F1ECFC] transition"
+            class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
             :title="$t('common.update')"
             @click="openEdit(row)"
           >
@@ -168,7 +168,7 @@
             type="text"
             required
             :placeholder="$t('pricelists.namePlaceholder')"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
         <div>
@@ -179,7 +179,7 @@
             id="pricelists-description"
             v-model="form.description"
             rows="2"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
         <div class="grid grid-cols-2 gap-4">
@@ -190,7 +190,7 @@
             <select
               id="pricelists-channel"
               v-model="form.channel"
-              class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
             >
               <option value="all">{{ $t('pricelists.channelAll') }}</option>
               <option value="pos">{{ $t('pricelists.channelPos') }}</option>
@@ -206,7 +206,7 @@
               v-model.number="form.priority"
               type="number"
               min="0"
-              class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
             />
           </div>
         </div>
@@ -216,7 +216,7 @@
               id="pl-default"
               v-model="form.is_default"
               type="checkbox"
-              class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-[#7C5CFC] focus:ring-[#7C5CFC]"
+              class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-accent focus:ring-primary-600"
             />
             <label for="pl-default" class="text-sm text-gray-700 dark:text-gray-300">{{ $t('pricelists.isDefault') }}</label>
           </div>
@@ -225,7 +225,7 @@
               id="pl-active"
               v-model="form.is_active"
               type="checkbox"
-              class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-[#7C5CFC] focus:ring-[#7C5CFC]"
+              class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-accent focus:ring-primary-600"
             />
             <label for="pl-active" class="text-sm text-gray-700 dark:text-gray-300">{{ $t('pricelists.isActive') }}</label>
           </div>
@@ -239,7 +239,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg transition disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg transition disabled:opacity-60"
           :disabled="saving"
           @click="submit"
         >
@@ -262,7 +262,7 @@
               v-model="productSearch"
               type="text"
               :placeholder="$t('pricelists.search')"
-              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-600"
               @focus="productDropdown = true"
             />
             <div
@@ -273,7 +273,7 @@
                 v-for="p in productResults"
                 :key="p.id"
                 type="button"
-                class="w-full text-left px-3 py-2 text-sm hover:bg-[#F1ECFC] dark:hover:bg-gray-700 flex items-center justify-between gap-2"
+                class="w-full text-left px-3 py-2 text-sm hover:bg-primary-50 dark:hover:bg-gray-700 flex items-center justify-between gap-2"
                 @click="pickProduct(p)"
               >
                 <span class="truncate">{{ p.p_title }}</span>
@@ -291,7 +291,7 @@
               type="number"
               step="0.01"
               min="0"
-              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-600"
             />
           </div>
           <div class="w-24">
@@ -303,7 +303,7 @@
               v-model.number="newItem.min_qty"
               type="number"
               min="1"
-              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-600"
             />
           </div>
           <div class="w-36">
@@ -314,7 +314,7 @@
               id="pricelists-newitem-valid-from"
               v-model="newItem.valid_from"
               type="date"
-              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-600"
             />
           </div>
           <div class="w-36">
@@ -325,7 +325,7 @@
               id="pricelists-newitem-valid-to"
               v-model="newItem.valid_to"
               type="date"
-              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]"
+              class="w-full px-3 py-2 text-input rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-600"
             />
           </div>
           <button

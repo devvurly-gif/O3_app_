@@ -34,7 +34,7 @@
       class="relative bg-white dark:bg-gray-800 border rounded-2xl flex flex-col min-h-[360px]"
       :class="[
         heightClass,
-        dragging ? 'border-[#7C5CFC] ring-2 ring-[#7C5CFC]/30' : 'border-[#ECEEF2] dark:border-gray-700',
+        dragging ? 'border-primary-600 ring-2 ring-primary-500/30' : 'border-[#ECEEF2] dark:border-gray-700',
       ]"
       @dragover.prevent="dragging = true"
       @dragleave.prevent="dragging = false"
@@ -42,7 +42,7 @@
     >
       <div
         v-if="dragging"
-        class="absolute inset-0 z-10 rounded-2xl bg-[#F6F3FF]/90 dark:bg-gray-800/90 flex items-center justify-center text-sm font-semibold text-[#7C5CFC] pointer-events-none"
+        class="absolute inset-0 z-10 rounded-2xl bg-[#F6F3FF]/90 dark:bg-gray-800/90 flex items-center justify-center text-sm font-semibold text-accent pointer-events-none"
       >
         Déposez vos photos ou PDF ici
       </div>
@@ -76,14 +76,14 @@
                   :href="l.to"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-gray-800 text-[#7C5CFC] border border-[#E4DEFF] dark:border-gray-600 hover:bg-white transition"
+                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-gray-800 text-accent border border-[#E4DEFF] dark:border-gray-600 hover:bg-white transition"
                 >
                   {{ l.label }} ↗
                 </a>
                 <router-link
                   v-else
                   :to="l.to"
-                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-gray-800 text-[#7C5CFC] border border-[#E4DEFF] dark:border-gray-600 hover:bg-white transition"
+                  class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-gray-800 text-accent border border-[#E4DEFF] dark:border-gray-600 hover:bg-white transition"
                   @click="emit('navigate')"
                 >
                   {{ l.label }} →
@@ -94,7 +94,7 @@
               <button
                 v-for="s in m.suggestions"
                 :key="s.text"
-                class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7C5CFC] text-white hover:bg-[#6A49F0] transition disabled:opacity-50"
+                class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary-700 text-white hover:bg-primary-800 transition disabled:opacity-50"
                 :disabled="sending"
                 @click="send(s.text, false)"
               >
@@ -121,7 +121,7 @@
         <button
           v-for="s in SHORTCUTS"
           :key="s.text"
-          class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E4DEFF] dark:border-gray-600 text-[#7C5CFC] hover:bg-[#F6F3FF] dark:hover:bg-gray-700 transition disabled:opacity-50"
+          class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E4DEFF] dark:border-gray-600 text-accent hover:bg-[#F6F3FF] dark:hover:bg-gray-700 transition disabled:opacity-50"
           :disabled="sending"
           @click="send(s.text, false)"
         >
@@ -134,7 +134,7 @@
         <li
           v-for="(f, i) in files"
           :key="f.name + i"
-          class="flex items-center gap-1.5 max-w-full text-xs px-2.5 py-1 rounded-full bg-[#F6F3FF] dark:bg-gray-700 text-[#5B3FD6] dark:text-gray-100 border border-[#E4DEFF] dark:border-gray-600"
+          class="flex items-center gap-1.5 max-w-full text-xs px-2.5 py-1 rounded-full bg-[#F6F3FF] dark:bg-gray-700 text-accent dark:text-gray-100 border border-[#E4DEFF] dark:border-gray-600"
         >
           <span class="truncate max-w-[200px]">📎 {{ f.name }}</span>
           <button
@@ -189,7 +189,7 @@
         ></textarea>
         <button
           type="submit"
-          class="px-4 py-2.5 text-sm font-semibold rounded-[11px] bg-[#7C5CFC] text-white hover:bg-[#6A49F0] transition disabled:opacity-50"
+          class="px-4 py-2.5 text-sm font-semibold rounded-[11px] bg-primary-700 text-white hover:bg-primary-800 transition disabled:opacity-50"
           :disabled="sending || (!draft.trim() && !files.length)"
         >
           Envoyer
@@ -302,7 +302,7 @@ async function toggleAi() {
 }
 
 function bubbleClass(m: ChatMessage) {
-  if (m.role === 'admin') return 'bg-[#7C5CFC] text-white'
+  if (m.role === 'admin') return 'bg-primary-700 text-white'
   if (m.error) return 'bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-200'
   if (m.warning) return 'bg-amber-50 text-amber-900 dark:bg-amber-900/20 dark:text-amber-100'
   return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100'

@@ -11,14 +11,14 @@ withDefaults(defineProps<Props>(), {
 
 <template>
   <div
-    class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
+    class="bg-white dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-800"
   >
     <div
       v-if="title || $slots.header"
-      class="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700"
+      class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-stone-200 dark:border-stone-800"
     >
       <slot name="header">
-        <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ title }}</h3>
+        <h3 class="text-label font-semibold text-stone-900 dark:text-stone-50">{{ title }}</h3>
       </slot>
     </div>
 
@@ -28,7 +28,7 @@ withDefaults(defineProps<Props>(), {
 
     <div
       v-if="$slots.footer"
-      class="px-5 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/30 rounded-b-xl"
+      class="px-5 py-3 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/40 rounded-b-xl"
     >
       <slot name="footer" />
     </div>

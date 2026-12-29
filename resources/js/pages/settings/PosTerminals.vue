@@ -7,7 +7,7 @@
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Gérer les terminaux de point de vente</p>
       </div>
       <button
-        class="flex items-center gap-2 px-4 py-2 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-semibold rounded-lg transition"
+        class="flex items-center gap-2 px-4 py-2 bg-primary-700 hover:bg-primary-800 text-white text-sm font-semibold rounded-lg transition"
         @click="openCreate"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -64,7 +64,7 @@
             <td class="px-4 py-3 text-right">
               <div class="flex items-center justify-end gap-2">
                 <button
-                  class="p-1.5 rounded-lg text-[#7C5CFC] hover:bg-[#F1ECFC] transition"
+                  class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
                   @click="openEdit(t)"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -97,7 +97,7 @@
             type="text"
             required
             placeholder="Caisse 1"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
         <div>
@@ -108,7 +108,7 @@
             type="text"
             required
             placeholder="POS-01"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
         <div>
@@ -117,7 +117,7 @@
             id="posterminals-warehouse-id"
             v-model="form.warehouse_id"
             required
-            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           >
             <option :value="null" disabled>-- Sélectionner --</option>
             <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.wh_title }}</option>
@@ -134,7 +134,7 @@
                 v-model="form.printer_name"
                 type="text"
                 placeholder="ex: Epson TM-T20 Caisse 1"
-                class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
               />
               <p class="text-xs text-gray-400 mt-1">Affiché au caissier comme rappel lors de l'impression.</p>
             </div>
@@ -143,7 +143,7 @@
                 id="terminal-auto-print"
                 v-model="form.auto_print"
                 type="checkbox"
-                class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-[#7C5CFC] focus:ring-[#7C5CFC]"
+                class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-accent focus:ring-primary-600"
               />
               <label for="terminal-auto-print" class="text-sm text-gray-700 dark:text-gray-300">
                 Impression automatique après chaque vente
@@ -156,7 +156,7 @@
             id="terminal-active"
             v-model="form.is_active"
             type="checkbox"
-            class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-[#7C5CFC] focus:ring-[#7C5CFC]"
+            class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-accent focus:ring-primary-600"
           />
           <label for="terminal-active" class="text-sm text-gray-700 dark:text-gray-300">Actif</label>
         </div>
@@ -169,7 +169,7 @@
           Annuler
         </button>
         <button
-          class="px-4 py-2 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-lg transition disabled:opacity-60"
+          class="px-4 py-2 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-lg transition disabled:opacity-60"
           :disabled="saving"
           @click="submit"
         >
