@@ -2,8 +2,8 @@
     <div v-if="product" class="space-y-3">
       <!-- Summary Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div class="bg-[#F1ECFC] dark:bg-[#7C5CFC]/20 px-3 py-2.5 rounded-lg border border-[#E4D9FE] dark:border-[#4C3999]">
-          <p class="text-xs text-[#7C5CFC] dark:text-[#A78BFA] font-medium">Total Stock</p>
+        <div class="bg-primary-50 dark:bg-primary-500/20 px-3 py-2.5 rounded-lg border border-[#E4D9FE] dark:border-[#4C3999]">
+          <p class="text-xs text-accent dark:text-[#A78BFA] font-medium">Total Stock</p>
           <p class="text-lg font-bold text-blue-900 dark:text-blue-200 leading-tight">{{ product.total_stock ?? 0 }}</p>
         </div>
         <div class="bg-green-50 dark:bg-green-900/20 px-3 py-2.5 rounded-lg border border-green-200 dark:border-green-800">

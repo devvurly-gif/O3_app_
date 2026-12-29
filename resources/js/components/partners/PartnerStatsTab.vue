@@ -1,8 +1,8 @@
 <template>
   <PartnerTabSpinner v-if="loading" />
   <div v-else class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-    <div class="bg-[#F1ECFC] rounded-xl p-4 border border-blue-100">
-      <p class="text-xs text-[#7C5CFC] font-medium mb-1">Total documents</p>
+    <div class="bg-primary-50 rounded-xl p-4 border border-blue-100">
+      <p class="text-xs text-accent font-medium mb-1">Total documents</p>
       <p class="text-2xl font-bold text-blue-900">{{ documentsCount }}</p>
     </div>
     <div class="bg-red-50 rounded-xl p-4 border border-red-100">

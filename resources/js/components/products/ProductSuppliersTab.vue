@@ -6,7 +6,7 @@
         v-if="hasProduct"
         type="button"
         :disabled="linkAdding"
-        class="text-xs px-2.5 py-1 rounded-md bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white font-medium transition disabled:opacity-50"
+        class="text-xs px-2.5 py-1 rounded-md bg-primary-700 hover:bg-primary-800 text-white font-medium transition disabled:opacity-50"
         @click="linkAdding = !linkAdding"
       >
         {{ linkAdding ? 'Annuler' : '+ Ajouter un fournisseur' }}
@@ -16,7 +16,7 @@
     <!-- Formulaire d'ajout en ligne -->
     <div
       v-if="hasProduct && linkAdding"
-      class="p-2.5 bg-[#F1ECFC] dark:bg-[#7C5CFC]/20 border border-[#E4D9FE] dark:border-[#4C3999] rounded-lg grid grid-cols-1 sm:grid-cols-5 gap-2"
+      class="p-2.5 bg-primary-50 dark:bg-primary-500/20 border border-[#E4D9FE] dark:border-[#4C3999] rounded-lg grid grid-cols-1 sm:grid-cols-5 gap-2"
     >
       <div class="sm:col-span-2">
         <label for="products-newlink-supplier" class="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">Fournisseur</label>

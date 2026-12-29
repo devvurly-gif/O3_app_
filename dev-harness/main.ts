@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import { createRouter, createMemoryHistory } from 'vue-router'
 import i18n from '@/i18n/index'
 import { useAuthStore } from '@/stores/authStore'
 import Harness from './Harness.vue'
@@ -33,6 +34,13 @@ const app = createApp(Harness)
 const pinia = createPinia()
 app.use(pinia)
 app.use(i18n)
+// La coque (menu, fil d'Ariane) lit la route : un routeur en mémoire suffit.
+app.use(
+  createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }],
+  }),
+)
 
 /*
  * Un utilisateur qui ouvre tout ce que les ecrans savent masquer :

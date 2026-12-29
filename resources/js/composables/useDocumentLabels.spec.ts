@@ -77,16 +77,16 @@ describe('partnerStatusLabel', () => {
 
 describe('les pastilles', () => {
   it('donne une classe par type, et un gris par defaut', () => {
-    expect(partnerDocTypeBadgeClass('InvoiceSale')).toBe('bg-[#F1ECFC] text-[#6D4CE0]')
-    expect(partnerDocTypeBadgeClass('DeliveryNote')).toBe('bg-emerald-100 text-emerald-700')
-    expect(partnerDocTypeBadgeClass('Inexistant')).toBe('bg-gray-100 text-gray-600')
+    expect(partnerDocTypeBadgeClass('InvoiceSale')).toBe('bg-primary-100 text-primary-900')
+    expect(partnerDocTypeBadgeClass('DeliveryNote')).toBe('bg-success-100 text-success-900')
+    expect(partnerDocTypeBadgeClass('Inexistant')).toBe('bg-stone-100 text-stone-700')
   })
 
   it('donne une classe par etat, et un gris par defaut', () => {
-    expect(partnerStatusBadgeClass('paid')).toBe('bg-emerald-100 text-emerald-700')
-    expect(partnerStatusBadgeClass('partial')).toBe('bg-amber-100 text-amber-700')
-    expect(partnerStatusBadgeClass('cancelled')).toBe('bg-red-100 text-red-600')
-    expect(partnerStatusBadgeClass('inconnu')).toBe('bg-gray-100 text-gray-500')
+    expect(partnerStatusBadgeClass('paid')).toBe('bg-success-100 text-success-900')
+    expect(partnerStatusBadgeClass('partial')).toBe('bg-primary-100 text-primary-900')
+    expect(partnerStatusBadgeClass('cancelled')).toBe('bg-danger-100 text-danger-900')
+    expect(partnerStatusBadgeClass('inconnu')).toBe('bg-stone-100 text-stone-700')
   })
 })
 

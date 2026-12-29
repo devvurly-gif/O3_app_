@@ -5,7 +5,7 @@
          impose de traverser toute la navigation laterale a chaque page. -->
     <a
       href="#contenu-principal"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-orange-600 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary-700 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
     >
       {{ $t('a11y.skipToContent') }}
     </a>
@@ -53,7 +53,7 @@
 
       <!-- Footer -->
       <footer
-        class="px-4 py-4 text-center text-xs text-gray-400 dark:text-gray-600 border-t border-gray-200 dark:border-gray-800"
+        class="px-4 py-4 text-center text-caption text-stone-500 dark:text-stone-500 border-t border-stone-200 dark:border-stone-800"
       >
         &copy; {{ year }} {{ $t('common.appName') }}. {{ $t('common.allRights') }}
       </footer>

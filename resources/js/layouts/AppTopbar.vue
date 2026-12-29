@@ -1,6 +1,6 @@
 <template>
   <header
-    class="fixed top-0 right-0 z-20 flex items-center justify-between h-16 px-4 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shadow-sm transition-all duration-300 left-0"
+    class="fixed top-0 right-0 z-20 flex items-center justify-between h-16 px-4 bg-white dark:bg-gray-900 border-b border-stone-200 dark:border-stone-800 transition-all duration-300 left-0"
     :class="sidebarCollapsed ? 'lg:left-16' : 'lg:left-72'"
   >
     <!-- Left: mobile menu toggle -->
@@ -28,7 +28,7 @@
     </button>
 
     <!-- Page title (hidden on mobile — breadcrumb below carries context) -->
-    <h1 class="hidden lg:block text-base font-semibold text-gray-700 dark:text-gray-200 truncate">
+    <h1 class="hidden lg:block font-display text-h3 font-semibold text-stone-900 dark:text-stone-50 truncate">
       {{ pageTitle }}
     </h1>
 
@@ -66,15 +66,15 @@
       </button>
 
       <!-- Language switcher -->
-      <div class="flex items-center gap-1 px-1">
+      <div class="flex items-center gap-0.5 p-0.5 mx-1 rounded-lg bg-stone-100 dark:bg-stone-800" role="group" aria-label="Langue">
         <button
           v-for="lang in langs"
           :key="lang.code"
-          class="px-2 py-1 rounded text-xs font-semibold transition-colors"
+          class="px-2.5 py-1 rounded-md text-caption font-semibold transition-colors"
           :class="
             currentLocale === lang.code
-              ? 'bg-orange-700 text-white'
-              : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+              ? 'bg-white dark:bg-stone-700 text-stone-900 dark:text-stone-50 shadow-raised'
+              : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
           "
           @click="switchLang(lang.code)"
         >
@@ -97,7 +97,7 @@
           </svg>
           <span
             v-if="unreadCount > 0"
-            class="absolute top-0.5 right-0.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-red-500 rounded-full"
+            class="absolute top-0.5 right-0.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-danger-600 rounded-full"
           >
             {{ unreadCount > 99 ? '99+' : unreadCount }}
           </span>
@@ -149,7 +149,7 @@
                   </p>
                   <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{{ timeAgo(n.created_at) }}</p>
                 </div>
-                <span v-if="!n.read_at" class="mt-1.5 w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                <span v-if="!n.read_at" class="mt-1.5 w-2 h-2 rounded-full bg-primary-600 shrink-0"></span>
               </div>
             </div>
 
@@ -350,20 +350,20 @@ function notifIconClass(type) {
   switch (type) {
     case 'low_stock':
     case 'stock_movement':
-      return 'bg-orange-100 text-orange-600'
+      return 'bg-primary-100 text-primary-900'
     case 'order_confirmation':
     case 'payment_received':
-      return 'bg-green-100 text-green-600'
+      return 'bg-success-100 text-success-900'
     case 'invoice_due_reminder':
-      return 'bg-red-100 text-red-600'
+      return 'bg-danger-100 text-danger-900'
     case 'message_order':
-      return 'bg-violet-100 text-violet-600'
+      return 'bg-secondary-100 text-secondary-900'
     case 'order_pin_locked':
-      return 'bg-red-100 text-red-600'
+      return 'bg-danger-100 text-danger-900'
     case 'routine_report':
-      return 'bg-indigo-100 text-indigo-600'
+      return 'bg-stone-200 text-stone-800'
     default:
-      return 'bg-gray-100 text-gray-500'
+      return 'bg-stone-100 text-stone-700'
   }
 }
 

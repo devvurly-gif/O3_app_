@@ -65,7 +65,7 @@
             </div>
           </div>
           <button
-            class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white text-sm font-bold rounded-[11px] shadow-[0_8px_20px_-8px_rgba(124,92,252,0.6)] transition"
+            class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
             @click="openCreate"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -107,8 +107,8 @@
           <div class="text-[13px] text-[#8A8F9C] dark:text-gray-400 mt-0.5">{{ $t('products.statStockValue') ?? 'Valeur du stock' }}</div>
         </div>
         <div class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl p-4 sm:p-5">
-          <div class="w-9 h-9 rounded-[10px] bg-[#FFF1E6] dark:bg-[#7C5CFC]/20 flex items-center justify-center mb-3.5">
-            <svg class="w-[17px] h-[17px]" fill="none" stroke="#7C5CFC" stroke-width="1.8" viewBox="0 0 20 20">
+          <div class="w-9 h-9 rounded-[10px] bg-[#FFF1E6] dark:bg-primary-500/20 flex items-center justify-center mb-3.5">
+            <svg class="w-[17px] h-[17px] text-accent" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20">
               <path d="M4 12l4 4 8-9" />
             </svg>
           </div>
@@ -128,14 +128,14 @@
             v-model="search"
             type="text"
             :placeholder="$t('products.search')"
-            class="w-full pl-9 pr-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="w-full pl-9 pr-3.5 py-2.5 text-input rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           />
         </div>
         <div class="flex flex-wrap gap-2">
           <select
             :aria-label="$t('a11y.filterStatus')"
             v-model="statusFilter"
-            class="flex-1 sm:flex-none px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="flex-1 sm:flex-none px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
           >
             <option value="">{{ $t('common.allStatus') }}</option>
             <option value="1">{{ $t('common.active') }}</option>
@@ -144,7 +144,7 @@
           <select
             :aria-label="$t('a11y.filterStock')"
             v-model="stockFilter"
-            class="flex-1 sm:flex-none px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="flex-1 sm:flex-none px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
             title="Filtrer par disponibilité du stock"
           >
             <option value="">Stock : tous</option>
@@ -155,7 +155,7 @@
             :aria-label="$t('a11y.filterEcom')"
             v-if="ecomEnabled"
             v-model="ecomFilter"
-            class="flex-1 sm:flex-none px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="flex-1 sm:flex-none px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
             title="Filtrer par publication sur la boutique en ligne"
           >
             <option value="">Boutique : tous</option>
@@ -165,7 +165,7 @@
           <select
             :aria-label="$t('a11y.filterPromo')"
             v-model="promoFilter"
-            class="flex-1 sm:flex-none px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7C5CFC] focus:border-transparent"
+            class="flex-1 sm:flex-none px-3.5 py-2.5 text-input font-semibold rounded-[10px] border border-[#E1E3E9] dark:border-gray-600 bg-[#FAFBFC] dark:bg-gray-700 text-[#4A4F5B] dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
             title="Filtrer par promotion active"
           >
             <option value="">Promo : tous</option>
@@ -184,7 +184,7 @@
                 <rect x="3" y="3" width="14" height="14" rx="2" /><line x1="8" y1="3" x2="8" y2="17" /><line x1="13" y1="3" x2="13" y2="17" />
               </svg>
               <span>{{ $t('products.columns') ?? 'Colonnes' }}</span>
-              <span class="text-[11px] font-bold text-[#7C5CFC]">{{ columns.length }}/{{ allColumns.length }}</span>
+              <span class="text-[11px] font-bold text-accent">{{ columns.length }}/{{ allColumns.length }}</span>
             </button>
             <div aria-hidden="true" v-if="columnsMenuOpen" class="fixed inset-0 z-20" @click="columnsMenuOpen = false" />
             <div
@@ -199,7 +199,7 @@
                 >
                   <input
                     type="checkbox"
-                    class="rounded border-gray-300 text-[#7C5CFC] focus:ring-[#7C5CFC]"
+                    class="rounded border-gray-300 text-accent focus:ring-primary-600"
                     :checked="isColumnVisible(col.key)"
                     :disabled="isColumnVisible(col.key) && columns.length <= 1"
                     @change="toggleColumn(col.key)"
@@ -210,7 +210,7 @@
               <div class="flex border-t border-gray-100 dark:border-gray-700">
                 <button
                   type="button"
-                  class="flex-1 px-4 py-2.5 text-[13px] font-semibold text-[#7C5CFC] hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40"
+                  class="flex-1 px-4 py-2.5 text-[13px] font-semibold text-accent hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-40"
                   :disabled="columns.length === allColumns.length"
                   @click="showAllColumns"
                 >
@@ -282,7 +282,7 @@
         <div class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ row.p_title }}</div>
         <div class="text-xs text-[#9599A6] mt-0.5 font-mono truncate">{{ row.p_code }}</div>
         <div class="flex items-center gap-1.5 mt-2.5 flex-wrap">
-          <span v-if="row.category" class="bg-[#F1ECFC] text-[#7C5CFC] text-[11px] font-semibold px-2 py-0.5 rounded-full">
+          <span v-if="row.category" class="bg-primary-50 text-accent text-[11px] font-semibold px-2 py-0.5 rounded-full">
             {{ row.category.ctg_title }}
           </span>
           <span v-if="row.brand" class="text-xs text-[#9599A6]">{{ row.brand.br_title }}</span>
@@ -341,7 +341,7 @@
       <template #cell-category="{ row }">
         <span
           v-if="row.category"
-          class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-[#F1ECFC] text-[#7C5CFC]"
+          class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-50 text-accent"
         >
           {{ row.category.ctg_title }}
         </span>
@@ -437,7 +437,7 @@
       <template #actions="{ row }">
         <div class="flex items-center justify-end gap-2">
           <button
-            class="p-1.5 rounded-lg text-[#7C5CFC] hover:bg-[#F1ECFC] transition"
+            class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
             :title="$t('common.update')"
             @click="openEdit(row)"
           >
@@ -503,7 +503,7 @@
               class="relative whitespace-nowrap py-1.5 px-2.5 sm:px-3 text-sm font-medium transition-colors border-b-2 -mb-px"
               :class="
                 currentTab === idx
-                  ? 'border-[#7C5CFC] text-[#7C5CFC] dark:text-[#A78BFA]'
+                  ? 'border-primary-600 text-accent dark:text-[#A78BFA]'
                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
               "
               @click="currentTab = idx"
@@ -618,7 +618,7 @@
           {{ $t('common.cancel') }}
         </button>
         <button
-          class="px-3.5 py-1.5 text-sm font-semibold bg-[#7C5CFC] hover:bg-[#6D4CE0] text-white rounded-md transition disabled:opacity-60"
+          class="px-3.5 py-1.5 text-sm font-semibold bg-primary-700 hover:bg-primary-800 text-white rounded-md transition disabled:opacity-60"
           :disabled="saving"
           @click="submit"
         >

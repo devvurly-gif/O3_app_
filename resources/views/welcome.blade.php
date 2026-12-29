@@ -20,6 +20,12 @@
     <meta name="theme-color" content="#f97316">
     <link rel="manifest" href="/pwa-manifest.json">
 
+    {{-- Polices de la charte graphique (§3). `display=swap` : le texte reste
+         lisible avec la police système le temps du chargement. --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
     {{-- ── Google Analytics (GA4) ──────────────────────────────────── --}}
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZV94W40XP9"></script>
     <script>

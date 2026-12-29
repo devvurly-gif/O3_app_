@@ -51,10 +51,10 @@
         <div
           v-for="a in agents"
           :key="a.domain"
-          class="bg-white dark:bg-gray-800 border rounded-2xl transition hover:border-[#7C5CFC]"
+          class="bg-white dark:bg-gray-800 border rounded-2xl transition hover:border-primary-600"
           :class="
             agentFilter === a.domain
-              ? 'border-[#7C5CFC] ring-1 ring-[#7C5CFC]'
+              ? 'border-primary-600 ring-1 ring-primary-600'
               : 'border-[#ECEEF2] dark:border-gray-700'
           "
         >
@@ -96,7 +96,7 @@
               v-if="!a.account"
               type="button"
               :disabled="busyAgent === a.id"
-              class="text-xs font-semibold text-[#7C5CFC] hover:underline disabled:opacity-50"
+              class="text-xs font-semibold text-accent hover:underline disabled:opacity-50"
               @click="createAgentAccount(a)"
             >
               + Compte
@@ -132,7 +132,7 @@
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                class="text-xs font-semibold text-[#7C5CFC] hover:underline"
+                class="text-xs font-semibold text-accent hover:underline"
                 @click="filterByAgent(selectedAgent)"
               >
                 Voir ses événements
@@ -155,7 +155,7 @@
                 type="button"
                 aria-label="Configurer une autre tâche pour cet agent"
                 title="Configurer une autre tâche"
-                class="w-8 h-8 flex items-center justify-center rounded-full bg-[#7C5CFC] text-white text-lg leading-none hover:bg-[#6A49F0] transition"
+                class="w-8 h-8 flex items-center justify-center rounded-full bg-primary-700 text-white text-lg leading-none hover:bg-primary-800 transition"
                 @click="adding = !adding"
               >
                 +
@@ -164,7 +164,7 @@
 
             <form
               v-if="adding"
-              class="rounded-xl border border-[#7C5CFC]/40 bg-[#7C5CFC]/5 p-3 space-y-2"
+              class="rounded-xl border border-primary-600/40 bg-primary-700/5 p-3 space-y-2"
               @submit.prevent="submitNewTask"
             >
               <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300" for="new-task-kind"
@@ -198,7 +198,7 @@
                 <button
                   type="submit"
                   :disabled="!newText.trim()"
-                  class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#7C5CFC] text-white disabled:opacity-50"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary-700 text-white disabled:opacity-50"
                 >
                   Envoyer à l'orchestrateur
                 </button>
@@ -223,14 +223,14 @@
                   </code>
                   <button
                     type="button"
-                    class="text-xs text-gray-500 hover:text-[#7C5CFC]"
+                    class="text-xs text-gray-500 hover:text-accent"
                     @click="copyPrompt(promptOf(t.how)!)"
                   >
                     Copier
                   </button>
                   <button
                     type="button"
-                    class="text-xs font-semibold text-[#7C5CFC] hover:underline"
+                    class="text-xs font-semibold text-accent hover:underline"
                     @click="runPrompt(promptOf(t.how)!)"
                   >
                     Lancer
@@ -278,7 +278,7 @@
           <input v-model="order.note" type="text" maxlength="500" class="filter block mt-1 w-full" />
         </label>
         <button
-          class="px-4 py-2 text-sm font-semibold rounded-[11px] bg-[#7C5CFC] text-white hover:bg-[#6A49F0] transition disabled:opacity-50"
+          class="px-4 py-2 text-sm font-semibold rounded-[11px] bg-primary-700 text-white hover:bg-primary-800 transition disabled:opacity-50"
           :disabled="ordering"
           @click="sendOrder"
         >
@@ -313,7 +313,7 @@
         <option value="">Toutes les sources</option>
         <option v-for="(label, key) in SOURCE_LABELS" :key="key" :value="key">{{ label }}</option>
       </select>
-      <button v-if="agentFilter" class="filter font-semibold text-[#7C5CFC]" @click="toggleAgent(agentFilter)">
+      <button v-if="agentFilter" class="filter font-semibold text-accent" @click="toggleAgent(agentFilter)">
         Agent : {{ agentFilter }} ✕
       </button>
     </div>
@@ -383,7 +383,7 @@
                 <router-link
                   v-if="e.document"
                   :to="documentLink(e.document)"
-                  class="text-xs font-semibold text-[#7C5CFC] hover:underline"
+                  class="text-xs font-semibold text-accent hover:underline"
                 >
                   {{ e.document.reference }} ({{ e.document.status === 'draft' ? 'brouillon' : e.document.status }})
                 </router-link>
@@ -420,7 +420,7 @@
       <button
         v-show="!showChat"
         type="button"
-        class="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-[#7C5CFC] text-white text-sm font-semibold shadow-lg hover:bg-[#6A49F0] transition"
+        class="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-primary-700 text-white text-sm font-semibold shadow-lg hover:bg-primary-800 transition"
         @click="openChat"
       >
         <span class="w-2 h-2 rounded-full bg-emerald-300" aria-hidden="true"></span>

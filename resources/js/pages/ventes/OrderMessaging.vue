@@ -27,7 +27,7 @@
         class="bg-white dark:bg-gray-800 border border-[#ECEEF2] dark:border-gray-700 rounded-2xl overflow-hidden flex flex-col max-h-[70vh]"
       >
         <button
-          class="flex items-center gap-2 px-4 py-3 text-sm font-bold text-[#7C5CFC] hover:bg-[#F6F3FF] dark:hover:bg-gray-700 border-b border-[#ECEEF2] dark:border-gray-700 transition"
+          class="flex items-center gap-2 px-4 py-3 text-sm font-bold text-accent hover:bg-[#F6F3FF] dark:hover:bg-gray-700 border-b border-[#ECEEF2] dark:border-gray-700 transition"
           @click="newConversation"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -95,7 +95,7 @@
               class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-line"
               :class="
                 m.direction === 'out'
-                  ? 'bg-[#F6F3FF] dark:bg-[#7C5CFC]/20 text-gray-800 dark:text-gray-100 rounded-br-md'
+                  ? 'bg-[#F6F3FF] dark:bg-primary-500/20 text-gray-800 dark:text-gray-100 rounded-br-md'
                   : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-bl-md'
               "
             >
@@ -119,7 +119,7 @@
               <router-link
                 v-if="m.document && m.direction === 'in'"
                 :to="`/ventes/documents/${m.document.id}`"
-                class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#7C5CFC] hover:underline"
+                class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-accent hover:underline"
               >
                 Ouvrir {{ m.document.reference }} ({{
                   m.document.status === 'draft' ? 'brouillon' : m.document.status
@@ -189,7 +189,7 @@
             <button
               type="submit"
               :disabled="sending || !text.trim()"
-              class="px-5 py-2.5 bg-[#7C5CFC] hover:bg-[#6D4CE0] disabled:opacity-50 text-white text-sm font-bold rounded-[11px] transition"
+              class="px-5 py-2.5 bg-primary-700 hover:bg-primary-800 disabled:opacity-50 text-white text-sm font-bold rounded-[11px] transition"
             >
               {{ sending ? 'Analyse…' : 'Créer le BL brouillon' }}
             </button>

@@ -6,7 +6,7 @@
           class="px-3 py-1.5 text-xs font-medium border border-indigo-300 text-indigo-600 rounded-lg hover:bg-indigo-50 dark:border-indigo-700 dark:text-indigo-400 transition"
           @click="emit('generate')">Generer combinaisons</button>
         <button type="button"
-          class="px-3 py-1.5 text-xs font-medium bg-[#7C5CFC] text-white rounded-lg hover:bg-[#6D4CE0] transition"
+          class="px-3 py-1.5 text-xs font-medium bg-primary-700 text-white rounded-lg hover:bg-primary-800 transition"
           @click="emit('add')">+ Ajouter</button>
       </div>
     </div>
@@ -29,19 +29,19 @@
           <tr v-for="(v, idx) in variants" :key="idx" class="border-b border-gray-100 dark:border-gray-800">
             <td class="py-1.5 pr-2">
               <input v-model="v.label" :aria-label="`Libellé de la variante ${idx + 1}`" @input="emit('touch')" type="text" placeholder="Rouge / XL"
-                class="w-full px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-[#7C5CFC]" />
+                class="w-full px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-primary-600" />
             </td>
             <td class="py-1.5 pr-2">
               <input v-model="v.sku" :aria-label="`SKU de la variante ${idx + 1}`" @input="emit('touch')" type="text" placeholder="SKU"
-                class="w-full px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-[#7C5CFC]" />
+                class="w-full px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-primary-600" />
             </td>
             <td class="py-1.5 pr-2">
               <input v-model.number="v.price" :aria-label="`Prix de la variante ${idx + 1}`" @input="emit('touch')" type="number" step="0.01" placeholder="—"
-                class="w-full px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-[#7C5CFC]" />
+                class="w-full px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-primary-600" />
             </td>
 
             <td class="py-1.5 pr-2 text-center">
-              <input type="checkbox" v-model="v.is_active" :aria-label="`Variante ${idx + 1} active`" @change="emit('touch')" class="w-4 h-4 text-[#7C5CFC] rounded" />
+              <input type="checkbox" v-model="v.is_active" :aria-label="`Variante ${idx + 1} active`" @change="emit('touch')" class="w-4 h-4 text-accent rounded" />
             </td>
             <td class="py-1.5">
               <button type="button" @click="emit('remove', idx)" class="p-1 text-red-400 hover:text-red-600 rounded transition">

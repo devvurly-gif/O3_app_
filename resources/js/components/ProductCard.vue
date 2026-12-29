@@ -11,7 +11,7 @@
       <!-- Badge Nouveau -->
       <span
         v-if="product.isNew"
-        class="absolute top-2 left-2 bg-[#7C5CFC] text-white text-xs font-bold px-2 py-1 rounded-full uppercase tracking-wide"
+        class="absolute top-2 left-2 bg-primary-700 text-white text-xs font-bold px-2 py-1 rounded-full uppercase tracking-wide"
       >
         Nouveau
       </span>
@@ -25,14 +25,14 @@
       </h3>
 
       <!-- Prix formaté -->
-      <p class="text-[#6D4CE0] font-bold text-lg">
+      <p class="text-accent font-bold text-lg">
         {{ formattedPrice }}
       </p>
 
       <!-- Bouton Ajouter au panier -->
       <button
         type="button"
-        class="mt-auto w-full bg-[#7C5CFC] hover:bg-[#6D4CE0] active:bg-[#5B3FD1] text-white font-medium py-2 px-4 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#A78BFA] focus:ring-offset-2"
+        class="mt-auto w-full bg-primary-700 hover:bg-primary-800 active:bg-primary-900 text-white font-medium py-2 px-4 rounded-xl transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-offset-2"
         @click="handleAddToCart"
       >
         Ajouter au panier
