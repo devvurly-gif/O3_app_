@@ -101,10 +101,13 @@ class ThirdPartnerController extends Controller
         ]);
     }
 
-    public function show(ThirdPartner $thirdPartner): JsonResponse
+    public function show(Request $request, ThirdPartner $thirdPartner): JsonResponse
     {
+        $types = $request->user()->visibleDocumentTypes();
+
         return response()->json(
             $thirdPartner->load([
+                'documentHeaders' => fn ($q) => $q->whereIn('document_type', $types),
                 'documentHeaders.footer',
                 'documentHeaders.payments',
                 'documentHeaders.lignes.product',
@@ -219,6 +222,11 @@ class ThirdPartnerController extends Controller
         $payableTypes = ['InvoiceSale', 'InvoicePurchase'];
         if (Setting::get('ventes', 'paiement_sur_bl', 'false') === 'true') {
             $payableTypes[] = 'DeliveryNote';
+        }
+
+        // Un caissier encaisse les clients, il ne règle pas les fournisseurs.
+        if (! $request->user()->isAdmin()) {
+            $payableTypes = array_values(array_intersect($payableTypes, $request->user()->visibleDocumentTypes()));
         }
 
         $query = $thirdPartner->documentHeaders()

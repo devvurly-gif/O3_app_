@@ -104,7 +104,8 @@ class DocumentPdfTest extends TestCase
     public function test_any_role_can_access_pdf(): void
     {
         $cashier = User::factory()->cashier()->create();
-        $doc     = $this->createDocumentWithRelations();
+        // La caissière consulte les factures de vente (pour les encaisser).
+        $doc     = $this->createDocumentWithRelations('InvoiceSale');
 
         $this->actingAs($cashier, 'sanctum')
              ->get("/api/documents/{$doc->id}/pdf/stream")

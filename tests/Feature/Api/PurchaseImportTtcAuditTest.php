@@ -243,7 +243,7 @@ class PurchaseImportTtcAuditTest extends TestCase
 
         DB::table('warehouse_has_stock')->update(['stockLevel' => 2]);
         $child = \App\Models\DocumentHeader::factory()->create([
-            'document_incrementor_id' => $doc->document_incrementor_id, 'document_type' => 'ReturnPurchase', 'thirdPartner_id' => $doc->thirdPartner_id,
+            'document_incrementor_id' => $doc->document_incrementor_id, 'document_type' => 'CreditNotePurchase', 'thirdPartner_id' => $doc->thirdPartner_id,
             'warehouse_id' => $doc->warehouse_id, 'parent_id' => $doc->id, 'status' => 'draft', 'user_id' => $this->agent->id,
         ]);
         $this->actingAs($this->agent, 'sanctum')->deleteJson("/api/documents/{$doc->id}/definitif")

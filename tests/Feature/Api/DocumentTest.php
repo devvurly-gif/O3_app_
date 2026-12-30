@@ -152,7 +152,7 @@ class DocumentTest extends TestCase
         $warehouse = User::factory()->warehouse()->create();
 
         $this->actingAs($warehouse, 'sanctum')
-             ->postJson('/api/documents', ['document_title' => 'Test'])
+             ->postJson('/api/documents', ['document_title' => 'Test', 'document_type' => 'InvoiceSale'])
              ->assertForbidden();
     }
 

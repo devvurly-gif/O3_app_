@@ -48,16 +48,19 @@
             </span>
           </td>
           <td class="py-2.5 px-3 text-right font-mono font-medium">
-            {{ formatNumber(inv.footer?.total_ttc ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
+            {{ isDeduction(inv) ? '−' : '' }}{{ formatNumber(inv.footer?.total_ttc ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
           </td>
           <td class="py-2.5 px-3 text-right font-mono font-medium text-emerald-600">
             {{ formatNumber(inv.footer?.amount_paid ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
           </td>
           <td
             class="py-2.5 px-3 text-right font-mono font-medium"
-            :class="(inv.footer?.amount_due ?? 0) > 0 ? 'text-red-600' : 'text-emerald-600'"
+            :class="isDeduction(inv) ? 'text-gray-400' : (inv.footer?.amount_due ?? 0) > 0 ? 'text-red-600' : 'text-emerald-600'"
           >
-            {{ formatNumber(inv.footer?.amount_due ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
+            <template v-if="isDeduction(inv)">—</template>
+            <template v-else>
+              {{ formatNumber(inv.footer?.amount_due ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
+            </template>
           </td>
           <td class="py-2.5 px-3 text-center">
             <span
@@ -77,7 +80,7 @@
               v-if="documents.length !== countableDocuments.length"
               class="text-xs font-normal text-gray-400 dark:text-gray-500 ml-1"
             >
-              (sur {{ documents.length }} — convertis, annulés et brouillons exclus)
+              (sur {{ documents.length }} — convertis, annulés et brouillons exclus ; avoirs déduits)
             </span>
           </td>
           <td class="py-2.5 px-3 text-right font-mono">
@@ -116,6 +119,8 @@ import {
   partnerStatusLabel,
 } from '@/composables/useDocumentLabels'
 import { formatAmount as formatNumber, useFormat } from '@/composables/useFormat'
+
+const isDeduction = (doc: any) => doc.document_type === 'CreditNotePurchase'
 
 withDefaults(
   defineProps<{

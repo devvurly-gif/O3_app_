@@ -23,8 +23,8 @@ class ExplorerAssistant
     private const SALES_TYPES = ['InvoiceSale', 'TicketSale'];
     private const TYPES = [
         'InvoiceSale' => 'Facture', 'TicketSale' => 'Ticket', 'QuoteSale' => 'Devis', 'CustomerOrder' => 'Commande client', 'DeliveryNote' => 'Bon de livraison',
-        'CreditNoteSale' => 'Avoir client', 'ReturnSale' => 'Retour client', 'InvoicePurchase' => "Facture d'achat", 'PurchaseOrder' => 'Bon de commande', 'ReceiptNotePurchase' => 'Bon de réception',
-        'CreditNotePurchase' => 'Avoir fournisseur', 'ReturnPurchase' => 'Retour fournisseur', 'StockEntry' => 'Entrée de stock', 'StockExit' => 'Sortie de stock', 'StockTransfer' => 'Transfert', 'StockAdjustmentNote' => 'Ajustement',
+        'CreditNoteSale' => 'Avoir client', 'InvoicePurchase' => "Facture d'achat", 'PurchaseOrder' => 'Bon de commande', 'ReceiptNotePurchase' => 'Bon de réception',
+        'CreditNotePurchase' => 'Avoir fournisseur', 'StockEntry' => 'Entrée de stock', 'StockExit' => 'Sortie de stock', 'StockTransfer' => 'Transfert', 'StockAdjustmentNote' => 'Ajustement',
     ];
     private const STATUSES = ['draft' => 'brouillon', 'confirmed' => 'confirmé', 'sent' => 'envoyé', 'delivered' => 'livré', 'received' => 'reçu', 'pending' => 'en attente', 'paid' => 'payé', 'partial' => 'partiel', 'cancelled' => 'annulé', 'converted' => 'converti', 'applied' => 'appliqué'];
 

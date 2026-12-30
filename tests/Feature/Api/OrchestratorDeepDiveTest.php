@@ -167,10 +167,9 @@ class OrchestratorDeepDiveTest extends TestCase
         $this->assertStringNotContainsString('CC-DONE', $orders);
 
         $this->doc('CreditNoteSale', 'confirmed', '2026-10-07', 150);
-        $this->doc('ReturnSale', 'confirmed', '2026-10-08', 80);
+        $this->doc('CreditNoteSale', 'confirmed', '2026-10-08', 80);
         $returns = $this->say('retours et avoirs du mois');
-        $this->assertStringContainsString('Avoir client — 1 document(s), 150,00 MAD', $returns);
-        $this->assertStringContainsString('Retour client — 1 document(s), 80,00 MAD', $returns);
+        $this->assertStringContainsString('Avoir client — 2 document(s), 230,00 MAD', $returns);
 
         $this->doc('TicketSale', 'cancelled', '2026-10-09', 45, 0, null, 'TK-VOID');
         $this->doc('TicketSale', 'paid', '2026-10-09', 99, 0, null, 'TK-OK');

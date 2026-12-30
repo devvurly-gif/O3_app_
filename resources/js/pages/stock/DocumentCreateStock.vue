@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/authStore'
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -40,7 +41,10 @@ async function fetchNextReference(incrementorId: string | number) {
 // ── Header ────────────────────────────────────────────────────────────────
 // The sidebar links here with ?type=… so a menu entry lands on the right
 // operation. Anything unknown falls back to a stock entry.
-const STOCK_TYPES = ['StockEntry', 'StockExit', 'StockAdjustmentNote', 'StockTransfer']
+const auth = useAuthStore()
+const STOCK_TYPES = ['StockEntry', 'StockExit', 'StockAdjustmentNote', 'StockTransfer'].filter((type) =>
+  auth.hasPermission(`doc_${type}.create`),
+)
 
 function typeFromQuery(fallback = 'StockEntry'): string {
   const wanted = String(route.query.type ?? '')
@@ -347,7 +351,7 @@ async function submit() {
               required
               class="w-full px-3.5 py-2.5 text-input rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition"
             >
-              <option v-for="(label, key) in stockTypeLabels" :key="key" :value="key">{{ label }}</option>
+              <option v-for="key in STOCK_TYPES" :key="key" :value="key">{{ stockTypeLabels[key] }}</option>
             </select>
           </div>
 

@@ -610,13 +610,13 @@
                     </span>
                   </td>
                   <td class="py-2.5 px-3 text-right font-mono font-medium">
-                    {{ formatNumber(inv.footer?.total_ttc ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
+                    {{ inv.document_type === 'CreditNoteSale' ? '−' : '' }}{{ formatNumber(inv.footer?.total_ttc ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
                   </td>
                   <td
                     class="py-2.5 px-3 text-right font-mono font-medium"
-                    :class="isBilledBl(inv) ? 'text-gray-400' : ((inv.footer?.amount_due ?? 0) > 0 ? 'text-red-600' : 'text-emerald-600')"
+                    :class="isBilledBl(inv) || inv.document_type === 'CreditNoteSale' ? 'text-gray-400' : ((inv.footer?.amount_due ?? 0) > 0 ? 'text-red-600' : 'text-emerald-600')"
                   >
-                    <template v-if="isBilledBl(inv)">—</template>
+                    <template v-if="isBilledBl(inv) || inv.document_type === 'CreditNoteSale'">—</template>
                     <template v-else>
                       {{ formatNumber(inv.footer?.amount_due ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
                     </template>
@@ -639,7 +639,7 @@
                       v-if="customerDocuments.length !== countableDocuments.length"
                       class="text-xs font-normal text-gray-400 dark:text-gray-500 ml-1"
                     >
-                      (sur {{ customerDocuments.length }} — factures{{ paiementSurBl ? ' + BL' : '' }} uniquement)
+                      (sur {{ customerDocuments.length }} — factures{{ paiementSurBl ? ' + BL' : '' }}, avoirs déduits)
                     </span>
                   </td>
                   <td class="py-2.5 px-3 text-right font-mono">
@@ -1068,7 +1068,7 @@ import { useSettingStore } from '@/stores/setting'
 import { useAuthStore } from '@/stores/authStore'
 import { useExcelExport } from '@/composables/useExcelExport'
 import { useBulkPayment } from '@/composables/useBulkPayment'
-import { usePartnerLedger, useCreditGauge } from '@/composables/usePartnerLedger'
+import { usePartnerLedger, isDeductibleSaleReturn, useCreditGauge } from '@/composables/usePartnerLedger'
 import { useThirdPartnerList, useThirdPartnerForm } from '@/composables/useThirdPartnerCrud'
 import http from '@/services/http'
 import BaseTable from '@/components/BaseTable.vue'
@@ -1149,13 +1149,17 @@ const availableTabs = computed<TabDef[]>(() => {
  * brouillons restent visibles dans l'historique mais hors du cumul.
  */
 function isCountableSale(doc: any): boolean {
-  const countableTypes = paiementSurBl.value ? ['InvoiceSale', 'DeliveryNote'] : ['InvoiceSale']
+  const countableTypes = paiementSurBl.value ? ['InvoiceSale', 'TicketSale', 'DeliveryNote'] : ['InvoiceSale', 'TicketSale']
   return (
     countableTypes.includes(doc.document_type) &&
     doc.status !== 'cancelled' &&
     doc.status !== 'draft' &&
     !isBilledBl(doc)
   )
+}
+
+function isSaleReturn(doc: any): boolean {
+  return isDeductibleSaleReturn(doc, customerDetail.value?.document_headers ?? [], paiementSurBl.value)
 }
 
 const {
@@ -1167,7 +1171,11 @@ const {
   totalPayments,
   unpaidCount: unpaidInvoices,
   paymentRate,
-} = usePartnerLedger(customerDetail, { isCountable: isCountableSale })
+} = usePartnerLedger(customerDetail, {
+  isCountable: isCountableSale,
+  isDeductible: isSaleReturn,
+  deductFullAmountFromDue: true,
+})
 
 const { percent: creditPercent, available: creditAvailableForm } = useCreditGauge(() => form)
 

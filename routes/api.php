@@ -75,7 +75,7 @@ use Illuminate\Support\Facades\Route;
 | Role permissions:
 |   admin     – full access to everything
 |   manager   – catalogue, documents, stock (no users/settings/structures)
-|   cashier   – documents & payments read/write, catalogue & stock read-only
+|   cashier   – POS tickets & payments, catalogue & stock read-only
 |   warehouse – stock read/write, catalogue & documents read-only
 |
 */
@@ -159,14 +159,17 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     Route::get('warehouse-transfers/{warehouseTransfer}', [WarehouseTransferController::class, 'show']);
     Route::get('stock-mouvements',                   [StockMouvementController::class, 'index']);
     Route::get('stock-mouvements/{stockMouvement}',  [StockMouvementController::class, 'show']);
-    Route::get('documents',                          [DocumentHeaderController::class, 'index']);
-    Route::get('documents/{documentHeader}',         [DocumentHeaderController::class, 'show']);
-    Route::get('documents/{documentHeader}/lines',   [DocumentLigneController::class, 'index']);
-    Route::get('documents/{documentHeader}/footer',  [DocumentFooterController::class, 'show']);
-    Route::get('documents/{documentHeader}/pdf/download', [DocumentPdfController::class, 'download']);
-    Route::get('documents/{documentHeader}/pdf/stream',   [DocumentPdfController::class, 'stream']);
-    Route::get('payments',                           [PaymentController::class, 'index']);
-    Route::get('payments/{payment}',                 [PaymentController::class, 'show']);
+    // Ventes, achats et stock : droits par domaine (voir CheckDocumentAccess).
+    Route::middleware('document.access')->group(function () {
+        Route::get('documents',                          [DocumentHeaderController::class, 'index']);
+        Route::get('documents/{documentHeader}',         [DocumentHeaderController::class, 'show']);
+        Route::get('documents/{documentHeader}/lines',   [DocumentLigneController::class, 'index']);
+        Route::get('documents/{documentHeader}/footer',  [DocumentFooterController::class, 'show']);
+        Route::get('documents/{documentHeader}/pdf/download', [DocumentPdfController::class, 'download']);
+        Route::get('documents/{documentHeader}/pdf/stream',   [DocumentPdfController::class, 'stream']);
+        Route::get('payments',                           [PaymentController::class, 'index']);
+        Route::get('payments/{payment}',                 [PaymentController::class, 'show']);
+    });
     Route::get('settings',                           [SettingController::class, 'index']);
 
     // ── Trésorerie : lecture (tout utilisateur authentifié) ──────────────
@@ -324,8 +327,8 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
         Route::delete('warehouses/{warehouse}',      [WarehouseController::class, 'destroy']);
     });
 
-    // ── Document write (admin, manager, cashier) ──────────────────────────
-    Route::middleware('role:admin,manager,cashier')->group(function () {
+    // ── Écriture des documents et règlements : domaine + action ───────────
+    Route::middleware('document.access')->group(function () {
         Route::post('documents',                                      [DocumentHeaderController::class, 'store']);
         Route::put('documents/{documentHeader}',                      [DocumentHeaderController::class, 'update']);
         Route::patch('documents/{documentHeader}',                    [DocumentHeaderController::class, 'update']);
@@ -340,7 +343,10 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
 
         Route::post('payments',                                       [PaymentController::class, 'store']);
         Route::delete('payments/{payment}',                           [PaymentController::class, 'destroy']);
+    });
 
+    // ── Saisie courante (admin, manager, cashier) ─────────────────────────
+    Route::middleware('role:admin,manager,cashier')->group(function () {
         Route::post('third-partners/{thirdPartner}/bulk-payment',     [ThirdPartnerController::class, 'bulkPayment']);
 
         // ── Trésorerie : saisie (dépenses, recettes, virements) ───────
@@ -354,29 +360,31 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
         Route::get('document-incrementors/{documentIncrementor}/reserve',  [DocumentIncrementorController::class, 'reserveNext']);
         Route::post('document-incrementors/{documentIncrementor}/confirm', [DocumentIncrementorController::class, 'confirmNext']);
 
-        // ── Sales workflow (Ventes) ───────────────────────────────────
-        Route::post('ventes/documents/{devis}/generer-bc',         [DocumentVenteController::class, 'generer_bc']);
-        Route::post('ventes/documents/{bc}/generer-bl',            [DocumentVenteController::class, 'generer_bl']);
-        Route::put('ventes/documents/{bl}/confirmer-bl',           [DocumentVenteController::class, 'confirmer_bl']);
-        Route::put('ventes/documents/{bl}/confirmer',              [DocumentVenteController::class, 'confirmer_reception']);
-        Route::post('ventes/documents/{bl}/annuler',               [DocumentVenteController::class, 'annuler_bl']);
-        Route::post('ventes/documents/{document}/retour-client',   [DocumentVenteController::class, 'retour_client']);
-        // Plusieurs bons de livraison coches dans la liste -> une facture unique.
-        Route::post('ventes/documents/regrouper-bls',              [DocumentVenteController::class, 'regrouper_bls']);
+        Route::middleware('document.access')->group(function () {
+            // ── Sales workflow (Ventes) ───────────────────────────────────
+            Route::post('ventes/documents/{devis}/generer-bc',         [DocumentVenteController::class, 'generer_bc']);
+            Route::post('ventes/documents/{bc}/generer-bl',            [DocumentVenteController::class, 'generer_bl']);
+            Route::put('ventes/documents/{bl}/confirmer-bl',           [DocumentVenteController::class, 'confirmer_bl']);
+            Route::put('ventes/documents/{bl}/confirmer',              [DocumentVenteController::class, 'confirmer_reception']);
+            Route::post('ventes/documents/{bl}/annuler',               [DocumentVenteController::class, 'annuler_bl']);
+            Route::post('ventes/documents/{document}/retour-client',   [DocumentVenteController::class, 'retour_client']);
+            // Plusieurs bons de livraison coches dans la liste -> une facture unique.
+            Route::post('ventes/documents/regrouper-bls',              [DocumentVenteController::class, 'regrouper_bls']);
 
-        // ── Purchase workflow (Achats) ───────────────────────────────
-        Route::post('achats/documents/{commande}/generer-reception',       [DocumentAchatController::class, 'generer_reception']);
-        Route::put('achats/documents/{br}/confirmer-br',                   [DocumentAchatController::class, 'confirmer_br']);
-        Route::put('achats/documents/{br}/confirmer-facture',              [DocumentAchatController::class, 'confirmer_facture']);
-        Route::put('achats/documents/{facture}/confirmer-facture-achat',   [DocumentAchatController::class, 'confirmer_facture_achat']);
-        Route::post('achats/documents/{br}/annuler',                       [DocumentAchatController::class, 'annuler_br']);
-        Route::post('achats/documents/{document}/retour-fournisseur',      [DocumentAchatController::class, 'retour_fournisseur']);
-        // Plusieurs bons de reception coches dans la liste -> une facture unique.
-        Route::post('achats/documents/regrouper-bons',                     [DocumentAchatController::class, 'regrouper_bons']);
+            // ── Purchase workflow (Achats) ───────────────────────────────
+            Route::post('achats/documents/{commande}/generer-reception',       [DocumentAchatController::class, 'generer_reception']);
+            Route::put('achats/documents/{br}/confirmer-br',                   [DocumentAchatController::class, 'confirmer_br']);
+            Route::put('achats/documents/{br}/confirmer-facture',              [DocumentAchatController::class, 'confirmer_facture']);
+            Route::put('achats/documents/{facture}/confirmer-facture-achat',   [DocumentAchatController::class, 'confirmer_facture_achat']);
+            Route::post('achats/documents/{br}/annuler',                       [DocumentAchatController::class, 'annuler_br']);
+            Route::post('achats/documents/{document}/retour-fournisseur',      [DocumentAchatController::class, 'retour_fournisseur']);
+            // Plusieurs bons de reception coches dans la liste -> une facture unique.
+            Route::post('achats/documents/regrouper-bons',                     [DocumentAchatController::class, 'regrouper_bons']);
 
-        // ── OCR Invoice Import ──────────────────────────────────────
-        Route::post('achats/ocr/parse',   [\App\Http\Controllers\Api\Achats\OcrInvoiceController::class, 'parse']);
-        Route::post('achats/ocr/confirm', [\App\Http\Controllers\Api\Achats\OcrInvoiceController::class, 'confirm']);
+            // ── OCR Invoice Import ──────────────────────────────────────
+            Route::post('achats/ocr/parse',   [\App\Http\Controllers\Api\Achats\OcrInvoiceController::class, 'parse']);
+            Route::post('achats/ocr/confirm', [\App\Http\Controllers\Api\Achats\OcrInvoiceController::class, 'confirm']);
+        });
 
         // Pas de ->name() dans ce fichier : il est enregistré une fois par domaine
         // central et une fois pour les tenants, et `route:cache` refuse les doublons
@@ -401,7 +409,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
         });
 
         // ── Messagerie commandes — chat équipe (BL brouillon depuis un texte libre) ──
-        Route::middleware(['permission:documents.create', 'throttle:60,1,messagerie'])->prefix('messagerie')->group(function () {
+        Route::middleware(['permission:doc_DeliveryNote.create', 'throttle:60,1,messagerie'])->prefix('messagerie')->group(function () {
             Route::post('commandes',     [\App\Http\Controllers\Api\Messaging\OrderMessagingController::class, 'send']);
             Route::get('conversations',  [\App\Http\Controllers\Api\Messaging\OrderMessagingController::class, 'conversations']);
             Route::get('fil',            [\App\Http\Controllers\Api\Messaging\OrderMessagingController::class, 'thread']);
@@ -480,9 +488,11 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
             Route::get('{event}/fichier',           [$c, 'file'])->whereNumber('event');
         });
 
-        // Stock document workflow (StockEntry, StockExit, StockAdjustment, StockTransfer)
-        Route::post('stock/documents/{document}/appliquer',                           [DocumentStockController::class, 'appliquer']);
-        Route::post('stock/documents/{document}/annuler',                             [DocumentStockController::class, 'annuler']);
+        Route::middleware('document.access')->group(function () {
+            // Stock document workflow (StockEntry, StockExit, StockAdjustment, StockTransfer)
+            Route::post('stock/documents/{document}/appliquer',                           [DocumentStockController::class, 'appliquer']);
+            Route::post('stock/documents/{document}/annuler',                             [DocumentStockController::class, 'annuler']);
+        });
 
         Route::post('stock-mouvements',                                               [StockMouvementController::class, 'store']);
     });

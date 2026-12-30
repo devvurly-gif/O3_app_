@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isDeductibleSaleReturn } from '@/composables/usePartnerLedger'
 import { ref, computed, watch } from 'vue'
 import BaseModal from '@/components/BaseModal.vue'
 import http from '@/services/http'
@@ -107,7 +108,7 @@ function isBilledBl(doc: any): boolean {
 // invoice) are always excluded to prevent double-counting. Quotes, customer
 // orders, and cancelled/draft documents are excluded.
 const countableDocTypes = computed(() => {
-  const types = ['InvoiceSale']
+  const types = ['InvoiceSale', 'TicketSale']
   if (paiementSurBl.value) types.push('DeliveryNote')
   return types
 })
@@ -124,8 +125,14 @@ const countableDocuments = computed(() =>
 
 // Statistics
 const unpaidCount = computed(() => customerDocuments.value.filter((inv: any) => Number(inv.footer?.amount_due ?? 0) > 0).length)
-const totalTTC = computed(() => countableDocuments.value.reduce((sum: number, inv: any) => sum + Number(inv.footer?.total_ttc ?? 0), 0))
-const totalDue = computed(() => countableDocuments.value.reduce((sum: number, inv: any) => sum + Number(inv.footer?.amount_due ?? 0), 0))
+// Les retours retranchent leur montant entier, du total comme du reste du.
+const returnsTotal = computed(() =>
+  customerDocuments.value
+    .filter((doc: any) => isDeductibleSaleReturn(doc, customerDocuments.value, paiementSurBl.value))
+    .reduce((sum: number, doc: any) => sum + Number(doc.footer?.total_ttc ?? 0), 0),
+)
+const totalTTC = computed(() => countableDocuments.value.reduce((sum: number, inv: any) => sum + Number(inv.footer?.total_ttc ?? 0), 0) - returnsTotal.value)
+const totalDue = computed(() => countableDocuments.value.reduce((sum: number, inv: any) => sum + Number(inv.footer?.amount_due ?? 0), 0) - returnsTotal.value)
 const totalPayments = computed(() => customerPayments.value.reduce((sum: number, p: any) => sum + Number(p.amount ?? 0), 0))
 const paymentRate = computed(() => (totalTTC.value > 0 ? (totalPayments.value / totalTTC.value) * 100 : 0))
 
@@ -428,7 +435,7 @@ function handleClose() {
                     </span>
                   </td>
                   <td class="py-2.5 px-3 text-right font-mono font-medium">
-                    {{ formatNumber(doc.footer?.total_ttc ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
+                    {{ doc.document_type === 'CreditNoteSale' ? '−' : '' }}{{ formatNumber(doc.footer?.total_ttc ?? 0) }} <span class="text-gray-400 dark:text-gray-500 text-xs">DH</span>
                   </td>
                   <td
                     class="py-2.5 px-3 text-right font-mono font-medium"
@@ -489,7 +496,7 @@ function handleClose() {
                     v-if="customerDocuments.length !== countableDocuments.length"
                     class="text-xs font-normal text-gray-400 dark:text-gray-500 ml-1"
                   >
-                    (sur {{ customerDocuments.length }} — factures{{ paiementSurBl ? ' + BL' : '' }} uniquement)
+                    (sur {{ customerDocuments.length }} — factures{{ paiementSurBl ? ' + BL' : '' }}, avoirs déduits)
                   </span>
                 </td>
                 <td class="py-2.5 px-3 text-right font-mono">

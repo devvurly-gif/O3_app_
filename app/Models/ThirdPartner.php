@@ -142,7 +142,7 @@ class ThirdPartner extends Model
      *
      * When `paiement_sur_bl` is OFF, BLs don't contribute (only the invoice does).
      *
-     * Purchase side mirrors the same logic (InvoicePurchase / BR / ReturnPurchase).
+     * Purchase side mirrors the same logic (InvoicePurchase / avoir fournisseur).
      *
      * Never goes below zero. Persists when $persist is true (default) and returns the value.
      */
@@ -182,7 +182,7 @@ class ThirdPartner extends Model
 
         $returnSalesTotal = (float) DocumentHeader::query()
             ->where('thirdPartner_id', $this->id)
-            ->where('document_type', 'ReturnSale')
+            ->whereIn('document_type', DocumentHeader::typesByDirection('sales', 'in'))
             ->whereNotIn('status', ['draft', 'cancelled'])
             ->join('document_footers', 'document_footers.document_header_id', '=', 'document_headers.id')
             ->sum('document_footers.total_ttc');
@@ -200,7 +200,7 @@ class ThirdPartner extends Model
 
         $returnPurchasesTotal = (float) DocumentHeader::query()
             ->where('thirdPartner_id', $this->id)
-            ->where('document_type', 'ReturnPurchase')
+            ->whereIn('document_type', DocumentHeader::typesByDirection('purchases', 'out'))
             ->whereNotIn('status', ['draft', 'cancelled'])
             ->join('document_footers', 'document_footers.document_header_id', '=', 'document_headers.id')
             ->sum('document_footers.total_ttc');

@@ -353,12 +353,12 @@ class DocumentAchatController extends Controller
         ], 201);
     }
 
-    // ── Retour Fournisseur (BR/Facture confirmés → ReturnPurchase, stock OUT) ──
+    // ── Retour Fournisseur (BR/Facture confirmés → CreditNotePurchase, stock OUT) ──
 
     /**
      * POST /api/achats/documents/{document}/retour-fournisseur
      *
-     * Creates a ReturnPurchase from a confirmed BR or InvoicePurchase.
+     * Creates a CreditNotePurchase from a confirmed BR or InvoicePurchase.
      * Stock moves OUT (goods sent back to supplier).
      */
     public function retour_fournisseur(Request $request, DocumentHeader $document): JsonResponse
@@ -386,14 +386,15 @@ class DocumentAchatController extends Controller
         $document->loadMissing(['lignes', 'footer']);
 
         $retour = DB::transaction(function () use ($document, $request) {
-            $reference = $this->generateReference('ReturnPurchase');
+            $reference = $this->generateReference('CreditNotePurchase');
             $now = now();
 
             $retour = DocumentHeader::create([
                 'document_incrementor_id' => $document->document_incrementor_id,
                 'reference'               => $reference,
-                'document_type'           => 'ReturnPurchase',
-                'document_title'          => 'Bon de Retour Fournisseur',
+                'document_type'           => 'CreditNotePurchase',
+                'goods_returned'          => true,
+                'document_title'          => 'Avoir - retour de marchandise',
                 'parent_id'               => $document->id,
                 'thirdPartner_id'         => $document->thirdPartner_id,
                 'company_role'            => $document->company_role,
@@ -483,7 +484,7 @@ class DocumentAchatController extends Controller
                 }
             }
 
-            // Process stock: ReturnPurchase = stock OUT (goods go back to supplier)
+            // Process stock: CreditNotePurchase = stock OUT (goods go back to supplier)
             $retour->load('lignes');
             $this->stockService->processDocument($retour);
 
@@ -549,7 +550,7 @@ class DocumentAchatController extends Controller
             $prefix = match ($documentType) {
                 'ReceiptNotePurchase' => 'BR',
                 'InvoicePurchase'     => 'FA',
-                'ReturnPurchase'      => 'RTR',
+                'CreditNotePurchase'  => 'AVR',
                 default               => 'DOC',
             };
             return sprintf('%s-%d-%04d', $prefix, now()->year, rand(1, 9999));

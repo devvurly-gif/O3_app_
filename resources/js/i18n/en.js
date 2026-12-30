@@ -697,14 +697,12 @@ export default {
       InvoicePurchase: 'Purchase Invoice',
       ReceiptNotePurchase: 'Goods Receipt',
       CreditNotePurchase: 'Supplier Credit Note',
-      ReturnPurchase: 'Supplier Return',
       // Ventes
       QuoteSale: 'Sales Quote',
       CustomerOrder: 'Customer Order',
       DeliveryNote: 'Delivery Note',
       InvoiceSale: 'Sales Invoice',
       CreditNoteSale: 'Customer Credit Note',
-      ReturnSale: 'Customer Return',
       // Stock
       ExitNote: 'Stock Exit',
       TransferNote: 'Transfer Note',

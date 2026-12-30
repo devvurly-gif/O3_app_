@@ -60,8 +60,9 @@ class StockMouvementService
             'TicketSale'           => ['out', 'pos_sale',           'Sortie POS '         . $document->reference],
             'StockEntry'           => ['in',  'stock_entry',       'Entrée stock '       . $document->reference],
             'StockExit'            => ['out', 'stock_exit',        'Sortie stock '       . $document->reference],
-            'ReturnSale'           => ['in',  'return_in',         'Retour client '      . $document->reference],
-            'ReturnPurchase'       => ['out', 'return_out',        'Retour fournisseur ' . $document->reference],
+            // Avoir : le stock ne bouge que si la marchandise revient.
+            'CreditNoteSale'       => $document->goods_returned ? ['in',  'return_in',  'Retour client '      . $document->reference] : [null, null, null],
+            'CreditNotePurchase'   => $document->goods_returned ? ['out', 'return_out', 'Retour fournisseur ' . $document->reference] : [null, null, null],
             default                => [null,  null,                null],
         };
 

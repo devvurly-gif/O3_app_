@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/authStore'
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDocumentAchatStore } from '@/stores/achats/useDocumentAchatStore'
@@ -8,6 +9,8 @@ const route = useRoute()
 const router = useRouter()
 const store = useDocumentAchatStore()
 const formRef = ref<InstanceType<typeof DocumentForm> | null>(null)
+
+const auth = useAuthStore()
 
 const ALL_TYPES = [
   { value: 'PurchaseOrder', label: 'Bon de Commande' },
@@ -21,8 +24,9 @@ const ALL_TYPES = [
 // preselecting is a matter of ordering — the other types stay reachable.
 const documentTypes = computed(() => {
   const wanted = String(route.query.type ?? '')
-  const match = ALL_TYPES.find((t) => t.value === wanted)
-  return match ? [match, ...ALL_TYPES.filter((t) => t !== match)] : ALL_TYPES
+  const allowed = ALL_TYPES.filter((t) => auth.hasPermission(`doc_${t.value}.create`))
+  const match = allowed.find((t) => t.value === wanted)
+  return match ? [match, ...allowed.filter((t) => t !== match)] : allowed
 })
 
 async function onSubmit(payload: Record<string, unknown>) {

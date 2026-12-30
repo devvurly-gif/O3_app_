@@ -147,8 +147,45 @@
             </div>
           </div>
 
+          <!-- Documents : un droit par type et par action -->
+          <div class="border border-gray-200 dark:border-gray-700 rounded-lg overflow-auto max-h-96 mb-3">
+            <table class="w-full text-xs text-gray-600 dark:text-gray-300">
+              <thead class="sticky top-0 bg-gray-50 dark:bg-gray-800">
+                <tr>
+                  <th class="text-left font-semibold px-3 py-2">Documents</th>
+                  <th v-for="action in DOCUMENT_ACTIONS" :key="action.value" class="font-semibold px-2 py-2 text-center">
+                    {{ action.label }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody v-for="group in documentRows" :key="group.label">
+                <tr class="bg-gray-100/60 dark:bg-gray-700/60">
+                  <td :colspan="DOCUMENT_ACTIONS.length + 1" class="px-3 py-1 font-semibold uppercase tracking-wide text-[10px]">
+                    {{ group.label }}
+                  </td>
+                </tr>
+                <tr v-for="row in group.types" :key="row.type" class="border-t border-gray-100 dark:border-gray-700">
+                  <td class="px-3 py-1.5 whitespace-nowrap">
+                    <button type="button" class="hover:underline" title="Tout cocher / décocher la ligne" @click="toggleModule(row.type, row.perms)">
+                      {{ row.label }}
+                    </button>
+                  </td>
+                  <td v-for="action in DOCUMENT_ACTIONS" :key="action.value" class="px-2 py-1.5 text-center">
+                    <input
+                      v-model="form.permissions"
+                      type="checkbox"
+                      :value="row.byAction[action.value]"
+                      :aria-label="`${row.label} — ${action.label}`"
+                      class="w-4 h-4 accent-orange-600 cursor-pointer"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="border border-gray-200 dark:border-gray-700 rounded-lg divide-y divide-gray-100 dark:divide-gray-700 max-h-96 overflow-y-auto">
-            <div v-for="(perms, module) in permissionsByModule" :key="module" class="p-3">
+            <div v-for="(perms, module) in otherModules" :key="module" class="p-3">
               <div class="flex items-center justify-between mb-2">
                 <div class="flex items-center gap-2">
                   <button
@@ -252,6 +289,13 @@
 </template>
 
 <script setup lang="ts">
+import { DOCUMENT_ACTIONS, PURCHASE_TYPES, SALES_TYPES, STOCK_TYPES } from '@/utils/documentPermissions'
+
+const DOCUMENT_GROUPS = [
+  { label: 'Ventes', types: SALES_TYPES },
+  { label: 'Achats', types: PURCHASE_TYPES },
+  { label: 'Stock', types: STOCK_TYPES },
+]
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoleStore } from '@/stores/role'
 import { usePermissionStore } from '@/stores/permission'
@@ -284,7 +328,6 @@ const moduleLabels: Record<string, string> = {
   brands: 'Marques',
   third_partners: 'Tiers',
   warehouses: 'Entrepôts',
-  documents: 'Documents',
   payments: 'Paiements',
   stock: 'Stock',
   users: 'Utilisateurs',
@@ -293,6 +336,28 @@ const moduleLabels: Record<string, string> = {
   treasury: 'Trésorerie',
   pos: 'Point de Vente',
 }
+
+// Les documents forment un tableau type × action ; le reste garde la liste par module.
+const documentRows = computed(() =>
+  DOCUMENT_GROUPS.map((group) => ({
+    label: group.label,
+    types: group.types
+      .map((type) => {
+        const perms = permissionsByModule.value[`doc_${type}`] ?? []
+        return {
+          type,
+          label: perms[0]?.display_name.split(' — ')[0] ?? type,
+          perms,
+          byAction: Object.fromEntries(perms.map((p) => [p.action, p.id])) as Record<string, number>,
+        }
+      })
+      .filter((row) => row.perms.length),
+  })),
+)
+
+const otherModules = computed(() =>
+  Object.fromEntries(Object.entries(permissionsByModule.value).filter(([module]) => !module.startsWith('doc_'))),
+)
 
 const permissionsByModule = computed(() => {
   const grouped: Record<string, Permission[]> = {}

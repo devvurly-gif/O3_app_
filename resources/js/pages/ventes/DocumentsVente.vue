@@ -72,7 +72,6 @@ const saleTypes = [
   'InvoiceSale',
   'TicketSale',
   'CreditNoteSale',
-  'ReturnSale',
 ]
 
 const { exporting, exportExcel, canExport } = useExcelExport()
@@ -235,7 +234,6 @@ const typeLabels: Record<string, string> = {
   InvoiceSale: 'Facture',
   TicketSale: 'Ticket POS',
   CreditNoteSale: 'Avoir',
-  ReturnSale: 'Bon de Retour',
 }
 
 const statusLabels: Record<string, string> = {

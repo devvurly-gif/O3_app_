@@ -67,6 +67,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role'       => \App\Http\Middleware\CheckRole::class,
         'permission' => \App\Http\Middleware\CheckPermission::class,
+        'document.access' => \App\Http\Middleware\CheckDocumentAccess::class,
         'feature'    => \App\Http\Middleware\CheckTenantFeature::class,
         'agents'     => \App\Http\Middleware\CheckAgentsEnabled::class,
         'tenant.active' => \App\Http\Middleware\EnsureTenantActive::class,

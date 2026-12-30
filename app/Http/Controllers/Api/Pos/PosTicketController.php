@@ -78,9 +78,9 @@ class PosTicketController extends Controller
         // current session:
         //   - TicketSale (cash tickets)
         //   - DeliveryNote (BL for en-compte credit sales)
-        //   - ReturnSale (BR created from a retour)
+        //   - CreditNoteSale (BR created from a retour)
         $tickets = DocumentHeader::where('pos_session_id', $session->id)
-            ->whereIn('document_type', ['TicketSale', 'DeliveryNote', 'ReturnSale'])
+            ->whereIn('document_type', ['TicketSale', 'DeliveryNote', 'CreditNoteSale'])
             ->with(['footer', 'payments', 'thirdPartner'])
             ->orderByDesc('created_at')
             ->get();
@@ -103,7 +103,7 @@ class PosTicketController extends Controller
     /**
      * Process a POS return. Dispatches inside PosService: TicketSale is
      * reversed (stock back, payments dropped, status → cancelled); a
-     * DeliveryNote spawns a linked ReturnSale (BR) that restores stock
+     * DeliveryNote spawns a linked CreditNoteSale (BR) that restores stock
      * and recalculates encours so the customer's credit is freed.
      */
     public function retour(DocumentHeader $document): JsonResponse

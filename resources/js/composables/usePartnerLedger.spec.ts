@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { usePartnerLedger, useCreditGauge } from './usePartnerLedger'
+import { usePartnerLedger, useCreditGauge, isDeductibleSaleReturn } from './usePartnerLedger'
 
 /**
  * Les valeurs attendues ici ont ete relevees sur l'implementation d'avant
@@ -23,7 +23,7 @@ const isPurchase = (d: any) =>
   d.document_type === 'InvoicePurchase' && d.status !== 'cancelled' && d.status !== 'draft'
 
 const isReturn = (d: any) =>
-  d.document_type === 'ReturnPurchase' && d.status !== 'cancelled' && d.status !== 'draft'
+  d.document_type === 'CreditNotePurchase' && d.status !== 'cancelled' && d.status !== 'draft'
 
 const purchaseScope = { isCountable: isPurchase, isDeductible: isReturn }
 
@@ -74,7 +74,7 @@ describe('usePartnerLedger', () => {
       document_headers: [
         doc(1, 'InvoicePurchase', 'confirmed', '2026-01-10', 1000, 400),
         doc(2, 'InvoicePurchase', 'paid', '2026-03-02', 2500, 0),
-        doc(3, 'ReturnPurchase', 'confirmed', '2026-02-20', 300, 100),
+        doc(3, 'CreditNotePurchase', 'confirmed', '2026-02-20', 300, 100),
         doc(4, 'ReceiptNotePurchase', 'converted', '2026-01-08', 1000, 0),
         doc(5, 'InvoicePurchase', 'cancelled', '2026-04-01', 999, 999),
         doc(6, 'InvoicePurchase', 'draft', '2026-04-05', 888, 888),
@@ -92,7 +92,7 @@ describe('usePartnerLedger', () => {
       document_headers: [
         paid(doc(1, 'InvoicePurchase', 'confirmed', '2026-01-10', 1000, 400), 600),
         paid(doc(2, 'InvoicePurchase', 'paid', '2026-03-02', 2500, 0), '2500'),
-        paid(doc(3, 'ReturnPurchase', 'confirmed', '2026-02-20', 300, 100), 200),
+        paid(doc(3, 'CreditNotePurchase', 'confirmed', '2026-02-20', 300, 100), 200),
         paid(doc(5, 'InvoicePurchase', 'cancelled', '2026-04-01', 999, 0), 999),
         doc(7, 'InvoicePurchase', 'confirmed', '2026-04-10', 50, 50),
       ],
@@ -190,6 +190,57 @@ describe('usePartnerLedger', () => {
     const avecBl = usePartnerLedger(ref({ document_headers: headers }), saleScope(true))
     expect(avecBl.countableDocuments.value.map((d: any) => d.id)).toEqual([1, 2])
     expect(avecBl.totalTtc.value).toBe(1600)
+  })
+})
+
+describe('retours client', () => {
+  // Releve a l'ecran : deux BL (1320 et 1100) et le retour du premier.
+  const headers = [
+    doc(1, 'DeliveryNote', 'confirmed', '2026-12-30', 1320, 1320),
+    { ...doc(2, 'CreditNoteSale', 'confirmed', '2026-12-30', 1320, 0), parent_id: 1 },
+    doc(3, 'DeliveryNote', 'confirmed', '2026-12-30', 1100, 1100),
+  ]
+  const ledger = (paiementSurBl: boolean) =>
+    usePartnerLedger(ref({ document_headers: headers }), {
+      isCountable: (d: any) => paiementSurBl && d.document_type === 'DeliveryNote',
+      isDeductible: (d: any) => isDeductibleSaleReturn(d, headers, paiementSurBl),
+      deductFullAmountFromDue: true,
+    })
+
+  it('retranche le retour du total et du reste du', () => {
+    const { totalTtc, totalDue } = ledger(true)
+    expect(totalTtc.value).toBe(1100)
+    expect(totalDue.value).toBe(1100)
+  })
+
+  it('retranche aussi un retour fournisseur enregistre avec un reste du a zero', () => {
+    const detail = ref({
+      document_headers: [
+        doc(1, 'InvoicePurchase', 'confirmed', '2026-01-10', 1000, 1000),
+        doc(2, 'CreditNotePurchase', 'confirmed', '2026-01-11', 300, 0),
+      ],
+    })
+    const { totalDue } = usePartnerLedger(detail, { ...purchaseScope, deductFullAmountFromDue: true })
+    expect(totalDue.value).toBe(700)
+  })
+
+  it('retranche un avoir client comme un retour', () => {
+    const avoir = [
+      doc(1, 'InvoiceSale', 'confirmed', '2026-01-10', 500, 500),
+      doc(2, 'CreditNoteSale', 'confirmed', '2026-01-11', 200, 200),
+    ]
+    const { totalDue } = usePartnerLedger(ref({ document_headers: avoir }), {
+      isCountable: (d: any) => d.document_type === 'InvoiceSale',
+      isDeductible: (d: any) => isDeductibleSaleReturn(d, avoir, true),
+      deductFullAmountFromDue: true,
+    })
+    expect(totalDue.value).toBe(300)
+  })
+
+  it('ne retranche pas le retour d un BL qui ne compte pas', () => {
+    const { totalTtc, totalDue } = ledger(false)
+    expect(totalTtc.value).toBe(0)
+    expect(totalDue.value).toBe(0)
   })
 })
 

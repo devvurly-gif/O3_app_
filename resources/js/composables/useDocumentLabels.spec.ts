@@ -31,8 +31,6 @@ describe('partnerDocTypeLabel', () => {
     expect(partnerDocTypeLabel('PurchaseOrder')).toBe('Commande')
     expect(partnerDocTypeLabel('CreditNoteSale')).toBe('Avoir')
     expect(partnerDocTypeLabel('CreditNotePurchase')).toBe('Avoir achat')
-    expect(partnerDocTypeLabel('ReturnSale')).toBe('Retour')
-    expect(partnerDocTypeLabel('ReturnPurchase')).toBe('Retour achat')
   })
 
   it('rend le code tel quel pour un type inconnu', () => {

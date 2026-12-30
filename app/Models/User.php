@@ -77,6 +77,20 @@ class User extends Authenticatable
         return false;
     }
 
+    public function canDocument(string $type, string $action): bool
+    {
+        return $this->isAdmin() || $this->hasPermission("doc_{$type}.{$action}");
+    }
+
+    /** @return string[] types de documents que ce rôle peut consulter */
+    public function visibleDocumentTypes(): array
+    {
+        return array_values(array_filter(
+            array_keys(DocumentHeader::TYPE_LABELS),
+            fn (string $type) => $this->canDocument($type, 'view'),
+        ));
+    }
+
     // ── Relations ─────────────────────────────────────────────────
     public function role(): BelongsTo
     {

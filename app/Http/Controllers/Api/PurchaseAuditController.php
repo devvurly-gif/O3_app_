@@ -18,6 +18,7 @@ class PurchaseAuditController extends Controller
     public function index(Request $request, PurchaseAuditService $service): JsonResponse
     {
         abort_unless($request->user()?->tokenCan('achats:audit'), 403, 'Ability achats:audit requise.');
+        abort_if($request->user()->tokenCan('*') && ! $request->user()->canDocument('InvoicePurchase', 'view'), 403);
 
         $filters = $request->validate([
             'from'        => ['nullable', 'date_format:Y-m-d'],

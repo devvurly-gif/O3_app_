@@ -425,6 +425,7 @@
 </template>
 
 <script setup lang="ts">
+import { PURCHASE_TYPES, SALES_TYPES, STOCK_TYPES, viewAny } from '@/utils/documentPermissions'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -436,6 +437,7 @@ interface SidebarLink {
   labelKey: string
   icon: string
   permission?: string
+  anyOf?: string[]
   module?: string
   badge?: string | number
 }
@@ -799,35 +801,35 @@ const tenantGroups: SidebarGroup[] = [
     labelKey: 'nav.sales',
     icon: groupIcons.sales,
     links: [
-      { to: '/ventes/documents', labelKey: 'nav.salesList', icon: icons.listdoc, permission: 'documents.view' },
+      { to: '/ventes/documents', labelKey: 'nav.salesList', icon: icons.listdoc, anyOf: viewAny(SALES_TYPES) },
       // ?type=… preselects the kind of document on the shared create form.
       {
         to: '/ventes/documents/create?type=CustomerOrder',
         labelKey: 'nav.newCustomerOrder',
         icon: icons.newdoc,
-        permission: 'documents.create',
+        permission: 'doc_CustomerOrder.create',
       },
       {
         to: '/ventes/documents/create?type=DeliveryNote',
         labelKey: 'nav.newDeliveryNote',
         icon: icons.newdoc,
-        permission: 'documents.create',
+        permission: 'doc_DeliveryNote.create',
       },
       // Commandes reçues par WhatsApp / SMS / chat, et saisie d'un BL en texte libre.
-      { to: '/ventes/messagerie', labelKey: 'nav.orderMessaging', icon: icons.chat, permission: 'documents.create' },
+      { to: '/ventes/messagerie', labelKey: 'nav.orderMessaging', icon: icons.chat, permission: 'doc_DeliveryNote.create' },
       // Contrôle des encaissements et relances préparées par l'agent Recouvrement (administrateurs et gestionnaires).
       { to: '/ventes/relances', labelKey: 'nav.paymentReminders', icon: icons.listdoc, permission: 'treasury.manage' },
       {
         to: '/ventes/documents/create?type=InvoiceSale',
         labelKey: 'nav.newSalesInvoice',
         icon: icons.newdoc,
-        permission: 'documents.create',
+        permission: 'doc_InvoiceSale.create',
       },
       {
         to: '/ventes/documents/create?type=CreditNoteSale',
         labelKey: 'nav.newCreditNote',
         icon: icons.newdoc,
-        permission: 'documents.create',
+        permission: 'doc_CreditNoteSale.create',
       },
     ],
   },
@@ -836,37 +838,37 @@ const tenantGroups: SidebarGroup[] = [
     labelKey: 'nav.purchases',
     icon: groupIcons.purchases,
     links: [
-      { to: '/achats/documents', labelKey: 'nav.purchasesList', icon: icons.listdoc, permission: 'documents.view' },
+      { to: '/achats/documents', labelKey: 'nav.purchasesList', icon: icons.listdoc, anyOf: viewAny(PURCHASE_TYPES) },
       // ?type=… preselects the kind of document on the shared create form.
       {
         to: '/achats/documents/create?type=PurchaseOrder',
         labelKey: 'nav.newPurchaseOrder',
         icon: icons.newdoc,
-        permission: 'documents.create',
+        permission: 'doc_PurchaseOrder.create',
       },
       {
         to: '/achats/documents/create?type=ReceiptNotePurchase',
         labelKey: 'nav.newReceiptNote',
         icon: icons.newdoc,
-        permission: 'documents.create',
+        permission: 'doc_ReceiptNotePurchase.create',
       },
       {
         to: '/achats/documents/create?type=InvoicePurchase',
         labelKey: 'nav.newPurchaseInvoice',
         icon: icons.newdoc,
-        permission: 'documents.create',
+        permission: 'doc_InvoicePurchase.create',
       },
       {
         to: '/achats/documents/create?type=CreditNotePurchase',
         labelKey: 'nav.newPurchaseCreditNote',
         icon: icons.newdoc,
-        permission: 'documents.create',
+        permission: 'doc_CreditNotePurchase.create',
       },
       {
         to: '/achats/ocr-import',
         labelKey: 'nav.ocrImport',
         icon: icons.scan,
-        permission: 'documents.create',
+        permission: 'doc_InvoicePurchase.create',
         module: 'ocr_import',
       },
     ],
@@ -876,32 +878,32 @@ const tenantGroups: SidebarGroup[] = [
     labelKey: 'nav.stock',
     icon: groupIcons.stock,
     links: [
-      { to: '/stock/documents', labelKey: 'nav.stockList', icon: icons.docs, permission: 'stock.view' },
+      { to: '/stock/documents', labelKey: 'nav.stockList', icon: icons.docs, anyOf: viewAny(STOCK_TYPES) },
       // ?type=… preselects the operation on the shared create form. The
-      // permissions follow the real catalogue: manage / transfer / adjust.
+      // permission follows the document type.
       {
         to: '/stock/documents/create?type=StockEntry',
         labelKey: 'nav.newStockEntry',
         icon: icons.newdoc,
-        permission: 'stock.manage',
+        permission: 'doc_StockEntry.create',
       },
       {
         to: '/stock/documents/create?type=StockExit',
         labelKey: 'nav.newStockExit',
         icon: icons.newdoc,
-        permission: 'stock.manage',
+        permission: 'doc_StockExit.create',
       },
       {
         to: '/stock/documents/create?type=StockTransfer',
         labelKey: 'nav.newStockTransfer',
         icon: icons.newdoc,
-        permission: 'stock.transfer',
+        permission: 'doc_StockTransfer.create',
       },
       {
         to: '/stock/documents/create?type=StockAdjustmentNote',
         labelKey: 'nav.newStockAdjustment',
         icon: icons.newdoc,
-        permission: 'stock.adjust',
+        permission: 'doc_StockAdjustmentNote.create',
       },
       { to: '/stock/mouvements', labelKey: 'nav.mouvements', icon: icons.listdoc, permission: 'stock.view' },
       // Feuilles d'inventaire préparées par l'agent Stocks, comptage et ajustement des écarts.
@@ -977,6 +979,7 @@ const tenantGroups: SidebarGroup[] = [
 // ── Filtering: permission + module ───────────────────────────────────
 function canSee(link: SidebarLink): boolean {
   if (link.module && !auth.hasModule(link.module)) return false
+  if (link.anyOf && !auth.hasAnyPermission(...link.anyOf)) return false
   if (!link.permission) return true
   return auth.hasPermission(link.permission)
 }

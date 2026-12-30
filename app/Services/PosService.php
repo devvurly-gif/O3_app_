@@ -805,9 +805,9 @@ class PosService
             abort(422, 'Ce BL est annulé et ne peut pas faire l\'objet d\'un retour.');
         }
 
-        $brIncrementor = $this->incrementors->findByModel('ReturnSale');
+        $brIncrementor = $this->incrementors->findByModel('CreditNoteSale');
         if (!$brIncrementor) {
-            abort(422, 'Aucun numéroteur configuré pour les Bons de Retour (BR).');
+            abort(422, 'Aucun numéroteur configuré pour les avoirs clients.');
         }
 
         $bl->loadMissing(['lignes', 'footer']);
@@ -821,8 +821,9 @@ class PosService
             $br = $this->documents->create([
                 'document_incrementor_id' => $brIncrementor->id,
                 'reference'               => $reference,
-                'document_type'           => 'ReturnSale',
-                'document_title'          => 'Bon de Retour Client (POS)',
+                'document_type'           => 'CreditNoteSale',
+                'goods_returned'          => true,
+                'document_title'          => 'Avoir - retour de marchandise (POS)',
                 'parent_id'               => $bl->id,
                 'thirdPartner_id'         => $bl->thirdPartner_id,
                 'company_role'            => $bl->company_role,
@@ -866,7 +867,7 @@ class PosService
                 'amount_due'     => 0,
             ]);
 
-            // Stock: ReturnSale direction = IN (goods come back).
+            // Stock: CreditNoteSale direction = IN (goods come back).
             $br->load('lignes');
             $this->stockService->processDocument($br);
 

@@ -57,7 +57,7 @@
             </span>
             <!-- Print button (not for already-created returns) -->
             <button
-              v-if="ticket.status !== 'cancelled' && ticket.document_type !== 'ReturnSale'"
+              v-if="ticket.status !== 'cancelled' && ticket.document_type !== 'CreditNoteSale'"
               class="px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 hover:bg-orange-100 dark:bg-orange-900/30 dark:text-orange-400 dark:hover:bg-blue-900/50 rounded-lg transition flex items-center gap-1"
               :disabled="printing === ticket.id"
               @click="printTicket(ticket.id, ticket.reference)"
@@ -235,7 +235,7 @@ function statusClass(status: string): string {
 function typeLabel(type: string): string {
   switch (type) {
     case 'DeliveryNote': return 'BL'
-    case 'ReturnSale':   return 'BR'
+    case 'CreditNoteSale':   return 'AV'
     default:             return 'Ticket'
   }
 }
@@ -243,13 +243,13 @@ function typeLabel(type: string): string {
 function typeClass(type: string): string {
   switch (type) {
     case 'DeliveryNote': return 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400'
-    case 'ReturnSale':   return 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-400'
+    case 'CreditNoteSale':   return 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-400'
     default:             return 'bg-orange-100 text-orange-600 dark:bg-orange-900/50 dark:text-orange-400'
   }
 }
 
 /** A retour can be triggered on a TicketSale or a DeliveryNote, only
- *  when the doc is still active. ReturnSale rows (BR) are the result
+ *  when the doc is still active. CreditNoteSale rows (AV) are the result
  *  of a previous retour and cannot be returned again. */
 function canReturn(ticket: PosDocument): boolean {
   if (ticket.status === 'cancelled') return false

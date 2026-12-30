@@ -18,6 +18,29 @@ export interface PartnerLedgerOptions {
   isCountable: (doc: any) => boolean
   /** Un document qui vient en deduction — un retour, typiquement. */
   isDeductible?: (doc: any) => boolean
+  /**
+   * Retrancher du reste du le TTC entier des deductions, et non leur propre
+   * reste du : un retour client n'est jamais « regle », c'est tout son montant
+   * qui n'est plus a payer.
+   */
+  deductFullAmountFromDue?: boolean
+}
+
+/**
+ * Ce retour client vient-il en deduction du solde ? Oui, sauf s'il porte sur un
+ * BL qui lui-meme ne compte pas (« paiement sur BL » eteint et BL non facture) :
+ * on retrancherait une marchandise jamais ajoutee.
+ */
+export function isDeductibleSaleReturn(doc: any, documents: any[], paiementSurBl: boolean): boolean {
+  // Ce qui « rentre » chez un client (retour, avoir) diminue son solde.
+  if (doc.document_type !== 'CreditNoteSale' || doc.status === 'draft' || doc.status === 'cancelled') return false
+  if (paiementSurBl) return true
+  const source = documents.find((d: any) => d.id === doc.parent_id)
+  if (source?.document_type !== 'DeliveryNote') return true
+  return (
+    ['converted', 'delivered'].includes(source.status) ||
+    (source.children ?? []).some((c: any) => c.document_type === 'InvoiceSale')
+  )
 }
 
 function totalTtcOf(docs: any[]): number {
@@ -68,7 +91,10 @@ export function usePartnerLedger(detail: MaybeRefOrGetter<any>, options: Partner
 
   const totalTtc = computed(() => totalTtcOf(countableDocuments.value) - totalTtcOf(deductibleDocuments.value))
 
-  const totalDue = computed(() => amountDueOf(countableDocuments.value) - amountDueOf(deductibleDocuments.value))
+  const totalDue = computed(
+    () =>
+      amountDueOf(countableDocuments.value) -
+      (options.deductFullAmountFromDue ? totalTtcOf : amountDueOf)(deductibleDocuments.value))
 
   const totalPaid = computed(() => amountPaidOf(countableDocuments.value) - amountPaidOf(deductibleDocuments.value))
 

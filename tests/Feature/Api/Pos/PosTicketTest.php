@@ -405,10 +405,10 @@ class PosTicketTest extends TestCase
         $response = $this->actingAs($this->cashier, 'sanctum')
             ->postJson("/api/pos/tickets/{$blId}/retour");
 
-        $response->assertOk()->assertJsonPath('document_type', 'ReturnSale');
+        $response->assertOk()->assertJsonPath('document_type', 'CreditNoteSale');
 
         $this->assertSame(
-            $this->incrementorFor('ReturnSale')->id,
+            $this->incrementorFor('CreditNoteSale')->id,
             $response->json('document_incrementor_id'),
         );
         $this->assertSame($blId, $response->json('parent_id'));

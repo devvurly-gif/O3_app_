@@ -403,7 +403,7 @@ export const usePosStore = defineStore('pos', () => {
   /**
    * Retour POS: the backend dispatches on document_type —
    *   TicketSale   → reverse/cancel (same effect as void).
-   *   DeliveryNote → creates a linked ReturnSale (BR); stock goes back
+   *   DeliveryNote → creates a linked CreditNoteSale (avoir); stock goes back
    *                  in and the customer's encours is recalculated.
    * The tickets list is refreshed afterwards so any new BR appears.
    */

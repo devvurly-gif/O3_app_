@@ -909,7 +909,7 @@ const availableTabs = computed<TabDef[]>(() => {
 
 // ── Compte fournisseur ───────────────────────────────────────────────────
 /** Les documents qui viennent en deduction : retours et avoirs fournisseur. */
-const PURCHASE_DEDUCTIBLE_TYPES = ['ReturnPurchase', 'CreditNotePurchase']
+const PURCHASE_DEDUCTIBLE_TYPES = ['CreditNotePurchase']
 
 /**
  * Un document qui compte dans le total de l'onglet Documents, quel que soit
@@ -952,7 +952,13 @@ function isBilledReceipt(doc: any): boolean {
  * Le meme perimetre sert les deux modales : celle qui edite la fiche et celle
  * qui la consulte. Elles ne different que par la fiche qu'elles regardent.
  */
-const supplierScope = { isCountable: isCountablePurchase, isDeductible: isCountableReturn }
+const supplierScope = {
+  isCountable: isCountablePurchase,
+  isDeductible: isCountableReturn,
+  // Un retour est enregistre avec un reste du a zero : c'est son TTC entier
+  // qui n'est plus a payer.
+  deductFullAmountFromDue: true,
+}
 
 const {
   documents: supplierDocuments,

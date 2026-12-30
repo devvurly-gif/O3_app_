@@ -697,14 +697,12 @@ export default {
       InvoicePurchase: 'Facture Achat',
       ReceiptNotePurchase: 'Bon de Réception',
       CreditNotePurchase: 'Avoir Fournisseur',
-      ReturnPurchase: 'Bon de Retour Fournisseur',
       // Ventes
       QuoteSale: 'Devis Vente',
       CustomerOrder: 'Bon de Commande Client',
       DeliveryNote: 'Bon de Livraison',
       InvoiceSale: 'Facture Vente',
       CreditNoteSale: 'Avoir Client',
-      ReturnSale: 'Bon de Retour Client',
       // Stock
       StockEntry: 'Entrée de Stock',
       StockExit: 'Sortie de Stock',

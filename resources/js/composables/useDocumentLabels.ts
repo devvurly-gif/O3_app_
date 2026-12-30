@@ -12,13 +12,11 @@ export const allTypeLabels: Record<string, string> = {
   InvoiceSale: 'Facture',
   TicketSale: 'Ticket POS',
   CreditNoteSale: 'Avoir',
-  ReturnSale: 'Bon de Retour',
   // Achats
   PurchaseOrder: 'Bon de Commande',
   ReceiptNotePurchase: 'Bon de Réception',
   InvoicePurchase: 'Facture Achat',
   CreditNotePurchase: 'Avoir Fournisseur',
-  ReturnPurchase: 'Bon de Retour Achat',
   // Stock
   StockEntry: 'Entrée de Stock',
   StockExit: 'Sortie de Stock',
@@ -33,7 +31,6 @@ export const saleTypeLabels: Record<string, string> = {
   InvoiceSale: 'Facture',
   TicketSale: 'Ticket POS',
   CreditNoteSale: 'Avoir',
-  ReturnSale: 'Bon de Retour',
 }
 
 export const purchaseTypeLabels: Record<string, string> = {
@@ -41,7 +38,6 @@ export const purchaseTypeLabels: Record<string, string> = {
   ReceiptNotePurchase: 'Bon de Réception',
   InvoicePurchase: 'Facture Achat',
   CreditNotePurchase: 'Avoir Fournisseur',
-  ReturnPurchase: 'Bon de Retour Achat',
 }
 
 export const stockTypeLabels: Record<string, string> = {
@@ -169,12 +165,10 @@ export const partnerDocTypeLabels: Record<string, string> = {
   DeliveryNote: 'BL',
   InvoiceSale: 'Facture',
   CreditNoteSale: 'Avoir',
-  ReturnSale: 'Retour',
   PurchaseOrder: 'Commande',
   ReceiptNotePurchase: 'BR',
   InvoicePurchase: 'Facture achat',
   CreditNotePurchase: 'Avoir achat',
-  ReturnPurchase: 'Retour achat',
 }
 
 export function partnerDocTypeLabel(type: string): string {
@@ -190,8 +184,6 @@ export const partnerDocTypeBadgeClasses: Record<string, string> = {
   CustomerOrder: 'bg-secondary-50 text-secondary-800',
   ReceiptNotePurchase: 'bg-secondary-100 text-secondary-900',
   PurchaseOrder: 'bg-stone-200 text-stone-800',
-  ReturnSale: 'bg-danger-100 text-danger-900',
-  ReturnPurchase: 'bg-danger-100 text-danger-900',
 }
 
 export function partnerDocTypeBadgeClass(type: string): string {

@@ -22,7 +22,16 @@ class PurchaseImportRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->tokenCan('achats:import') ?? false;
+        $user = $this->user();
+        if (! $user?->tokenCan('achats:import')) {
+            return false;
+        }
+
+        // Le jeton dédié de l'agent porte la seule ability ; une session web ('*')
+        // doit en plus avoir le droit de créer des documents d'achat.
+        return ! $user->tokenCan('*')
+            || $user->isAdmin()
+            || $user->canDocument('InvoicePurchase', 'create');
     }
 
     public function rules(): array

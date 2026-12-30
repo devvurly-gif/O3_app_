@@ -104,13 +104,13 @@ trait InteractsWithPos
      * The numbering rows PosService::createTicket() looks up by di_model.
      * Without them the service aborts with a 422 before doing anything.
      *
-     * The tenant migration already inserts DeliveryNote and ReturnSale (but
+     * The tenant migration already inserts DeliveryNote and CreditNoteSale (but
      * not TicketSale), so this fills the gap rather than inserting duplicates
      * the service would then have to pick between.
      */
     protected function setUpPosIncrementors(): void
     {
-        foreach (['TicketSale', 'DeliveryNote', 'ReturnSale'] as $model) {
+        foreach (['TicketSale', 'DeliveryNote', 'CreditNoteSale'] as $model) {
             DocumentIncrementor::firstOrCreate(
                 ['di_model' => $model],
                 [

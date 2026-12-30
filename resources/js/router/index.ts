@@ -1,3 +1,4 @@
+import { PURCHASE_TYPES, SALES_TYPES, viewAny } from '@/utils/documentPermissions'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
@@ -399,6 +400,14 @@ router.beforeEach(async (to) => {
 
   // ── 3. Admin-only guard ────────────────────────────────────────
   if (to.meta.adminOnly && auth.userRole !== 'admin') {
+    return { path: '/dashboard' }
+  }
+
+  // ── 3a. Documents : au moins un type de la section doit être visible ──
+  if (to.path.startsWith('/achats') && !auth.hasAnyPermission(...viewAny(PURCHASE_TYPES))) {
+    return { path: '/dashboard' }
+  }
+  if (to.path.startsWith('/ventes/') && !auth.hasAnyPermission(...viewAny(SALES_TYPES))) {
     return { path: '/dashboard' }
   }
 

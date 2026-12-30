@@ -23,12 +23,10 @@ class OrderConfirmation extends Notification implements ShouldQueue
         'DeliveryNote'         => 'Bon de Livraison',
         'InvoiceSale'          => 'Facture',
         'CreditNoteSale'       => 'Avoir Client',
-        'ReturnSale'           => 'Bon de Retour Client',
         'PurchaseOrder'        => 'Bon de Commande',
         'ReceiptNotePurchase'  => 'Bon de Réception',
         'InvoicePurchase'      => 'Facture Achat',
         'CreditNotePurchase'   => 'Avoir Fournisseur',
-        'ReturnPurchase'       => 'Bon de Retour Fournisseur',
     ];
 
     public function __construct(
@@ -72,7 +70,7 @@ class OrderConfirmation extends Notification implements ShouldQueue
 
     private function documentUrl(): string
     {
-        $prefix = in_array($this->document->document_type, ['PurchaseOrder', 'ReceiptNotePurchase', 'InvoicePurchase', 'CreditNotePurchase', 'ReturnPurchase'])
+        $prefix = in_array($this->document->document_type, ['PurchaseOrder', 'ReceiptNotePurchase', 'InvoicePurchase', 'CreditNotePurchase'])
             ? '/achats/documents/'
             : '/ventes/documents/';
 

@@ -380,12 +380,12 @@ class DocumentVenteController extends Controller
         ], 201);
     }
 
-    // ── Retour Client (BL/Facture confirmés → ReturnSale, stock IN) ──
+    // ── Retour Client (BL/Facture confirmés → CreditNoteSale, stock IN) ──
 
     /**
      * POST /api/ventes/documents/{document}/retour-client
      *
-     * Creates a ReturnSale from a confirmed BL or InvoiceSale.
+     * Creates a CreditNoteSale from a confirmed BL or InvoiceSale.
      * Stock moves back IN. Encours decremented.
      */
     public function retour_client(Request $request, DocumentHeader $document): JsonResponse
@@ -414,14 +414,15 @@ class DocumentVenteController extends Controller
         $document->loadMissing(['lignes', 'footer']);
 
         $retour = DB::transaction(function () use ($document, $request) {
-            $reference = $this->generateReference('ReturnSale');
+            $reference = $this->generateReference('CreditNoteSale');
             $now = now();
 
             $retour = DocumentHeader::create([
                 'document_incrementor_id' => $document->document_incrementor_id,
                 'reference'               => $reference,
-                'document_type'           => 'ReturnSale',
-                'document_title'          => 'Bon de Retour Client',
+                'document_type'           => 'CreditNoteSale',
+                'goods_returned'          => true,
+                'document_title'          => 'Avoir - retour de marchandise',
                 'parent_id'               => $document->id,
                 'thirdPartner_id'         => $document->thirdPartner_id,
                 'company_role'            => $document->company_role,
@@ -485,7 +486,7 @@ class DocumentVenteController extends Controller
                 $this->copyFooter($document, $retour);
             }
 
-            // Process stock: ReturnSale = stock IN (goods come back)
+            // Process stock: CreditNoteSale = stock IN (goods come back)
             $retour->load('lignes');
             $this->stockService->processDocument($retour);
 
@@ -639,7 +640,7 @@ class DocumentVenteController extends Controller
                 'CustomerOrder' => 'BC',
                 'DeliveryNote'  => 'BL',
                 'InvoiceSale'   => 'FAC',
-                'ReturnSale'    => 'BRC',
+                'CreditNoteSale' => 'AC',
                 default         => 'DOC',
             };
             return sprintf('%s-%d-%04d', $prefix, now()->year, rand(1, 9999));

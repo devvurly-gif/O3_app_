@@ -70,7 +70,6 @@ const purchaseTypes = [
   'ReceiptNotePurchase',
   'InvoicePurchase',
   'CreditNotePurchase',
-  'ReturnPurchase',
 ]
 
 const { exporting, exportExcel, canExport } = useExcelExport()
@@ -234,7 +233,6 @@ const typeLabels = {
   ReceiptNotePurchase: 'Bon de Réception',
   InvoicePurchase: 'Facture Achat',
   CreditNotePurchase: 'Avoir Fournisseur',
-  ReturnPurchase: 'Bon de Retour',
 }
 
 const statusLabels = {

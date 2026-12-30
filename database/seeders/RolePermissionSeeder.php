@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\DocumentHeader;
 use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Seeder;
@@ -19,7 +20,13 @@ class RolePermissionSeeder extends Seeder
      */
     public static function modules(): array
     {
-        return [
+        // Un module par type de document (doc_InvoiceSale, doc_InvoicePurchase…).
+        $documents = [];
+        foreach (array_keys(DocumentHeader::TYPE_LABELS) as $type) {
+            $documents["doc_{$type}"] = array_keys(DocumentHeader::ACTION_LABELS);
+        }
+
+        return $documents + [
             'users'          => ['view', 'create', 'update', 'delete'],
             'roles'          => ['view', 'create', 'update', 'delete'],
             // view_cost gates the cost-bearing fields (prix d'achat, coût) in
@@ -28,7 +35,6 @@ class RolePermissionSeeder extends Seeder
             'categories'     => ['view', 'create', 'update', 'delete'],
             'brands'         => ['view', 'create', 'update', 'delete'],
             'third_partners' => ['view', 'create', 'update', 'delete'],
-            'documents'      => ['view', 'create', 'update', 'delete', 'confirm', 'cancel'],
             'payments'       => ['view', 'create', 'delete'],
             'stock'          => ['view', 'manage', 'transfer', 'adjust'],
             'warehouses'     => ['view', 'create', 'update', 'delete'],
@@ -57,10 +63,15 @@ class RolePermissionSeeder extends Seeder
     /** @return array<string, string> module => label */
     public static function moduleLabels(): array
     {
-        return [
+        $documents = [];
+        foreach (DocumentHeader::TYPE_LABELS as $type => $label) {
+            $documents["doc_{$type}"] = $label;
+        }
+
+        return $documents + [
             'users' => 'Utilisateurs', 'roles' => 'Rôles', 'products' => 'Produits',
             'categories' => 'Catégories', 'brands' => 'Marques', 'third_partners' => 'Tiers',
-            'documents' => 'Documents', 'payments' => 'Paiements', 'stock' => 'Stock',
+            'payments' => 'Paiements', 'stock' => 'Stock',
             'warehouses' => 'Entrepôts', 'settings' => 'Paramètres', 'pos' => 'Point de Vente',
             'treasury' => 'Trésorerie',
         ];
@@ -125,10 +136,13 @@ class RolePermissionSeeder extends Seeder
                 && !str_starts_with($name, 'roles.')
                 && $name !== 'settings.manage',
 
-            // Cashier: *.view + documents.* + payments.* + third_partners.create/update
+            // Cashier: gère les tickets de caisse, consulte et encaisse factures et BL ; *.view + payments.* + third_partners.create/update
             'cashier' => static function (string $name): bool {
+                if (str_starts_with($name, 'doc_')) {
+                    // Factures et BL : en lecture seulement, pour pouvoir les encaisser.
+                    return in_array($name, ['doc_TicketSale.view', 'doc_TicketSale.create', 'doc_TicketSale.update', 'doc_InvoiceSale.view', 'doc_DeliveryNote.view']);
+                }
                 if (str_ends_with($name, '.view')) return true;
-                if (str_starts_with($name, 'documents.')) return true;
                 if (str_starts_with($name, 'payments.')) return true;
                 if (in_array($name, ['third_partners.create', 'third_partners.update'])) return true;
                 // Le caissier saisit les dépenses courantes de la journée, mais ne
@@ -143,6 +157,8 @@ class RolePermissionSeeder extends Seeder
                 if (str_ends_with($name, '.view')) return true;
                 if (str_starts_with($name, 'stock.')) return true;
                 if (str_starts_with($name, 'warehouses.')) return true;
+                // Documents de stock ; ventes et achats restent en lecture (*.view).
+                if (str_starts_with($name, 'doc_Stock')) return true;
                 // Stock/purchase document forms prefill unit_price from
                 // p_purchasePrice, so this role needs the cost fields.
                 if ($name === 'products.view_cost') return true;

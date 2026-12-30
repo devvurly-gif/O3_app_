@@ -122,7 +122,7 @@ class DocumentCancellationStockTest extends TestCase
         $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/achats/documents/{$br->id}/retour-fournisseur")
             ->assertCreated()
-            ->assertJsonPath('data.document_type', 'ReturnPurchase');
+            ->assertJsonPath('data.document_type', 'CreditNotePurchase');
 
         $this->assertSame(10.0, $this->stockLevel(), 'the goods went back to the supplier');
     }
@@ -140,7 +140,8 @@ class DocumentCancellationStockTest extends TestCase
         $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/ventes/documents/{$bl->id}/retour-client")
             ->assertCreated()
-            ->assertJsonPath('data.document_type', 'ReturnSale');
+            ->assertJsonPath('data.document_type', 'CreditNoteSale')
+            ->assertJsonPath('data.goods_returned', true);
 
         $this->assertSame(10.0, $this->stockLevel(), 'the goods came back from the customer');
     }

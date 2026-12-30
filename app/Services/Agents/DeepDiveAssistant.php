@@ -21,8 +21,8 @@ class DeepDiveAssistant
     private const SALES_TYPES = ['InvoiceSale', 'TicketSale'];
     private const TYPES = [
         'InvoiceSale' => 'Facture de vente', 'TicketSale' => 'Ticket de caisse', 'QuoteSale' => 'Devis', 'CustomerOrder' => 'Commande client', 'DeliveryNote' => 'Bon de livraison',
-        'CreditNoteSale' => 'Avoir client', 'ReturnSale' => 'Retour client', 'InvoicePurchase' => "Facture d'achat", 'PurchaseOrder' => 'Bon de commande', 'ReceiptNotePurchase' => 'Bon de réception',
-        'CreditNotePurchase' => 'Avoir fournisseur', 'ReturnPurchase' => 'Retour fournisseur', 'StockEntry' => 'Entrée de stock', 'StockExit' => 'Sortie de stock', 'StockTransfer' => 'Transfert de stock', 'StockAdjustmentNote' => 'Ajustement de stock',
+        'CreditNoteSale' => 'Avoir client', 'InvoicePurchase' => "Facture d'achat", 'PurchaseOrder' => 'Bon de commande', 'ReceiptNotePurchase' => 'Bon de réception',
+        'CreditNotePurchase' => 'Avoir fournisseur', 'StockEntry' => 'Entrée de stock', 'StockExit' => 'Sortie de stock', 'StockTransfer' => 'Transfert de stock', 'StockAdjustmentNote' => 'Ajustement de stock',
     ];
     private const STATUSES = [
         'draft' => 'brouillon', 'confirmed' => 'confirmé', 'sent' => 'envoyé', 'delivered' => 'livré', 'received' => 'reçu', 'pending' => 'en attente', 'paid' => 'payé',
@@ -260,7 +260,7 @@ class DeepDiveAssistant
     public function returns(string $n): array
     {
         [$from, $to, $label] = $this->period($n, 'month');
-        $rows = DB::table('document_headers as d')->leftJoin('document_footers as f', 'f.document_header_id', '=', 'd.id')->whereNull('d.deleted_at')->whereIn('d.document_type', ['ReturnSale', 'CreditNoteSale', 'ReturnPurchase', 'CreditNotePurchase'])
+        $rows = DB::table('document_headers as d')->leftJoin('document_footers as f', 'f.document_header_id', '=', 'd.id')->whereNull('d.deleted_at')->whereIn('d.document_type', ['CreditNoteSale', 'CreditNotePurchase'])
             ->whereNotIn('d.status', ['draft', 'cancelled'])->whereBetween('d.issued_at', [$from->toDateString(), $to->toDateString()])->groupBy('d.document_type')->selectRaw('d.document_type AS type, COUNT(*) AS n, COALESCE(SUM(f.total_ttc), 0) AS ttc')->get();
         if ($rows->isEmpty()) {
             return $this->reply("Aucun retour ni avoir {$label}.");

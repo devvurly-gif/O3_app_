@@ -36,7 +36,7 @@ class AuthServiceProvider extends ServiceProvider
 
         Gate::define('manage-catalogue', fn (User $user) => $user->hasPermission('products.create'));
 
-        Gate::define('manage-documents', fn (User $user) => $user->hasPermission('documents.create'));
+        Gate::define('manage-documents', fn (User $user) => (new \App\Policies\DocumentHeaderPolicy())->create($user));
 
         Gate::define('manage-stock', fn (User $user) => $user->hasPermission('stock.manage'));
     }

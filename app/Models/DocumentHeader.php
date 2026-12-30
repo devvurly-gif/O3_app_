@@ -24,10 +24,83 @@ class DocumentHeader extends Model
             ->setDescriptionForEvent(fn (string $eventName) => "Document {$eventName}");
     }
 
+    public const DOMAIN_TYPES = [
+        'stock'     => ['StockEntry', 'StockExit', 'StockAdjustmentNote', 'StockTransfer'],
+        'purchases' => ['PurchaseOrder', 'InvoicePurchase', 'ReceiptNotePurchase', 'CreditNotePurchase'],
+        'sales'     => ['QuoteSale', 'CustomerOrder', 'DeliveryNote', 'InvoiceSale', 'TicketSale', 'CreditNoteSale'],
+    ];
+
+    /**
+     * Sens de la marchandise, qui est aussi le sens du solde du tiers : chez un
+     * client, 'out' ajoute à sa dette et 'in' la diminue ; chez un fournisseur,
+     * c'est l'inverse. Un avoir a le sens d'un retour. Devis et commandes ne
+     * bougent rien.
+     */
+    public const DIRECTIONS = [
+        'DeliveryNote' => 'out', 'InvoiceSale' => 'out', 'TicketSale' => 'out',
+        'CreditNoteSale' => 'in',
+        'ReceiptNotePurchase' => 'in', 'InvoicePurchase' => 'in',
+        'CreditNotePurchase' => 'out',
+    ];
+
+    /** @return string[] types d'un domaine qui vont dans ce sens */
+    public static function typesByDirection(string $domain, string $direction): array
+    {
+        return array_values(array_filter(
+            self::DOMAIN_TYPES[$domain],
+            fn (string $type) => (self::DIRECTIONS[$type] ?? null) === $direction,
+        ));
+    }
+
+    public const TYPE_LABELS = [
+        'QuoteSale' => 'Devis client', 'CustomerOrder' => 'Commande client', 'DeliveryNote' => 'Bon de livraison',
+        'InvoiceSale' => 'Facture de vente', 'TicketSale' => 'Ticket de caisse', 'CreditNoteSale' => 'Avoir client',
+        'PurchaseOrder' => 'Commande fournisseur', 'ReceiptNotePurchase' => 'Bon de réception',
+        'InvoicePurchase' => "Facture d'achat", 'CreditNotePurchase' => 'Avoir fournisseur',
+        'StockEntry' => 'Entrée de stock', 'StockExit' => 'Sortie de stock',
+        'StockAdjustmentNote' => 'Ajustement de stock', 'StockTransfer' => 'Transfert de stock',
+    ];
+
+    public const ACTION_LABELS = [
+        'view' => 'Voir', 'create' => 'Créer', 'update' => 'Modifier',
+        'delete' => 'Supprimer', 'confirm' => 'Confirmer', 'cancel' => 'Annuler',
+    ];
+
+    /**
+     * Un droit par type de document et par action.
+     *
+     * @return array<string, array{module: string, action: string, display_name: string}>
+     */
+    public static function permissionCatalogue(): array
+    {
+        $catalogue = [];
+        foreach (self::TYPE_LABELS as $type => $label) {
+            foreach (self::ACTION_LABELS as $action => $actionLabel) {
+                $catalogue["doc_{$type}.{$action}"] = [
+                    'module' => "doc_{$type}", 'action' => $action, 'display_name' => "{$label} — {$actionLabel}",
+                ];
+            }
+        }
+
+        return $catalogue;
+    }
+
+    public static function domainOfType(string $type): ?string
+    {
+        foreach (self::DOMAIN_TYPES as $domain => $types) {
+            if (in_array($type, $types, true)) {
+                return $domain;
+            }
+        }
+
+        return null;
+    }
+
     protected $fillable = [
         'document_incrementor_id',
         'reference',
         'document_type',
+        'goods_returned',
         'document_title',
         'parent_id',
         'thirdPartner_id',
@@ -47,6 +120,7 @@ class DocumentHeader extends Model
     ];
 
     protected $casts = [
+        'goods_returned' => 'boolean',
         'issued_at' => 'date',
         'due_at'    => 'date',
     ];
@@ -206,8 +280,8 @@ class DocumentHeader extends Model
     public function isCustomerOrder(): bool              { return $this->isType('CustomerOrder'); }
     public function isReceiptNotePurchase(): bool        { return $this->isType('ReceiptNotePurchase'); }
     public function isInvoicePurchase(): bool            { return $this->isType('InvoicePurchase'); }
-    public function isReturnSale(): bool                 { return $this->isType('ReturnSale'); }
-    public function isReturnPurchase(): bool             { return $this->isType('ReturnPurchase'); }
+    public function isReturnSale(): bool                 { return $this->isType('CreditNoteSale') && $this->goods_returned; }
+    public function isReturnPurchase(): bool             { return $this->isType('CreditNotePurchase') && $this->goods_returned; }
     public function isStockEntry(): bool                 { return $this->isType('StockEntry'); }
     public function isStockExit(): bool                  { return $this->isType('StockExit'); }
     public function isStockAdjustment(): bool            { return $this->isType('StockAdjustmentNote'); }

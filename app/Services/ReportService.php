@@ -16,12 +16,12 @@ class ReportService
     // ── Document type groups ──────────────────────────────────────────
     private const SALE_TYPES = [
         'QuoteSale', 'CustomerOrder', 'DeliveryNote',
-        'InvoiceSale', 'CreditNoteSale', 'ReturnSale', 'TicketSale',
+        'InvoiceSale', 'CreditNoteSale', 'TicketSale',
     ];
 
     private const PURCHASE_TYPES = [
         'PurchaseOrder', 'ReceiptNotePurchase',
-        'InvoicePurchase', 'CreditNotePurchase', 'ReturnPurchase',
+        'InvoicePurchase', 'CreditNotePurchase',
     ];
 
     /**
@@ -38,13 +38,11 @@ class ReportService
         'DeliveryNote'         => 'Bon de Livraison',
         'InvoiceSale'          => 'Facture Vente',
         'CreditNoteSale'       => 'Avoir Client',
-        'ReturnSale'           => 'Retour Client',
         'TicketSale'           => 'Ticket POS',
         'PurchaseOrder'        => 'Bon de Commande Fournisseur',
         'ReceiptNotePurchase'  => 'Bon de Réception',
         'InvoicePurchase'      => 'Facture Achat',
         'CreditNotePurchase'   => 'Avoir Fournisseur',
-        'ReturnPurchase'       => 'Retour Fournisseur',
     ];
 
     // ═══════════════════════════════════════════════════════════════════

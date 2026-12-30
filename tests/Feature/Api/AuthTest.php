@@ -117,7 +117,7 @@ class AuthTest extends TestCase
         $user = User::factory()->warehouse()->create();
 
         $this->actingAs($user, 'sanctum')
-             ->postJson('/api/documents', [])
+             ->postJson('/api/documents', ['document_type' => 'InvoiceSale'])
              ->assertForbidden();
     }
 }

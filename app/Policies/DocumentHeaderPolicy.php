@@ -26,24 +26,19 @@ class DocumentHeaderPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermission('documents.create');
+        return collect(array_keys(DocumentHeader::TYPE_LABELS))->contains(fn (string $type) => $user->canDocument($type, 'create'));
     }
 
     /**
      * Only draft documents can be edited.
-     * Users with only stock permissions can only edit stock documents.
-     */
+       */
     public function update(User $user, DocumentHeader $document): bool
     {
         if ($document->status !== 'draft') {
             return false;
         }
 
-        if (!$user->hasPermission('documents.update') && $user->hasPermission('stock.manage')) {
-            return $document->isStockDocument();
-        }
-
-        return $user->hasPermission('documents.update');
+        return $user->canDocument($document->document_type, 'update');
     }
 
     /**
@@ -55,7 +50,7 @@ class DocumentHeaderPolicy
             return false;
         }
 
-        return $user->hasPermission('documents.delete');
+        return $user->canDocument($document->document_type, 'delete');
     }
 
     /**
@@ -67,7 +62,7 @@ class DocumentHeaderPolicy
             return false;
         }
 
-        return $user->hasPermission('documents.confirm');
+        return $user->canDocument($document->document_type, 'confirm');
     }
 
     /**
@@ -79,6 +74,6 @@ class DocumentHeaderPolicy
             return false;
         }
 
-        return $user->hasPermission('documents.cancel');
+        return $user->canDocument($document->document_type, 'cancel');
     }
 }

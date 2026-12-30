@@ -176,8 +176,8 @@ class RolePermissionTest extends TestCase
         $this->actingAs($this->cashier, 'sanctum')
             ->postJson('/api/documents', [
                 'document_incrementor_id' => $incrementor->id,
-                'document_type'           => 'InvoiceSale',
-                'document_title'          => 'Facture Cashier',
+                'document_type'           => 'TicketSale',
+                'document_title'          => 'Ticket Cashier',
                 'thirdPartner_id'         => $partner->id,
                 'company_role'            => 'customer',
                 'status'                  => 'draft',

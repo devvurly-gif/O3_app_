@@ -25,15 +25,14 @@ class DocumentHeaderController extends Controller
     ) {
     }
 
-    private const DOMAIN_TYPES = [
-        'stock'     => ['StockEntry', 'StockExit', 'StockAdjustmentNote', 'StockTransfer'],
-        'purchases' => ['PurchaseOrder', 'InvoicePurchase', 'ReceiptNotePurchase', 'CreditNotePurchase', 'ReturnPurchase'],
-        'sales'     => ['QuoteSale', 'CustomerOrder', 'DeliveryNote', 'InvoiceSale', 'TicketSale', 'CreditNoteSale', 'ReturnSale'],
-    ];
-
     public function index(Request $request): JsonResponse
     {
         $query = DocumentHeader::with(['thirdPartner', 'user', 'warehouse', 'footer']);
+
+        // La liste ne montre que les domaines ouverts au rôle.
+        if (! $request->user()->isAdmin()) {
+            $query->whereIn('document_type', $request->user()->visibleDocumentTypes());
+        }
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -44,8 +43,8 @@ class DocumentHeaderController extends Controller
             });
         }
 
-        if ($request->filled('domain') && isset(self::DOMAIN_TYPES[$request->domain])) {
-            $query->whereIn('document_type', self::DOMAIN_TYPES[$request->domain]);
+        if ($request->filled('domain') && isset(DocumentHeader::DOMAIN_TYPES[$request->domain])) {
+            $query->whereIn('document_type', DocumentHeader::DOMAIN_TYPES[$request->domain]);
         }
 
         if ($request->filled('document_type')) {
