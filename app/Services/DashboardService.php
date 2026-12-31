@@ -39,8 +39,8 @@ class DashboardService
     {
         $now        = Carbon::now();
         $startMonth = $now->copy()->startOfMonth();
-        $startPrev  = $now->copy()->subMonth()->startOfMonth();
-        $endPrev    = $now->copy()->subMonth()->endOfMonth();
+        $startPrev  = $now->copy()->subMonthNoOverflow()->startOfMonth();
+        $endPrev    = $now->copy()->subMonthNoOverflow()->endOfMonth();
         $startToday = $now->copy()->startOfDay();
 
         return [
@@ -274,7 +274,7 @@ class DashboardService
             ->join('document_headers', 'document_footers.document_header_id', '=', 'document_headers.id')
             ->whereIn('document_headers.document_type', ['InvoiceSale', 'TicketSale'])
             ->whereNotIn('document_headers.status', ['cancelled'])
-            ->where('document_headers.issued_at', '>=', Carbon::now()->subMonths(5)->startOfMonth())
+            ->where('document_headers.issued_at', '>=', Carbon::now()->subMonthsNoOverflow(5)->startOfMonth())
             ->select(
                 DB::raw("DATE_FORMAT(document_headers.issued_at, '%Y-%m') as month"),
                 DB::raw('SUM(document_footers.total_ttc) as total')
@@ -285,7 +285,7 @@ class DashboardService
 
         $months = collect();
         for ($i = 5; $i >= 0; $i--) {
-            $m = Carbon::now()->subMonths($i)->format('Y-m');
+            $m = Carbon::now()->subMonthsNoOverflow($i)->format('Y-m');
             $months->put($m, 0);
         }
 
@@ -305,8 +305,8 @@ class DashboardService
     {
         $result = [];
         for ($i = 5; $i >= 0; $i--) {
-            $from  = Carbon::now()->subMonths($i)->startOfMonth();
-            $to    = Carbon::now()->subMonths($i)->endOfMonth();
+            $from  = Carbon::now()->subMonthsNoOverflow($i)->startOfMonth();
+            $to    = Carbon::now()->subMonthsNoOverflow($i)->endOfMonth();
             $label = $from->translatedFormat('M Y');
 
             $sales = DocumentFooter::whereHas('header', fn ($q) =>
