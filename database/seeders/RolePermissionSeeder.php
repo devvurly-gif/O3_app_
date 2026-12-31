@@ -42,7 +42,15 @@ class RolePermissionSeeder extends Seeder
             // là où create/update ne couvrent que la saisie d'écritures.
             'treasury'       => ['view', 'create', 'update', 'delete', 'manage'],
             'settings'       => ['view', 'manage'],
-            'pos'            => ['access', 'manage_terminals', 'open_session', 'close_session', 'void_ticket', 'override_price'],
+            'pos'            => ['access', 'manage_terminals', 'open_session', 'close_session', 'void_ticket', 'override_price', 'supervise'],
+            // Volontairement sans « view » : les rôles caissier et magasinier
+            // reçoivent tous les droits *.view.
+            'reports'        => ['access'],
+            'exports'        => ['access'],
+            'imports'        => ['access'],
+            'pricing'        => ['manage'],
+            'marketing'      => ['manage'],
+            'reminders'      => ['manage'],
         ];
     }
 
@@ -57,6 +65,7 @@ class RolePermissionSeeder extends Seeder
             'open_session' => 'Ouvrir session', 'close_session' => 'Fermer session',
             'void_ticket' => 'Annuler ticket',
             'view_cost' => "Voir prix d'achat / coût",
+            'supervise' => 'Superviser les caisses',
         ];
     }
 
@@ -74,6 +83,8 @@ class RolePermissionSeeder extends Seeder
             'payments' => 'Paiements', 'stock' => 'Stock',
             'warehouses' => 'Entrepôts', 'settings' => 'Paramètres', 'pos' => 'Point de Vente',
             'treasury' => 'Trésorerie',
+            'reports' => 'Rapports', 'exports' => 'Exports', 'imports' => 'Imports',
+            'pricing' => 'Tarifs', 'marketing' => 'Promotions et bannières', 'reminders' => 'Relances de paiement',
         ];
     }
 
@@ -136,7 +147,7 @@ class RolePermissionSeeder extends Seeder
                 && !str_starts_with($name, 'roles.')
                 && $name !== 'settings.manage',
 
-            // Cashier: gère les tickets de caisse, consulte et encaisse factures et BL ; *.view + payments.create (pas de suppression) + third_partners.create/update
+            // Cashier: gère les tickets de caisse, consulte et encaisse factures et BL ; *.view + payments.create (pas de suppression) + third_partners.create
             'cashier' => static function (string $name): bool {
                 if (str_starts_with($name, 'doc_')) {
                     // Factures et BL : en lecture seulement, pour pouvoir les encaisser.
@@ -144,7 +155,8 @@ class RolePermissionSeeder extends Seeder
                 }
                 if (str_ends_with($name, '.view')) return true;
                 if ($name === 'payments.create') return true;
-                if (in_array($name, ['third_partners.create', 'third_partners.update'])) return true;
+                // Créer un client à la caisse, sans modifier les fiches existantes.
+                if ($name === 'third_partners.create') return true;
                 // Le caissier saisit les dépenses courantes de la journée, mais ne
                 // touche pas au plan de comptes (treasury.manage/delete).
                 if (in_array($name, ['treasury.create', 'treasury.update'])) return true;

@@ -484,7 +484,8 @@ const centralDomains = ['localhost', '127.0.0.1', import.meta.env.VITE_CENTRAL_D
 const isCentralDomain = computed(() => centralDomains.includes(window.location.hostname))
 
 onMounted(() => {
-  if (!diStore.items.length) diStore.fetchAll()
+  const createsDocuments = auth.isAdmin || auth.userPermissions.some((p) => /^doc_\w+\.create$/.test(p))
+  if (createsDocuments && !diStore.items.length) diStore.fetchAll()
   window.addEventListener('keydown', onKeydown)
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
@@ -743,7 +744,7 @@ const groupIcons = {
 // unknown name simply hides the entry from every non-admin (hasPermission
 // returns true for admins whatever happens).
 //
-// /dashboard, /reports and /marketing/promotions are deliberately ungated:
+// /dashboard is deliberately ungated:
 // no dedicated permission exists for them and they were visible to all roles
 // before. The settings section uses settings.manage, the only seeded
 // permission no non-admin role holds — it reproduces the previous adminOnly
@@ -768,7 +769,7 @@ const tenantGroups: SidebarGroup[] = [
     icon: groupIcons.general,
     links: [
       { to: '/dashboard', labelKey: 'nav.dashboard', icon: icons.dashboard },
-      { to: '/reports', labelKey: 'nav.reports', icon: icons.reports },
+      { to: '/reports', labelKey: 'nav.reports', icon: icons.reports, permission: 'reports.access' },
       { to: '/treasury', labelKey: 'nav.treasury', icon: icons.treasury, permission: 'treasury.view' },
       { to: '/pos', labelKey: 'nav.pos', icon: icons.pos, permission: 'pos.access', module: 'pos' },
     ],
@@ -781,7 +782,7 @@ const tenantGroups: SidebarGroup[] = [
       { to: '/products', labelKey: 'nav.products', icon: icons.products, permission: 'products.view' },
       { to: '/categories', labelKey: 'nav.categories', icon: icons.categories, permission: 'categories.view' },
       { to: '/brands', labelKey: 'nav.brands', icon: icons.brands, permission: 'brands.view' },
-      { to: '/price-lists', labelKey: 'nav.pricelists', icon: icons.pricelists, permission: 'products.view' },
+      { to: '/price-lists', labelKey: 'nav.pricelists', icon: icons.pricelists, permission: 'pricing.manage' },
       { to: '/storage/gallery', labelKey: 'nav.gallery', icon: icons.slides, permission: 'products.view' },
       { to: '/products/labels', labelKey: 'nav.labels', icon: icons.labels, permission: 'products.view' },
     ],
@@ -818,7 +819,7 @@ const tenantGroups: SidebarGroup[] = [
       // Commandes reçues par WhatsApp / SMS / chat, et saisie d'un BL en texte libre.
       { to: '/ventes/messagerie', labelKey: 'nav.orderMessaging', icon: icons.chat, permission: 'doc_DeliveryNote.create' },
       // Contrôle des encaissements et relances préparées par l'agent Recouvrement (administrateurs et gestionnaires).
-      { to: '/ventes/relances', labelKey: 'nav.paymentReminders', icon: icons.listdoc, permission: 'treasury.manage' },
+      { to: '/ventes/relances', labelKey: 'nav.paymentReminders', icon: icons.listdoc, permission: 'reminders.manage' },
       {
         to: '/ventes/documents/create?type=InvoiceSale',
         labelKey: 'nav.newSalesInvoice',
@@ -914,7 +915,7 @@ const tenantGroups: SidebarGroup[] = [
     id: 'marketing',
     labelKey: 'nav.marketing',
     icon: groupIcons.marketing,
-    links: [{ to: '/marketing/promotions', labelKey: 'nav.promotions', icon: icons.promo }],
+    links: [{ to: '/marketing/promotions', labelKey: 'nav.promotions', icon: icons.promo, permission: 'marketing.manage' }],
   },
   {
     id: 'settings',
@@ -966,9 +967,8 @@ const tenantGroups: SidebarGroup[] = [
         to: '/settings/pos-sessions',
         labelKey: 'nav.posSessions',
         icon: icons.listdoc,
-        // pos.manage_terminals plutot que settings.manage : un manager valide
-        // les caisses sans avoir la main sur les reglages de l'application.
-        permission: 'pos.manage_terminals',
+        // Valider une caisse est un geste de supervision, pas un réglage.
+        permission: 'pos.supervise',
         module: 'pos',
       },
       { to: '/settings/activity-log', labelKey: 'nav.audit', icon: icons.audit, permission: 'settings.manage' },

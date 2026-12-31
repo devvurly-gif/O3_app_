@@ -56,7 +56,7 @@ class SessionValidationTest extends TestCase
             'role_id' => \App\Models\Role::firstOrCreate(['name' => 'manager'], ['display_name' => 'Gestionnaire'])->id,
         ]);
         // Les routes POS sont derriere pos.access, y compris pour un manager.
-        $this->grantPermissions($this->manager, 'pos.access', 'pos.void_ticket', 'treasury.view');
+        $this->grantPermissions($this->manager, 'pos.access', 'pos.void_ticket', 'treasury.view', 'pos.supervise');
     }
 
     private function sellAndClose(float $amount, float $closingCash): PosSession

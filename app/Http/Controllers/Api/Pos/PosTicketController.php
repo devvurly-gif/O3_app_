@@ -29,7 +29,7 @@ class PosTicketController extends Controller
     private function authorizeTicketAccess(DocumentHeader $ticket): void
     {
         $user = auth()->user();
-        if ($user?->isAdmin() || $user?->isManager()) {
+        if ($user?->isAdmin() || $user?->hasPermission('pos.supervise')) {
             return;
         }
         if ($ticket->user_id === $user?->id) {

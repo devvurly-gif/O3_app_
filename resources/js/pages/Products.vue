@@ -13,6 +13,7 @@
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
           <router-link
+            v-if="auth.hasPermission('products.delete')"
             to="/products/trashed"
             class="flex items-center gap-2 px-3.5 sm:px-[18px] py-2.5 border border-stone-200 dark:border-gray-600 text-gray-900 dark:text-gray-300 text-sm font-semibold rounded-[11px] bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
             :title="$t('products.trashedTitle')"
@@ -64,7 +65,7 @@
               </button>
             </div>
           </div>
-          <button
+          <button v-if="auth.hasPermission('products.create')"
             class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
             @click="openCreate"
           >
@@ -436,7 +437,7 @@
       </template>
       <template #actions="{ row }">
         <div class="flex items-center justify-end gap-2">
-          <button
+          <button v-if="auth.hasPermission('products.update')"
             class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
             :title="$t('common.update')"
             @click="openEdit(row)"
@@ -463,7 +464,7 @@
               />
             </svg>
           </button>
-          <button
+          <button v-if="auth.hasPermission('products.delete')"
             class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition"
             :title="$t('common.delete')"
             @click="confirmDelete(row)"
@@ -1100,7 +1101,7 @@ async function doDelete() {
 onMounted(() => {
   categoryStore.fetchAll()
   brandStore.fetchAll()
-  priceListStore.fetchAll()
+  if (auth.hasPermission('pricing.manage')) priceListStore.fetchAll()
   initTaxSettings()
   loadPage()
 })

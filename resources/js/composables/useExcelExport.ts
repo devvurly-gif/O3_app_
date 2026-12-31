@@ -15,7 +15,7 @@ export function useExcelExport() {
    * garde, un caissier verrait un bouton qui échoue en 403 : la règle doit
    * donc se lire aussi côté interface, à un seul endroit.
    */
-  const canExport = computed(() => ['admin', 'manager'].includes(auth.userRole))
+  const canExport = computed(() => auth.hasPermission('exports.access'))
 
   async function exportExcel(endpoint: string, filters: Record<string, unknown> = {}): Promise<void> {
     exporting.value = true

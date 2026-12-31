@@ -22,7 +22,7 @@
           </svg>
           {{ exporting ? 'Export...' : 'Export' }}
         </button>
-        <button
+        <button v-if="auth.hasPermission('third_partners.create')"
           class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openCreate"
         >
@@ -159,7 +159,7 @@
               />
             </svg>
           </button>
-          <button
+          <button v-if="auth.hasPermission('third_partners.update')"
             class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
             :title="$t('common.update')"
             @click="openEdit(row)"
@@ -172,7 +172,7 @@
               />
             </svg>
           </button>
-          <button
+          <button v-if="auth.hasPermission('third_partners.delete')"
             class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition"
             :title="$t('common.delete')"
             @click="confirmDelete(row)"

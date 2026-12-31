@@ -586,7 +586,7 @@ class TreasuryTest extends TestCase
 
     public function test_cashier_can_record_an_expense_but_not_create_an_account(): void
     {
-        $cashier = User::factory()->create(['role_id' => $this->roleId('cashier')]);
+        $cashier = User::factory()->cashier()->create();
 
         $this->actingAs($cashier, 'sanctum')
             ->postJson('/api/cash-transactions', [

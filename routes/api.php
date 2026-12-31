@@ -138,8 +138,8 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     Route::post('products/reprice',                  [ProductController::class, 'reprice']);
     // Must stay ahead of GET products/{product}: implicit route-model
     // binding would otherwise try (and fail) to resolve "trashed" as an id.
-    Route::get('products/trashed',                   [ProductController::class, 'trashed'])->middleware('role:admin,manager');
-    Route::post('products/{id}/restore',             [ProductController::class, 'restore'])->middleware('role:admin,manager');
+    Route::get('products/trashed',                   [ProductController::class, 'trashed'])->middleware('permission:products.delete');
+    Route::post('products/{id}/restore',             [ProductController::class, 'restore'])->middleware('permission:products.delete');
     Route::delete('products/{id}/definitif',         [ProductController::class, 'forceDestroy'])->middleware('role:admin');
     Route::get('products/{product}',                 [ProductController::class, 'show']);
     Route::get('products/{product}/statistics',      [ProductController::class, 'statistics']);
@@ -201,7 +201,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     // ── Trésorerie : paramétrage (admin, manager) ────────────────────────
     // Comptes, postes de dépense et récurrences décident de la lecture des
     // chiffres : un caissier saisit des écritures, il ne redéfinit pas le plan.
-    Route::middleware('role:admin,manager')->group(function () {
+    Route::middleware('permission:treasury.manage')->group(function () {
         Route::post('cash-accounts',                       [CashAccountController::class, 'store']);
         Route::put('cash-accounts/{cashAccount}',          [CashAccountController::class, 'update']);
         Route::delete('cash-accounts/{cashAccount}',       [CashAccountController::class, 'destroy']);
@@ -215,7 +215,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
         Route::delete('cash-recurrences/{cashRecurrence}', [CashRecurrenceController::class, 'destroy']);
     });
 
-    Route::middleware('role:admin,manager')->prefix('export')->group(function () {
+    Route::middleware('permission:exports.access')->prefix('export')->group(function () {
         Route::get('products',         [ExportController::class, 'products']);
         Route::get('documents',        [ExportController::class, 'documents']);
         Route::get('third-partners',   [ExportController::class, 'thirdPartners']);
@@ -224,7 +224,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     });
 
     // ── Reports (admin, manager) ───────────────────────────────────────────
-    Route::middleware('role:admin,manager')->prefix('reports')->group(function () {
+    Route::middleware('permission:reports.access')->prefix('reports')->group(function () {
         Route::get('sales',         [ReportController::class, 'sales']);
         Route::get('sales/pdf',     [ReportController::class, 'salesPdf']);
         Route::get('purchases',     [ReportController::class, 'purchases']);
@@ -235,55 +235,55 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     });
 
     // ── Catalogue write (admin, manager) ──────────────────────────────────
-    Route::middleware('role:admin,manager')->group(function () {
-        Route::post('brands',                        [BrandController::class, 'store']);
-        Route::put('brands/{brand}',                 [BrandController::class, 'update']);
-        Route::patch('brands/{brand}',               [BrandController::class, 'update']);
-        Route::delete('brands/{brand}',              [BrandController::class, 'destroy']);
+    Route::group([], function () {
+        Route::post('brands',                        [BrandController::class, 'store'])->middleware('permission:brands.create');
+        Route::put('brands/{brand}',                 [BrandController::class, 'update'])->middleware('permission:brands.update');
+        Route::patch('brands/{brand}',               [BrandController::class, 'update'])->middleware('permission:brands.update');
+        Route::delete('brands/{brand}',              [BrandController::class, 'destroy'])->middleware('permission:brands.delete');
 
-        Route::post('categories',                    [CategoryController::class, 'store']);
-        Route::put('categories/{category}',          [CategoryController::class, 'update']);
-        Route::patch('categories/{category}',        [CategoryController::class, 'update']);
-        Route::delete('categories/{category}',       [CategoryController::class, 'destroy']);
+        Route::post('categories',                    [CategoryController::class, 'store'])->middleware('permission:categories.create');
+        Route::put('categories/{category}',          [CategoryController::class, 'update'])->middleware('permission:categories.update');
+        Route::patch('categories/{category}',        [CategoryController::class, 'update'])->middleware('permission:categories.update');
+        Route::delete('categories/{category}',       [CategoryController::class, 'destroy'])->middleware('permission:categories.delete');
 
-        Route::post('products',                      [ProductController::class, 'store']);
-        Route::put('products/{product}',             [ProductController::class, 'update']);
-        Route::patch('products/{product}',           [ProductController::class, 'update']);
-        Route::delete('products/{product}',          [ProductController::class, 'destroy']);
-        Route::post('products/{product}/duplicate',  [ProductController::class, 'duplicate']);
+        Route::post('products',                      [ProductController::class, 'store'])->middleware('permission:products.create');
+        Route::put('products/{product}',             [ProductController::class, 'update'])->middleware('permission:products.update');
+        Route::patch('products/{product}',           [ProductController::class, 'update'])->middleware('permission:products.update');
+        Route::delete('products/{product}',          [ProductController::class, 'destroy'])->middleware('permission:products.delete');
+        Route::post('products/{product}/duplicate',  [ProductController::class, 'duplicate'])->middleware('permission:products.create');
 
-        Route::post('products/{product}/images',                     [ProductImageController::class, 'store']);
-        Route::patch('products/{product}/images/{image}/set-primary',[ProductImageController::class, 'setPrimary']);
-        Route::delete('products/{product}/images/{image}',           [ProductImageController::class, 'destroy']);
+        Route::post('products/{product}/images',                     [ProductImageController::class, 'store'])->middleware('permission:products.update');
+        Route::patch('products/{product}/images/{image}/set-primary',[ProductImageController::class, 'setPrimary'])->middleware('permission:products.update');
+        Route::delete('products/{product}/images/{image}',           [ProductImageController::class, 'destroy'])->middleware('permission:products.update');
 
-        Route::post('products/{product}/videos',                     [ProductVideoController::class, 'store']);
-        Route::delete('products/{product}/videos/{video}',           [ProductVideoController::class, 'destroy']);
+        Route::post('products/{product}/videos',                     [ProductVideoController::class, 'store'])->middleware('permission:products.update');
+        Route::delete('products/{product}/videos/{video}',           [ProductVideoController::class, 'destroy'])->middleware('permission:products.update');
 
-        Route::post('products/{product}/documents',                  [ProductDocumentController::class, 'store']);
-        Route::delete('products/{product}/documents/{document}',     [ProductDocumentController::class, 'destroy']);
+        Route::post('products/{product}/documents',                  [ProductDocumentController::class, 'store'])->middleware('permission:products.update');
+        Route::delete('products/{product}/documents/{document}',     [ProductDocumentController::class, 'destroy'])->middleware('permission:products.update');
 
-        Route::post('products/{product}/suppliers',                  [ProductSupplierController::class, 'store']);
-        Route::put('products/{product}/suppliers/{supplier}',        [ProductSupplierController::class, 'update']);
-        Route::delete('products/{product}/suppliers/{supplier}',     [ProductSupplierController::class, 'destroy']);
+        Route::post('products/{product}/suppliers',                  [ProductSupplierController::class, 'store'])->middleware('permission:products.update');
+        Route::put('products/{product}/suppliers/{supplier}',        [ProductSupplierController::class, 'update'])->middleware('permission:products.update');
+        Route::delete('products/{product}/suppliers/{supplier}',     [ProductSupplierController::class, 'destroy'])->middleware('permission:products.update');
 
-        Route::post('storage/products/upload',                       [StorageGalleryController::class, 'upload']);
-        Route::post('storage/products/assign',                       [StorageGalleryController::class, 'assign']);
+        Route::post('storage/products/upload',                       [StorageGalleryController::class, 'upload'])->middleware('permission:products.update');
+        Route::post('storage/products/assign',                       [StorageGalleryController::class, 'assign'])->middleware('permission:products.update');
 
-        Route::post('third-partners',                     [ThirdPartnerController::class, 'store']);
-        Route::put('third-partners/{thirdPartner}',       [ThirdPartnerController::class, 'update']);
-        Route::patch('third-partners/{thirdPartner}',     [ThirdPartnerController::class, 'update']);
-        Route::delete('third-partners/{thirdPartner}',    [ThirdPartnerController::class, 'destroy']);
+        Route::post('third-partners',                     [ThirdPartnerController::class, 'store'])->middleware('permission:third_partners.create');
+        Route::put('third-partners/{thirdPartner}',       [ThirdPartnerController::class, 'update'])->middleware('permission:third_partners.update');
+        Route::patch('third-partners/{thirdPartner}',     [ThirdPartnerController::class, 'update'])->middleware('permission:third_partners.update');
+        Route::delete('third-partners/{thirdPartner}',    [ThirdPartnerController::class, 'destroy'])->middleware('permission:third_partners.delete');
         Route::post('third-partners/{thirdPartner}/order-pin', [ThirdPartnerController::class, 'regenerateOrderPin'])
-            ->middleware('throttle:20,1,order-pin');
+            ->middleware('throttle:20,1,order-pin')->middleware('permission:third_partners.update');
 
         // ── Imports ─────────────────────────────────────────────────────
-        Route::post('import/products',       [ImportController::class, 'products']);
-        Route::post('import/third-partners', [ImportController::class, 'thirdPartners']);
-        Route::post('import/categories',     [ImportController::class, 'categories']);
-        Route::post('import/brands',         [ImportController::class, 'brands']);
-        Route::post('import/preview',        [ImportController::class, 'preview']);
-        Route::post('import/run',            [ImportController::class, 'import']);
-        Route::get('import/template/{entity}', [ImportController::class, 'template']);
+        Route::post('import/products',       [ImportController::class, 'products'])->middleware('permission:imports.access');
+        Route::post('import/third-partners', [ImportController::class, 'thirdPartners'])->middleware('permission:imports.access');
+        Route::post('import/categories',     [ImportController::class, 'categories'])->middleware('permission:imports.access');
+        Route::post('import/brands',         [ImportController::class, 'brands'])->middleware('permission:imports.access');
+        Route::post('import/preview',        [ImportController::class, 'preview'])->middleware('permission:imports.access');
+        Route::post('import/run',            [ImportController::class, 'import'])->middleware('permission:imports.access');
+        Route::get('import/template/{entity}', [ImportController::class, 'template'])->middleware('permission:imports.access');
     });
 
     // ── Prix de vente : revision en masse ─────────────────────────────────
@@ -346,19 +346,23 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     });
 
     // ── Saisie courante (admin, manager, cashier) ─────────────────────────
-    Route::middleware('role:admin,manager,cashier')->group(function () {
-        Route::post('third-partners/{thirdPartner}/bulk-payment',     [ThirdPartnerController::class, 'bulkPayment']);
+    Route::group([], function () {
+        Route::post('third-partners/{thirdPartner}/bulk-payment',     [ThirdPartnerController::class, 'bulkPayment'])->middleware('permission:payments.create');
 
         // ── Trésorerie : saisie (dépenses, recettes, virements) ───────
-        Route::post('cash-transactions',                       [CashTransactionController::class, 'store']);
-        Route::post('cash-transactions/{cashTransaction}',     [CashTransactionController::class, 'update']);
-        Route::put('cash-transactions/{cashTransaction}',      [CashTransactionController::class, 'update']);
-        Route::delete('cash-transactions/{cashTransaction}',   [CashTransactionController::class, 'destroy']);
-        Route::post('cash-transfers',                          [CashTransactionController::class, 'transfer']);
-        Route::post('cash-recurrences/run',                    [CashRecurrenceController::class, 'run']);
+        Route::post('cash-transactions',                       [CashTransactionController::class, 'store'])->middleware('permission:treasury.create');
+        Route::post('cash-transactions/{cashTransaction}',     [CashTransactionController::class, 'update'])->middleware('permission:treasury.update');
+        Route::put('cash-transactions/{cashTransaction}',      [CashTransactionController::class, 'update'])->middleware('permission:treasury.update');
+        Route::delete('cash-transactions/{cashTransaction}',   [CashTransactionController::class, 'destroy'])->middleware('permission:treasury.delete');
+        Route::post('cash-transfers',                          [CashTransactionController::class, 'transfer'])->middleware('permission:treasury.create');
+        Route::post('cash-recurrences/run',                    [CashRecurrenceController::class, 'run'])->middleware('permission:treasury.create');
 
+        Route::middleware('permission:'.implode(',', array_map(fn ($t) => "doc_{$t}.create", array_keys(\App\Models\DocumentHeader::TYPE_LABELS))))->group(function () {
+        // La liste sert à tout formulaire de document, pas seulement aux réglages.
+        Route::get('document-incrementors', [DocumentIncrementorController::class, 'index']);
         Route::get('document-incrementors/{documentIncrementor}/reserve',  [DocumentIncrementorController::class, 'reserveNext']);
         Route::post('document-incrementors/{documentIncrementor}/confirm', [DocumentIncrementorController::class, 'confirmNext']);
+        });
 
         Route::middleware('document.access')->group(function () {
             // ── Sales workflow (Ventes) ───────────────────────────────────
@@ -392,7 +396,8 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
 
         // ── Import API — agent de saisie des achats (factures fournisseurs\CLAUDE.md) ──
         // Jeton dédié requis avec l'ability "achats:import" (PurchaseImportRequest::authorize()).
-        Route::middleware('throttle:60,1')->group(function () {
+        // Comptes de service des agents (rôle caissier) : jeton à ability dédiée, rôle inchangé.
+        Route::middleware(['role:admin,manager,cashier', 'throttle:60,1'])->group(function () {
             Route::post('achats/import', [\App\Http\Controllers\Api\PurchaseImportController::class, 'store']);
             Route::get('achats/import/{externalId}', [\App\Http\Controllers\Api\PurchaseImportController::class, 'show'])
                 ->where('externalId', '[A-Za-z0-9\-_]+');
@@ -402,7 +407,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
 
         // ── Import API — agent de facturation client (facturation clients\CLAUDE.md) ──
         // Jeton dédié requis avec l'ability "ventes:whatsapp-import" (WhatsAppOrderImportRequest::authorize()).
-        Route::middleware('throttle:60,1')->group(function () {
+        Route::middleware(['role:admin,manager,cashier', 'throttle:60,1'])->group(function () {
             Route::post('ventes/whatsapp-import', [\App\Http\Controllers\Api\Ventes\WhatsAppOrderController::class, 'store']);
             Route::get('ventes/whatsapp-import/{externalId}', [\App\Http\Controllers\Api\Ventes\WhatsAppOrderController::class, 'show'])
                 ->where('externalId', '[A-Za-z0-9\-_]+');
@@ -452,7 +457,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
             ->whereNumber(['event', 'product']);
 
         // Relances de paiement : contrôle des encaissements par l'agent Recouvrement, brouillons validés par un humain.
-        Route::middleware(['role:admin,manager', 'throttle:30,1,relances'])->prefix('ventes/relances')->group(function () {
+        Route::middleware(['permission:reminders.manage', 'throttle:30,1,relances'])->prefix('ventes/relances')->group(function () {
             $c = \App\Http\Controllers\Api\Ventes\PaymentReminderController::class;
             Route::get('/',                          [$c, 'index']);
             Route::post('controle',                  [$c, 'control']);
@@ -463,23 +468,23 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     });
 
     // ── Stock write (admin, manager, warehouse) ───────────────────────────
-    Route::middleware('role:admin,manager,warehouse')->group(function () {
-        Route::patch('warehouse-stocks/{warehouseHasStock}', [WarehouseStockController::class, 'update']);
+    Route::group([], function () {
+        Route::patch('warehouse-stocks/{warehouseHasStock}', [WarehouseStockController::class, 'update'])->middleware('permission:stock.manage');
 
         // Transfers
-        Route::post('warehouse-transfers',                                            [WarehouseTransferController::class, 'store']);
-        Route::put('warehouse-transfers/{warehouseTransfer}',                         [WarehouseTransferController::class, 'update']);
-        Route::post('warehouse-transfers/{warehouseTransfer}/execute',                [WarehouseTransferController::class, 'execute']);
-        Route::post('warehouse-transfers/{warehouseTransfer}/cancel',                 [WarehouseTransferController::class, 'cancel']);
-        Route::delete('warehouse-transfers/{warehouseTransfer}',                      [WarehouseTransferController::class, 'destroy']);
+        Route::post('warehouse-transfers',                                            [WarehouseTransferController::class, 'store'])->middleware('permission:stock.transfer');
+        Route::put('warehouse-transfers/{warehouseTransfer}',                         [WarehouseTransferController::class, 'update'])->middleware('permission:stock.transfer');
+        Route::post('warehouse-transfers/{warehouseTransfer}/execute',                [WarehouseTransferController::class, 'execute'])->middleware('permission:stock.transfer');
+        Route::post('warehouse-transfers/{warehouseTransfer}/cancel',                 [WarehouseTransferController::class, 'cancel'])->middleware('permission:stock.transfer');
+        Route::delete('warehouse-transfers/{warehouseTransfer}',                      [WarehouseTransferController::class, 'destroy'])->middleware('permission:stock.transfer');
 
         // Stock operations (manual entry, exit, adjustment)
-        Route::post('stock/entree',                                                   [StockOperationController::class, 'entree']);
-        Route::post('stock/sortie',                                                   [StockOperationController::class, 'sortie']);
-        Route::post('stock/ajustement',                                               [StockOperationController::class, 'ajustement']);
+        Route::post('stock/entree',                                                   [StockOperationController::class, 'entree'])->middleware('permission:stock.manage');
+        Route::post('stock/sortie',                                                   [StockOperationController::class, 'sortie'])->middleware('permission:stock.manage');
+        Route::post('stock/ajustement',                                               [StockOperationController::class, 'ajustement'])->middleware('permission:stock.adjust');
 
         // Inventaire : feuilles préparées par l'agent Stocks, comptage, application des écarts (par un humain).
-        Route::middleware('throttle:30,1,inventaire')->prefix('stock/inventaires')->group(function () {
+        Route::middleware(['permission:stock.adjust', 'throttle:30,1,inventaire'])->prefix('stock/inventaires')->group(function () {
             $c = \App\Http\Controllers\Api\Stock\InventoryController::class;
             Route::get('/',                         [$c, 'index']);
             Route::post('/',                        [$c, 'store']);
@@ -494,29 +499,29 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
             Route::post('stock/documents/{document}/annuler',                             [DocumentStockController::class, 'annuler']);
         });
 
-        Route::post('stock-mouvements',                                               [StockMouvementController::class, 'store']);
+        Route::post('stock-mouvements',                                               [StockMouvementController::class, 'store'])->middleware('permission:stock.manage');
     });
 
     // ── POS (gated on tenant feature flag) ─────────────────────────────────
     Route::middleware(['feature:pos', 'permission:pos.access'])->prefix('pos')->group(function () {
         // Terminals (admin/manager)
-        Route::middleware('role:admin,manager,cashier')->group(function () {
+        Route::group([], function () {
             Route::get('terminals',              [PosTerminalController::class, 'index']);
-            Route::post('terminals',             [PosTerminalController::class, 'store']);
+            Route::post('terminals',             [PosTerminalController::class, 'store'])->middleware('permission:pos.manage_terminals');
             Route::get('terminals/{terminal}',   [PosTerminalController::class, 'show']);
-            Route::put('terminals/{terminal}',   [PosTerminalController::class, 'update']);
-            Route::delete('terminals/{terminal}',[PosTerminalController::class, 'destroy']);
+            Route::put('terminals/{terminal}',   [PosTerminalController::class, 'update'])->middleware('permission:pos.manage_terminals');
+            Route::delete('terminals/{terminal}',[PosTerminalController::class, 'destroy'])->middleware('permission:pos.manage_terminals');
         });
 
         // Sessions
-        Route::get('sessions',                  [PosSessionController::class, 'index'])->middleware('role:admin,manager');
+        Route::get('sessions',                  [PosSessionController::class, 'index'])->middleware('permission:pos.supervise');
         Route::post('sessions/open',           [PosSessionController::class, 'open'])->middleware('permission:pos.open_session');
         Route::post('sessions/{session}/close', [PosSessionController::class, 'close'])->middleware('permission:pos.close_session');
-        Route::post('sessions/{session}/force-close', [PosSessionController::class, 'forceClose'])->middleware('role:admin,manager');
+        Route::post('sessions/{session}/force-close', [PosSessionController::class, 'forceClose'])->middleware('permission:pos.supervise');
         // La validation du comptage fait entrer l'argent de la caisse en
         // tresorerie : elle est reservee a un responsable, jamais au caissier
         // qui a compte.
-        Route::post('sessions/{session}/valider', [PosSessionController::class, 'validate_session'])->middleware('role:admin,manager');
+        Route::post('sessions/{session}/valider', [PosSessionController::class, 'validate_session'])->middleware('permission:pos.supervise');
         Route::get('sessions/current',          [PosSessionController::class, 'current']);
 
         // Live session stats (sales by payment method, refreshed during the session)
@@ -571,7 +576,6 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
         Route::put('structures/{structureIncrementor}',             [StructureIncrementorController::class, 'update']);
         Route::delete('structures/{structureIncrementor}',          [StructureIncrementorController::class, 'destroy']);
 
-        Route::get('document-incrementors',                              [DocumentIncrementorController::class, 'index']);
         Route::post('document-incrementors',                             [DocumentIncrementorController::class, 'store']);
         Route::get('document-incrementors/{document_incrementor}',       [DocumentIncrementorController::class, 'show']);
         Route::put('document-incrementors/{document_incrementor}',       [DocumentIncrementorController::class, 'update']);
@@ -610,7 +614,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     Route::get('price-lists-resolve', [PriceListController::class, 'resolve']);
 
     // ── Price Lists / Tarifs (admin, manager) ────────────────────────────
-    Route::middleware('role:admin,manager')->group(function () {
+    Route::middleware('permission:pricing.manage')->group(function () {
         Route::get('price-lists',                        [PriceListController::class, 'index']);
         Route::get('price-lists/{id}',                   [PriceListController::class, 'show']);
         Route::post('price-lists',                       [PriceListController::class, 'store']);
@@ -622,29 +626,29 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     });
 
     // ── Marketing & Promotions (admin, manager) ──────────────────────────
-    Route::middleware('role:admin,manager')->group(function () {
-        Route::get('promotions',                   [PromotionController::class, 'index']);
-        Route::post('promotions',                  [PromotionController::class, 'store']);
-        Route::get('promotions/{promotion}',       [PromotionController::class, 'show']);
-        Route::put('promotions/{promotion}',       [PromotionController::class, 'update']);
-        Route::delete('promotions/{promotion}',    [PromotionController::class, 'destroy']);
+    Route::group([], function () {
+        Route::get('promotions',                   [PromotionController::class, 'index'])->middleware('permission:marketing.manage');
+        Route::post('promotions',                  [PromotionController::class, 'store'])->middleware('permission:marketing.manage');
+        Route::get('promotions/{promotion}',       [PromotionController::class, 'show'])->middleware('permission:marketing.manage');
+        Route::put('promotions/{promotion}',       [PromotionController::class, 'update'])->middleware('permission:marketing.manage');
+        Route::delete('promotions/{promotion}',    [PromotionController::class, 'destroy'])->middleware('permission:marketing.manage');
 
-        Route::get('slides',                 [SlideController::class, 'index']);
-        Route::get('slides/{slide}',         [SlideController::class, 'show']);
-        Route::post('slides',                [SlideController::class, 'store']);
-        Route::put('slides/{slide}',         [SlideController::class, 'update']);
-        Route::patch('slides/{slide}',       [SlideController::class, 'update']);
-        Route::delete('slides/{slide}',      [SlideController::class, 'destroy']);
-        Route::post('slides/reorder',        [SlideController::class, 'reorder']);
+        Route::get('slides',                 [SlideController::class, 'index'])->middleware('permission:marketing.manage');
+        Route::get('slides/{slide}',         [SlideController::class, 'show'])->middleware('permission:marketing.manage');
+        Route::post('slides',                [SlideController::class, 'store'])->middleware('permission:marketing.manage');
+        Route::put('slides/{slide}',         [SlideController::class, 'update'])->middleware('permission:marketing.manage');
+        Route::patch('slides/{slide}',       [SlideController::class, 'update'])->middleware('permission:marketing.manage');
+        Route::delete('slides/{slide}',      [SlideController::class, 'destroy'])->middleware('permission:marketing.manage');
+        Route::post('slides/reorder',        [SlideController::class, 'reorder'])->middleware('permission:marketing.manage');
 
         // Variant Options
-        Route::get('variant-options',                             [VariantOptionController::class, 'index']);
-        Route::post('variant-options',                            [VariantOptionController::class, 'store']);
-        Route::put('variant-options/{id}',                        [VariantOptionController::class, 'update']);
-        Route::delete('variant-options/{id}',                     [VariantOptionController::class, 'destroy']);
-        Route::post('variant-options/{id}/values',                [VariantOptionController::class, 'storeValue']);
-        Route::put('variant-options/{id}/values/{valueId}',       [VariantOptionController::class, 'updateValue']);
-        Route::delete('variant-options/{id}/values/{valueId}',    [VariantOptionController::class, 'destroyValue']);
+        Route::get('variant-options',                             [VariantOptionController::class, 'index'])->middleware('permission:products.update');
+        Route::post('variant-options',                            [VariantOptionController::class, 'store'])->middleware('permission:products.update');
+        Route::put('variant-options/{id}',                        [VariantOptionController::class, 'update'])->middleware('permission:products.update');
+        Route::delete('variant-options/{id}',                     [VariantOptionController::class, 'destroy'])->middleware('permission:products.update');
+        Route::post('variant-options/{id}/values',                [VariantOptionController::class, 'storeValue'])->middleware('permission:products.update');
+        Route::put('variant-options/{id}/values/{valueId}',       [VariantOptionController::class, 'updateValue'])->middleware('permission:products.update');
+        Route::delete('variant-options/{id}/values/{valueId}',    [VariantOptionController::class, 'destroyValue'])->middleware('permission:products.update');
     });
 });
 

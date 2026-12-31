@@ -218,8 +218,7 @@ class PosSessionController extends Controller
     public function liveStats(PosSession $session): JsonResponse
     {
         $user = auth()->user();
-        $roleName = $user?->role?->name;
-        $isPrivileged = in_array($roleName, ['admin', 'manager'], true);
+        $isPrivileged = $user?->isAdmin() || $user?->hasPermission('pos.supervise');
 
         if (!$isPrivileged && $session->user_id !== $user?->id) {
             return response()->json(['message' => 'Accès refusé.'], 403);

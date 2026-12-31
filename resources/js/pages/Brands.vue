@@ -7,7 +7,7 @@
         <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">{{ $t('brands.subtitle') }}</p>
       </div>
       <div class="flex items-center gap-2">
-        <button
+        <button v-if="auth.hasPermission('brands.create')"
           class="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openCreate"
         >
@@ -88,7 +88,7 @@
       </template>
       <template #actions="{ row }">
         <div class="flex items-center justify-end gap-2">
-          <button
+          <button v-if="auth.hasPermission('brands.update')"
             class="p-1.5 rounded-lg text-accent hover:bg-primary-50 transition"
             :title="$t('common.update')"
             @click="openEdit(row)"
@@ -101,7 +101,7 @@
               />
             </svg>
           </button>
-          <button
+          <button v-if="auth.hasPermission('brands.delete')"
             class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition"
             :title="$t('common.delete')"
             @click="confirmDelete(row)"

@@ -211,7 +211,7 @@ class DocumentHeader extends Model
             return false;
         }
 
-        return !($user?->isAdmin() || $user?->isManager());
+        return !($user?->isAdmin() || $user?->hasPermission('pos.supervise'));
     }
 
     public function lignes(): HasMany

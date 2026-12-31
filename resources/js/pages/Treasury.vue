@@ -9,7 +9,7 @@
         <p class="text-sm text-stone-500 dark:text-gray-400 mt-1">{{ $t('treasury.subtitle') }}</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <button
+        <button v-if="auth.hasPermission('treasury.create')"
           class="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-[11px] transition"
           @click="openTransaction('out')"
         >
@@ -18,7 +18,7 @@
           </svg>
           {{ $t('treasury.newExpense') }}
         </button>
-        <button
+        <button v-if="auth.hasPermission('treasury.create')"
           class="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-[11px] transition"
           @click="openTransaction('in')"
         >
@@ -27,7 +27,7 @@
           </svg>
           {{ $t('treasury.newIncome') }}
         </button>
-        <button
+        <button v-if="auth.hasPermission('treasury.create')"
           class="flex items-center gap-2 px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openTransfer"
         >
@@ -390,7 +390,7 @@
                   </svg>
                 </a>
                 <button
-                  v-if="row.ct_status === 'active'"
+                  v-if="auth.hasPermission('treasury.update') && (row.ct_status === 'active')"
                   class="inline-flex p-1.5 text-gray-400 hover:text-accent transition"
                   :title="$t('common.edit')"
                   @click="openTransaction(row.ct_direction, row)"
@@ -447,7 +447,7 @@
     <!-- ── Onglet : Comptes ──────────────────────────────────────── -->
     <div v-show="activeTab === 'accounts'" class="space-y-3">
       <div class="flex justify-end">
-        <button
+        <button v-if="auth.hasPermission('treasury.manage')"
           class="px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openAccount()"
         >
@@ -481,7 +481,7 @@
                 {{ fmt(acc.balance) }}
               </td>
               <td class="px-4 py-3 text-right">
-                <button
+                <button v-if="auth.hasPermission('treasury.manage')"
                   class="inline-flex p-1.5 text-gray-400 hover:text-accent"
                   :title="$t('common.edit')"
                   @click="openAccount(acc)"
@@ -504,7 +504,7 @@
     <!-- ── Onglet : Catégories ───────────────────────────────────── -->
     <div v-show="activeTab === 'categories'" class="space-y-3">
       <div class="flex justify-end">
-        <button
+        <button v-if="auth.hasPermission('treasury.manage')"
           class="px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openCategory()"
         >
@@ -536,7 +536,7 @@
                 </span>
               </td>
               <td class="px-4 py-3 text-right">
-                <button
+                <button v-if="auth.hasPermission('treasury.manage')"
                   class="inline-flex p-1.5 text-gray-400 hover:text-accent"
                   :title="$t('common.edit')"
                   @click="openCategory(cat)"
@@ -559,14 +559,14 @@
     <!-- ── Onglet : Récurrences ──────────────────────────────────── -->
     <div v-show="activeTab === 'recurrences'" class="space-y-3">
       <div class="flex justify-end gap-2">
-        <button
+        <button v-if="auth.hasPermission('treasury.create')"
           class="px-4 py-2.5 border border-stone-200 dark:border-gray-600 text-stone-700 dark:text-gray-200 text-sm font-semibold rounded-[11px] hover:bg-gray-50 dark:hover:bg-gray-700 transition"
           :disabled="running"
           @click="runNow"
         >
           {{ running ? $t('common.loading') : $t('treasury.runNow') }}
         </button>
-        <button
+        <button v-if="auth.hasPermission('treasury.manage')"
           class="px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold rounded-[11px] transition"
           @click="openRecurrence()"
         >
@@ -606,7 +606,7 @@
                 {{ rec.cr_direction === 'in' ? '+' : '−' }}{{ fmt(rec.cr_amount) }}
               </td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
-                <button
+                <button v-if="auth.hasPermission('treasury.manage')"
                   class="inline-flex p-1.5 text-gray-400 hover:text-accent"
                   :title="$t('common.edit')"
                   @click="openRecurrence(rec)"
@@ -619,7 +619,7 @@
                     />
                   </svg>
                 </button>
-                <button
+                <button v-if="auth.hasPermission('treasury.manage')"
                   class="inline-flex p-1.5 text-gray-400 hover:text-red-600"
                   :title="$t('common.delete')"
                   @click="deleteRecurrence(rec)"

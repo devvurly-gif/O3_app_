@@ -75,6 +75,12 @@ class Handler extends ExceptionHandler
                 : response('Adresse inconnue.', 404, ['Content-Type' => 'text/plain; charset=UTF-8']);
         });
 
+        // Requête non connectée sans en-tête « Accept: application/json » : un
+        // refus, pas une redirection vers une route « login » qui n'existe pas.
+        $this->renderable(fn (AuthenticationException $e, Request $request) => $request->is('api/*') || $request->expectsJson()
+            ? response()->json(['message' => 'Unauthenticated.'], 401)
+            : redirect()->guest('/login'));
+
         /**
          * Enveloppe JSON stable pour les exceptions non gérées de l'API.
          *

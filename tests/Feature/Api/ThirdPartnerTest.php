@@ -78,12 +78,16 @@ class ThirdPartnerTest extends TestCase
         $this->assertSoftDeleted('third_partners', ['id' => $partner->id]);
     }
 
-    public function test_cashier_cannot_manage_partners(): void
+    public function test_cashier_cannot_change_or_delete_partners(): void
     {
         $cashier = User::factory()->cashier()->create();
+        $partner = \App\Models\ThirdPartner::factory()->customer()->create();
 
         $this->actingAs($cashier, 'sanctum')
-             ->postJson('/api/third-partners', ['tp_title' => 'Test'])
+             ->putJson("/api/third-partners/{$partner->id}", ['tp_title' => 'Test'])
+             ->assertForbidden();
+        $this->actingAs($cashier, 'sanctum')
+             ->deleteJson("/api/third-partners/{$partner->id}")
              ->assertForbidden();
     }
 }

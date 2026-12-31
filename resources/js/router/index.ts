@@ -9,6 +9,7 @@ declare module 'vue-router' {
     title?: string
     breadcrumb?: string
     adminOnly?: boolean
+    permission?: string
     guest?: boolean
     public?: boolean
   }
@@ -75,7 +76,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/price-lists',
     component: () => import('../pages/PriceLists.vue'),
-    meta: { layout: 'app', title: 'Price Lists', breadcrumb: 'Price Lists' },
+    meta: { permission: 'pricing.manage', layout: 'app', title: 'Price Lists', breadcrumb: 'Price Lists' },
   },
   {
     path: '/products/labels',
@@ -199,7 +200,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/reports',
     component: () => import('../pages/Reports.vue'),
-    meta: { layout: 'app', title: 'Rapports', breadcrumb: 'Rapports' },
+    meta: { permission: 'reports.access', layout: 'app', title: 'Rapports', breadcrumb: 'Rapports' },
   },
 
   // Storage Gallery
@@ -213,7 +214,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/marketing/promotions',
     component: () => import('../pages/marketing/Promotions.vue'),
-    meta: { layout: 'app', title: 'Promotions & Bannières', breadcrumb: 'Marketing' },
+    meta: { permission: 'marketing.manage', layout: 'app', title: 'Promotions & Bannières', breadcrumb: 'Marketing' },
   },
   {
     path: '/marketing/slides',
@@ -300,7 +301,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../pages/settings/PosSessions.vue'),
     // Plus adminOnly : valider une caisse est un geste de responsable, et le
     // serveur ouvre deja la route a admin comme a manager.
-    meta: { layout: 'app', title: 'Sessions POS', breadcrumb: 'Sessions POS' },
+    meta: { permission: 'pos.supervise', layout: 'app', title: 'Sessions POS', breadcrumb: 'Sessions POS' },
   },
   {
     path: '/settings/bulk-prices',
@@ -400,6 +401,10 @@ router.beforeEach(async (to) => {
 
   // ── 3. Admin-only guard ────────────────────────────────────────
   if (to.meta.adminOnly && auth.userRole !== 'admin') {
+    return { path: '/dashboard' }
+  }
+
+  if (to.meta.permission && !auth.hasPermission(to.meta.permission)) {
     return { path: '/dashboard' }
   }
 
