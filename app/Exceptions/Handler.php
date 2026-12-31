@@ -12,6 +12,7 @@ use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Stancl\Tenancy\Exceptions\TenantCouldNotBeIdentifiedOnDomainException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -26,6 +27,15 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+    ];
+
+    /**
+     * Jamais écrites au journal.
+     *
+     * @var array<int, class-string<Throwable>>
+     */
+    protected $dontReport = [
+        TenantCouldNotBeIdentifiedOnDomainException::class,
     ];
 
     /**
@@ -51,6 +61,20 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
+        /**
+         * Sous-domaine sans client : robots qui énumèrent le DNS joker, anciens
+         * clients. C'est une adresse qui n'existe pas, pas une panne : 404, et
+         * rien au journal. La pile d'appels de chacune de ces requêtes avait
+         * fini par représenter 99,8 % d'un laravel.log de 7,6 Go.
+         *
+         * Déclaré avant l'enveloppe JSON ci-dessous, qui sinon répondrait 500.
+         */
+        $this->renderable(function (TenantCouldNotBeIdentifiedOnDomainException $e, Request $request) {
+            return $request->expectsJson()
+                ? response()->json(['message' => 'Adresse inconnue.'], 404)
+                : response('Adresse inconnue.', 404, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        });
+
         /**
          * Enveloppe JSON stable pour les exceptions non gérées de l'API.
          *
