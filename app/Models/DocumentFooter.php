@@ -46,6 +46,33 @@ class DocumentFooter extends Model
         'payment_date'   => 'date',
     ];
 
+    private const CREDIT_TYPES = ['CreditNoteSale', 'CreditNotePurchase'];
+
+    private const CREDITABLE_TYPES = [
+        'DeliveryNote', 'InvoiceSale', 'TicketSale', 'ReceiptNotePurchase', 'InvoicePurchase',
+    ];
+
+    protected static function booted(): void
+    {
+        // Le total d'un avoir arrive avec son pied, créé après l'en-tête.
+        static::saved(function (DocumentFooter $footer) {
+            $header = $footer->header;
+
+            if ($header && in_array($header->document_type, self::CREDIT_TYPES, true)) {
+                self::applyCreditNote($header);
+            }
+        });
+
+        // Une facture issue d'un bon retourné naît déjà diminuée de l'avoir.
+        // Sur `created` et non `saved` : ce dernier se redéclenche à chaque
+        // `update()`, même sans changement, et bouclait sans fin.
+        static::created(function (DocumentFooter $footer) {
+            if ($footer->creditedAmount() > 0) {
+                $footer->applyCredits();
+            }
+        });
+    }
+
     public function header(): BelongsTo
     {
         return $this->belongsTo(DocumentHeader::class, 'document_header_id');
@@ -75,7 +102,68 @@ class DocumentFooter extends Model
             ->sum('amount');
         $this->update([
             'amount_paid' => $totalPaid,
-            'amount_due'  => max(0, $this->total_ttc - $totalPaid),
+            'amount_due'  => max(0, round($this->total_ttc - $totalPaid - $this->creditedAmount(), 2)),
+        ]);
+    }
+
+    /**
+     * Ce que les avoirs retirent du reste à payer de ce document : ceux qui le
+     * visent, et pour une facture ceux du bon dont elle est issue (la
+     * marchandise a pu revenir avant la facturation).
+     */
+    public function creditedAmount(): float
+    {
+        $header = $this->header;
+
+        if (! $header || ! in_array($header->document_type, self::CREDITABLE_TYPES, true)) {
+            return 0.0;
+        }
+
+        $sources = [$header->id];
+
+        if ($header->parent_id && in_array($header->document_type, ['InvoiceSale', 'InvoicePurchase'], true)) {
+            $parentType = DocumentHeader::withTrashed()->whereKey($header->parent_id)->value('document_type');
+
+            if (in_array($parentType, ['DeliveryNote', 'ReceiptNotePurchase'], true)) {
+                $sources[] = $header->parent_id;
+            }
+        }
+
+        return (float) self::query()
+            ->whereHas('header', fn ($q) => $q
+                ->whereIn('parent_id', $sources)
+                ->whereIn('document_type', self::CREDIT_TYPES)
+                ->whereNotIn('status', ['draft', 'cancelled']))
+            ->sum('total_ttc');
+    }
+
+    /**
+     * Après un avoir (créé, modifié, annulé, supprimé) : recalcule le reste dû
+     * du document visé et des factures qui en sont issues. `amount_paid` n'est
+     * pas touché, et un document soldé par le seul avoir ne devient pas « Payé ».
+     */
+    public static function applyCreditNote(DocumentHeader $creditNote): void
+    {
+        if (! $creditNote->parent_id || ! in_array($creditNote->document_type, self::CREDIT_TYPES, true)) {
+            return;
+        }
+
+        $targets = DocumentHeader::query()
+            ->whereKey($creditNote->parent_id)
+            ->orWhere(fn ($q) => $q
+                ->where('parent_id', $creditNote->parent_id)
+                ->whereIn('document_type', ['InvoiceSale', 'InvoicePurchase']))
+            ->pluck('id');
+
+        foreach (self::query()->whereIn('document_header_id', $targets)->get() as $footer) {
+            $footer->applyCredits();
+        }
+    }
+
+    public function applyCredits(): void
+    {
+        $this->update([
+            'amount_due' => max(0, round($this->total_ttc - $this->amount_paid - $this->creditedAmount(), 2)),
         ]);
     }
 
@@ -94,7 +182,8 @@ class DocumentFooter extends Model
         if (!$header) return;
 
         $status = match(true) {
-            $this->isPaid()    => 'paid',
+            // Soldé par un avoir sans un sou versé : ce n'est pas « Payé ».
+            $this->isPaid() && ($this->amount_paid > 0 || $this->creditedAmount() == 0) => 'paid',
             $this->isPartial() => 'partial',
             default            => null,
         };

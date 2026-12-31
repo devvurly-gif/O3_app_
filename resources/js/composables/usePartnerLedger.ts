@@ -47,6 +47,22 @@ function totalTtcOf(docs: any[]): number {
   return docs.reduce((sum, doc) => sum + Number(doc.footer?.total_ttc ?? 0), 0)
 }
 
+/**
+ * La part des avoirs deja retiree du reste du des documents comptes : le serveur
+ * diminue celui du document vise (ou de la facture qui en est issue).
+ */
+function appliedCredits(credits: any[], countable: any[]): number {
+  return countable.reduce((sum, doc) => {
+    const sources = [doc.id]
+    if (['InvoiceSale', 'InvoicePurchase'].includes(doc.document_type) && doc.parent_id) sources.push(doc.parent_id)
+    const linked = totalTtcOf(credits.filter((c) => c.parent_id && sources.includes(c.parent_id)))
+    // Ce qui manque au reste du pour faire total - paye : la part deja retiree.
+    const removed =
+      Number(doc.footer?.total_ttc ?? 0) - Number(doc.footer?.amount_paid ?? 0) - Number(doc.footer?.amount_due ?? 0)
+    return sum + Math.min(linked, Math.max(0, removed))
+  }, 0)
+}
+
 function amountDueOf(docs: any[]): number {
   return docs.reduce((sum, doc) => sum + Number(doc.footer?.amount_due ?? 0), 0)
 }
@@ -91,10 +107,13 @@ export function usePartnerLedger(detail: MaybeRefOrGetter<any>, options: Partner
 
   const totalTtc = computed(() => totalTtcOf(countableDocuments.value) - totalTtcOf(deductibleDocuments.value))
 
-  const totalDue = computed(
-    () =>
-      amountDueOf(countableDocuments.value) -
-      (options.deductFullAmountFromDue ? totalTtcOf : amountDueOf)(deductibleDocuments.value))
+  const totalDue = computed(() => {
+    const deduction = options.deductFullAmountFromDue
+      ? totalTtcOf(deductibleDocuments.value) - appliedCredits(deductibleDocuments.value, countableDocuments.value)
+      : amountDueOf(deductibleDocuments.value)
+
+    return amountDueOf(countableDocuments.value) - deduction
+  })
 
   const totalPaid = computed(() => amountPaidOf(countableDocuments.value) - amountPaidOf(deductibleDocuments.value))
 

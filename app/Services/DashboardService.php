@@ -588,7 +588,11 @@ class DashboardService
             ->groupBy('client')
             ->pluck('total', 'client');
 
-        $due = $byClient($this->salesHeaders()->whereNotIn('status', ['paid', 'cancelled']), 'document_footers.amount_due');
+        // total − payé, et non amount_due : celui-ci est déjà diminué des avoirs.
+        $due = $byClient(
+            $this->salesHeaders()->whereNotIn('status', ['paid', 'cancelled']),
+            'document_footers.total_ttc - COALESCE(document_footers.amount_paid, 0)',
+        );
         $credits = $byClient(
             $this->creditNotes('CreditNoteSale'),
             'document_footers.total_ttc - COALESCE(document_footers.amount_paid, 0)',
@@ -675,6 +679,10 @@ class DashboardService
         $signedCost = "CASE WHEN h.document_type <> 'CreditNoteSale' THEN document_lignes.quantity * {$cost}"
             . " WHEN h.goods_returned = 1 THEN -(document_lignes.quantity * {$cost}) ELSE 0 END";
 
+        // Les lignes copiées par un retour n'ont pas de total : on le refait
+        // depuis la quantité, le prix et la remise.
+        $creditHt = 'document_lignes.quantity * document_lignes.unit_price * (1 - COALESCE(document_lignes.discount_percent, 0) / 100)';
+
         $row = DocumentLigne::query()
             ->join('document_headers as h', 'h.id', '=', 'document_lignes.document_header_id')
             ->leftJoin('products as p', 'p.id', '=', 'document_lignes.product_id')
@@ -684,7 +692,7 @@ class DashboardService
                 ->whereIn('h.id', $this->salesHeaders($from, $to)->whereNotIn('status', self::NON_COUNTING_STATUSES)->select('id'))
                 ->orWhereIn('h.id', $this->creditNotes('CreditNoteSale', $from, $to)->select('id')))
             ->selectRaw("
-                COALESCE(SUM(CASE WHEN h.document_type = 'CreditNoteSale' THEN -document_lignes.total_ligne_ht ELSE document_lignes.total_ligne_ht END), 0) AS revenue,
+                COALESCE(SUM(CASE WHEN h.document_type = 'CreditNoteSale' THEN -({$creditHt}) ELSE document_lignes.total_ligne_ht END), 0) AS revenue,
                 COALESCE(SUM({$signedCost}), 0)                          AS cogs,
                 COALESCE(SUM(CASE WHEN {$cost} = 0 THEN 1 ELSE 0 END), 0) AS uncosted
             ")

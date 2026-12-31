@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Events\PartnerEncoursUpdated;
+use App\Models\DocumentFooter;
 use App\Models\DocumentHeader;
 
 /**
@@ -18,16 +19,22 @@ class DocumentHeaderObserver
 
     public function updated(DocumentHeader $document): void
     {
+        if ($document->wasChanged('status')) {
+            DocumentFooter::applyCreditNote($document);
+        }
+
         $this->recalculatePartnerEncours($document);
     }
 
     public function deleted(DocumentHeader $document): void
     {
+        DocumentFooter::applyCreditNote($document);
         $this->recalculatePartnerEncours($document);
     }
 
     public function restored(DocumentHeader $document): void
     {
+        DocumentFooter::applyCreditNote($document);
         $this->recalculatePartnerEncours($document);
     }
 
