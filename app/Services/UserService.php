@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class UserService
 {
@@ -29,7 +30,20 @@ class UserService
             unset($data['password']);
         }
 
+        // Un compte coupé, rétrogradé ou dont le mot de passe change ne garde
+        // aucune session ouverte (sauf celle de qui se modifie lui-même).
+        $revoke = isset($data['password'])
+            || (isset($data['role_id']) && (int) $data['role_id'] !== (int) $user->role_id)
+            || (array_key_exists('is_active', $data) && ! $data['is_active']);
+
         $this->users->update($user, $data);
+
+        if ($revoke) {
+            $token = auth()->id() === $user->id ? auth()->user()?->currentAccessToken() : null;
+            $current = $token instanceof PersonalAccessToken ? $token->getKey() : null;
+            $user->tokens()->when($current, fn ($q) => $q->whereKeyNot($current))->delete();
+        }
+
         return $user->fresh();
     }
 
@@ -42,6 +56,7 @@ class UserService
             throw new \LogicException('Cannot delete your own account.');
         }
 
+        $user->tokens()->delete();
         $this->users->delete($user);
     }
 }

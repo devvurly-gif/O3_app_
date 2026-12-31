@@ -149,16 +149,16 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     Route::get('products/{product}/videos',          [ProductVideoController::class, 'index']);
     Route::get('products/{product}/documents',       [ProductDocumentController::class, 'index']);
     Route::get('products/{product}/suppliers',       [ProductSupplierController::class, 'index']);
-    Route::get('third-partners',                     [ThirdPartnerController::class, 'index']);
-    Route::get('third-partners/{thirdPartner}',      [ThirdPartnerController::class, 'show']);
-    Route::get('warehouses',                         [WarehouseController::class, 'index']);
-    Route::get('warehouses/{warehouse}',             [WarehouseController::class, 'show']);
-    Route::get('warehouse-stocks',                   [WarehouseStockController::class, 'index']);
-    Route::get('warehouse-stocks/{warehouseHasStock}',[WarehouseStockController::class, 'show']);
-    Route::get('warehouse-transfers',                [WarehouseTransferController::class, 'index']);
-    Route::get('warehouse-transfers/{warehouseTransfer}', [WarehouseTransferController::class, 'show']);
-    Route::get('stock-mouvements',                   [StockMouvementController::class, 'index']);
-    Route::get('stock-mouvements/{stockMouvement}',  [StockMouvementController::class, 'show']);
+    Route::get('third-partners',                     [ThirdPartnerController::class, 'index'])->middleware('permission:third_partners.view,pos.access');
+    Route::get('third-partners/{thirdPartner}',      [ThirdPartnerController::class, 'show'])->middleware('permission:third_partners.view,pos.access');
+    Route::get('warehouses',                         [WarehouseController::class, 'index'])->middleware('permission:warehouses.view,pos.access');
+    Route::get('warehouses/{warehouse}',             [WarehouseController::class, 'show'])->middleware('permission:warehouses.view,pos.access');
+    Route::get('warehouse-stocks',                   [WarehouseStockController::class, 'index'])->middleware('permission:stock.view');
+    Route::get('warehouse-stocks/{warehouseHasStock}',[WarehouseStockController::class, 'show'])->middleware('permission:stock.view');
+    Route::get('warehouse-transfers',                [WarehouseTransferController::class, 'index'])->middleware('permission:stock.view');
+    Route::get('warehouse-transfers/{warehouseTransfer}', [WarehouseTransferController::class, 'show'])->middleware('permission:stock.view');
+    Route::get('stock-mouvements',                   [StockMouvementController::class, 'index'])->middleware('permission:stock.view');
+    Route::get('stock-mouvements/{stockMouvement}',  [StockMouvementController::class, 'show'])->middleware('permission:stock.view');
     // Ventes, achats et stock : droits par domaine (voir CheckDocumentAccess).
     Route::middleware('document.access')->group(function () {
         Route::get('documents',                          [DocumentHeaderController::class, 'index']);
@@ -172,17 +172,17 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     });
     Route::get('settings',                           [SettingController::class, 'index']);
 
-    // ── Trésorerie : lecture (tout utilisateur authentifié) ──────────────
-    Route::get('treasury/summary',                   [TreasuryController::class, 'summary']);
-    Route::get('treasury/journal',                   [TreasuryController::class, 'journal']);
-    Route::get('cash-accounts',                      [CashAccountController::class, 'index']);
-    Route::get('cash-accounts/{cashAccount}',        [CashAccountController::class, 'show']);
-    Route::get('cash-categories',                    [CashCategoryController::class, 'index']);
-    Route::get('cash-categories/{cashCategory}',     [CashCategoryController::class, 'show']);
-    Route::get('cash-transactions',                  [CashTransactionController::class, 'index']);
-    Route::get('cash-transactions/{cashTransaction}',[CashTransactionController::class, 'show']);
-    Route::get('cash-recurrences',                   [CashRecurrenceController::class, 'index']);
-    Route::get('cash-recurrences/{cashRecurrence}',  [CashRecurrenceController::class, 'show']);
+    // ── Trésorerie : lecture (droit treasury.view) ──────────────
+    Route::get('treasury/summary',                   [TreasuryController::class, 'summary'])->middleware('permission:treasury.view');
+    Route::get('treasury/journal',                   [TreasuryController::class, 'journal'])->middleware('permission:treasury.view');
+    Route::get('cash-accounts',                      [CashAccountController::class, 'index'])->middleware('permission:treasury.view');
+    Route::get('cash-accounts/{cashAccount}',        [CashAccountController::class, 'show'])->middleware('permission:treasury.view');
+    Route::get('cash-categories',                    [CashCategoryController::class, 'index'])->middleware('permission:treasury.view');
+    Route::get('cash-categories/{cashCategory}',     [CashCategoryController::class, 'show'])->middleware('permission:treasury.view');
+    Route::get('cash-transactions',                  [CashTransactionController::class, 'index'])->middleware('permission:treasury.view');
+    Route::get('cash-transactions/{cashTransaction}',[CashTransactionController::class, 'show'])->middleware('permission:treasury.view');
+    Route::get('cash-recurrences',                   [CashRecurrenceController::class, 'index'])->middleware('permission:treasury.view');
+    Route::get('cash-recurrences/{cashRecurrence}',  [CashRecurrenceController::class, 'show'])->middleware('permission:treasury.view');
     Route::get('storage/products',                   [StorageGalleryController::class, 'products']);
 
     // ── Label printing (TSPL) ────────────────────────────────────────────
@@ -602,8 +602,10 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     // ── Price resolver (all authenticated: POS + ecom internal consumers) ─
     // Product variants
     Route::get('products/{id}/variants',          [ProductVariantController::class, 'index']);
-    Route::post('products/{id}/variants/sync',    [ProductVariantController::class, 'sync']);
-    Route::delete('products/{id}/variants/{vid}', [ProductVariantController::class, 'destroy']);
+    Route::middleware('permission:products.update')->group(function () {
+        Route::post('products/{id}/variants/sync',    [ProductVariantController::class, 'sync']);
+        Route::delete('products/{id}/variants/{vid}', [ProductVariantController::class, 'destroy']);
+    });
 
     Route::get('price-lists-resolve', [PriceListController::class, 'resolve']);
 
@@ -710,7 +712,10 @@ Route::middleware('auth:sanctum')->group(function () {
 // il n'a aucun moyen de régulariser.
 Route::middleware('auth:sanctum')->prefix('subscription')->group(function () {
     Route::get('/',        [SubscriptionController::class, 'show']);
-    Route::post('request', [SubscriptionController::class, 'requestPlan']);
-    Route::get('invoices',             [SubscriptionController::class, 'invoices']);
-    Route::get('invoices/{invoice}/pdf', [SubscriptionController::class, 'invoicePdf']);
+    // L'état de l'abonnement est affiché à tous ; la facturation est à l'administrateur.
+    Route::middleware('role:admin')->group(function () {
+        Route::post('request', [SubscriptionController::class, 'requestPlan']);
+        Route::get('invoices',             [SubscriptionController::class, 'invoices']);
+        Route::get('invoices/{invoice}/pdf', [SubscriptionController::class, 'invoicePdf']);
+    });
 });

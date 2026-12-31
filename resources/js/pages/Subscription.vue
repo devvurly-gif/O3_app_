@@ -62,6 +62,9 @@ async function load(): Promise<void> {
 }
 
 async function loadInvoices(): Promise<void> {
+  // La facturation est réservée à l'administrateur.
+  if (!auth.isAdmin) return
+
   // Sépare du chargement de la formule : un client dont les factures
   // n'arriveraient pas doit quand même pouvoir choisir son offre.
   try {

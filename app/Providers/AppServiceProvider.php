@@ -64,6 +64,11 @@ class AppServiceProvider extends ServiceProvider
         // vaut jusqu'à cette date. Jamais pour un jeton à pleins droits (« * ») :
         // une session ne peut pas s'offrir une durée de vie plus longue.
         Sanctum::authenticateAccessTokensUsing(function ($token, bool $isValid): bool {
+            // Un compte désactivé perd l'accès à la requête suivante.
+            if ($token->tokenable instanceof User && $token->tokenable->is_active === false) {
+                return false;
+            }
+
             if ($isValid) {
                 return true;
             }

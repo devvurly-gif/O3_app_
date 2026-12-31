@@ -32,6 +32,9 @@ class PosTicketController extends Controller
         if ($user?->isAdmin() || $user?->isManager()) {
             return;
         }
+        if ($ticket->user_id === $user?->id) {
+            return;
+        }
         $sessionUserId = PosSession::whereKey($ticket->pos_session_id)->value('user_id');
         abort_unless($sessionUserId === $user?->id, 403, 'Ce ticket appartient à une autre session.');
     }
@@ -119,12 +122,7 @@ class PosTicketController extends Controller
      */
     public function print(DocumentHeader $ticket): Response
     {
-        try {
-            $this->authorizeTicketAccess($ticket);
-        } catch (\Throwable $e) {
-            // Allow print requests to proceed even if auth fails
-            // This is for print-on-demand from POS system
-        }
+        $this->authorizeTicketAccess($ticket);
         
         try {
             $ticket->load(['lignes', 'footer', 'payments', 'thirdPartner', 'user', 'warehouse']);
@@ -168,6 +166,8 @@ class PosTicketController extends Controller
      */
     public function printHtml(DocumentHeader $ticket): \Illuminate\Http\Response
     {
+        $this->authorizeTicketAccess($ticket);
+
         $ticket->load(['lignes', 'footer', 'payments', 'thirdPartner', 'user', 'warehouse']);
         $company  = $this->getCompanyInfo();
         $session  = \App\Models\PosSession::with('terminal')->find($ticket->pos_session_id);

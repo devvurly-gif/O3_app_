@@ -88,6 +88,9 @@ class SettingController extends Controller
         ],
     ];
 
+    /** Domaines portant des identifiants de messagerie : réservés à qui gère les réglages. */
+    private const RESTRICTED_DOMAINS = ['email', 'mail', 'whatsapp', 'messaging'];
+
     public function __construct(private SettingRepositoryInterface $settings)
     {
     }
@@ -105,6 +108,11 @@ class SettingController extends Controller
                 $values->put("{$key}_set", filled($values->get($key)) ? 'true' : 'false');
                 $values->forget($key);
             }
+        }
+
+        $user = $request->user();
+        if (! $user->isAdmin() && ! $user->hasPermission('settings.manage')) {
+            $data = $data->except(self::RESTRICTED_DOMAINS);
         }
 
         $data['tenant_id'] = tenant('id');
