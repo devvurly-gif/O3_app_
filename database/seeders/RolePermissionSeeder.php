@@ -34,7 +34,9 @@ class RolePermissionSeeder extends Seeder
             'products'       => ['view', 'create', 'update', 'delete', 'view_cost'],
             'categories'     => ['view', 'create', 'update', 'delete'],
             'brands'         => ['view', 'create', 'update', 'delete'],
-            'third_partners' => ['view', 'create', 'update', 'delete'],
+            // view_suppliers ouvre la partie fournisseurs du fichier des tiers ;
+            // « view » seul ne montre que les clients.
+            'third_partners' => ['view', 'create', 'update', 'delete', 'view_suppliers'],
             'payments'       => ['view', 'create', 'delete'],
             'stock'          => ['view', 'manage', 'transfer', 'adjust'],
             'warehouses'     => ['view', 'create', 'update', 'delete'],
@@ -66,6 +68,7 @@ class RolePermissionSeeder extends Seeder
             'void_ticket' => 'Annuler ticket',
             'view_cost' => "Voir prix d'achat / coût",
             'supervise' => 'Superviser les caisses',
+            'view_suppliers' => 'Voir les fournisseurs',
         ];
     }
 
@@ -123,6 +126,8 @@ class RolePermissionSeeder extends Seeder
             'manager'   => ['display_name' => 'Gestionnaire',   'description' => 'Gestion catalogue, documents, stock'],
             'cashier'   => ['display_name' => 'Caissier',       'description' => 'Gestion documents et paiements'],
             'warehouse' => ['display_name' => 'Magasinier',     'description' => 'Gestion stock et entrepôts'],
+            'accountant' => ['display_name' => 'Comptable',     'description' => 'Consultation, règlements et trésorerie'],
+            'seller'    => ['display_name' => 'Vendeur',        'description' => 'Devis, commandes et bons de livraison clients'],
         ];
     }
 
@@ -153,13 +158,12 @@ class RolePermissionSeeder extends Seeder
                     // Factures et BL : en lecture seulement, pour pouvoir les encaisser.
                     return in_array($name, ['doc_TicketSale.view', 'doc_TicketSale.create', 'doc_TicketSale.update', 'doc_InvoiceSale.view', 'doc_DeliveryNote.view']);
                 }
+                // Ni trésorerie ni fournisseurs à la caisse.
+                if ($name === 'treasury.view') return false;
                 if (str_ends_with($name, '.view')) return true;
                 if ($name === 'payments.create') return true;
                 // Créer un client à la caisse, sans modifier les fiches existantes.
                 if ($name === 'third_partners.create') return true;
-                // Le caissier saisit les dépenses courantes de la journée, mais ne
-                // touche pas au plan de comptes (treasury.manage/delete).
-                if (in_array($name, ['treasury.create', 'treasury.update'])) return true;
                 if (in_array($name, ['pos.access', 'pos.open_session', 'pos.close_session'])) return true;
                 return false;
             },
@@ -174,8 +178,29 @@ class RolePermissionSeeder extends Seeder
                 // Stock/purchase document forms prefill unit_price from
                 // p_purchasePrice, so this role needs the cost fields.
                 if ($name === 'products.view_cost') return true;
+                if ($name === 'third_partners.view_suppliers') return true;
                 return false;
             },
+
+            // Comptable : consulte tout sauf l'administration, encaisse, paie et saisit la trésorerie.
+            'accountant' => static function (string $name): bool {
+                if (in_array($name, ['users.view', 'roles.view', 'settings.view'])) return false;
+                if (str_ends_with($name, '.view')) return true;
+
+                return in_array($name, [
+                    'third_partners.view_suppliers', 'products.view_cost', 'payments.create',
+                    'treasury.create', 'treasury.update', 'reports.access', 'exports.access',
+                ]);
+            },
+
+            // Vendeur : la vente jusqu'à la livraison, sans encaisser ni voir les coûts.
+            'seller' => static fn (string $name): bool => in_array($name, [
+                'doc_QuoteSale.view', 'doc_QuoteSale.create', 'doc_QuoteSale.update',
+                'doc_CustomerOrder.view', 'doc_CustomerOrder.create', 'doc_CustomerOrder.update',
+                'doc_DeliveryNote.view', 'doc_DeliveryNote.create', 'doc_InvoiceSale.view',
+                'third_partners.view', 'third_partners.create', 'third_partners.update',
+                'products.view', 'categories.view', 'brands.view', 'stock.view', 'warehouses.view',
+            ]),
 
             default => static fn (string $name): bool => false,
         };

@@ -36,6 +36,13 @@ class DashboardController extends Controller
             $hidden = ['purchases_month', 'suppliers'];
             $kpis['sales_purchases_chart'] = [];
         }
+        if (! $user->isAdmin() && ! $user->hasPermission('third_partners.view_suppliers')) {
+            $hidden[] = 'suppliers';
+        }
+        if (! $user->isAdmin() && ! $user->hasPermission('payments.view')) {
+            array_push($hidden, 'payments_month', 'outstanding');
+            $kpis['payment_methods'] = [];
+        }
         if (! $user->isAdmin() && ! $user->hasPermission('products.view_cost')) {
             array_push($hidden, 'margin_today', 'margin_month');
         }

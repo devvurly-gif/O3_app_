@@ -148,7 +148,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     Route::get('products/{product}/images',          [ProductImageController::class, 'index']);
     Route::get('products/{product}/videos',          [ProductVideoController::class, 'index']);
     Route::get('products/{product}/documents',       [ProductDocumentController::class, 'index']);
-    Route::get('products/{product}/suppliers',       [ProductSupplierController::class, 'index']);
+    Route::get('products/{product}/suppliers',       [ProductSupplierController::class, 'index'])->middleware('permission:third_partners.view_suppliers');
     Route::get('third-partners',                     [ThirdPartnerController::class, 'index'])->middleware('permission:third_partners.view,pos.access');
     Route::get('third-partners/{thirdPartner}',      [ThirdPartnerController::class, 'show'])->middleware('permission:third_partners.view,pos.access');
     Route::get('warehouses',                         [WarehouseController::class, 'index'])->middleware('permission:warehouses.view,pos.access');

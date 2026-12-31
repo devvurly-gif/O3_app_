@@ -101,7 +101,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/suppliers',
     component: () => import('../pages/Suppliers.vue'),
-    meta: { layout: 'app', title: 'Suppliers', breadcrumb: 'Suppliers' },
+    meta: { permission: 'third_partners.view_suppliers', layout: 'app', title: 'Suppliers', breadcrumb: 'Suppliers' },
   },
 
   // Ventes

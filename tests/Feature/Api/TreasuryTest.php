@@ -584,23 +584,20 @@ class TreasuryTest extends TestCase
 
     // ── Accès ─────────────────────────────────────────────────────
 
-    public function test_cashier_can_record_an_expense_but_not_create_an_account(): void
+    public function test_an_accountant_records_an_expense_but_no_account_and_a_cashier_neither(): void
     {
-        $cashier = User::factory()->cashier()->create();
+        $expense = [
+            'cash_account_id' => $this->caisse->id,
+            'ct_direction'    => 'out',
+            'ct_amount'       => 80,
+            'ct_date'         => '2026-08-02',
+            'ct_label'        => 'Taxi',
+        ];
+        $accountant = User::factory()->accountant()->create();
 
-        $this->actingAs($cashier, 'sanctum')
-            ->postJson('/api/cash-transactions', [
-                'cash_account_id' => $this->caisse->id,
-                'ct_direction'    => 'out',
-                'ct_amount'       => 80,
-                'ct_date'         => '2026-08-02',
-                'ct_label'        => 'Taxi',
-            ])
-            ->assertCreated();
-
-        $this->actingAs($cashier, 'sanctum')
-            ->postJson('/api/cash-accounts', ['ca_title' => 'Coffre'])
-            ->assertForbidden();
+        $this->actingAs($accountant, 'sanctum')->postJson('/api/cash-transactions', $expense)->assertCreated();
+        $this->actingAs($accountant, 'sanctum')->postJson('/api/cash-accounts', ['ca_title' => 'Coffre'])->assertForbidden();
+        $this->actingAs(User::factory()->cashier()->create(), 'sanctum')->postJson('/api/cash-transactions', $expense)->assertForbidden();
     }
 
     private function roleId(string $name): int

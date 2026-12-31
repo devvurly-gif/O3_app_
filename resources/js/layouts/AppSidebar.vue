@@ -793,7 +793,7 @@ const tenantGroups: SidebarGroup[] = [
     icon: groupIcons.partners,
     links: [
       { to: '/customers', labelKey: 'nav.customers', icon: icons.customers, permission: 'third_partners.view' },
-      { to: '/suppliers', labelKey: 'nav.suppliers', icon: icons.suppliers, permission: 'third_partners.view' },
+      { to: '/suppliers', labelKey: 'nav.suppliers', icon: icons.suppliers, permission: 'third_partners.view_suppliers' },
       { to: '/warehouses', labelKey: 'nav.warehouses', icon: icons.warehouses, permission: 'warehouses.view' },
     ],
   },

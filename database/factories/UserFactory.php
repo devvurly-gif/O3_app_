@@ -88,6 +88,16 @@ class UserFactory extends Factory
         return $this->state(['role_id' => fn () => static::systemRoleId('warehouse')]);
     }
 
+    public function accountant(): static
+    {
+        return $this->state(['role_id' => fn () => static::systemRoleId('accountant')]);
+    }
+
+    public function seller(): static
+    {
+        return $this->state(['role_id' => fn () => static::systemRoleId('seller')]);
+    }
+
     public function inactive(): static { return $this->state(['is_active' => false]); }
 
     public function unverified(): static

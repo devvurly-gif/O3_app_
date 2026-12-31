@@ -25,8 +25,36 @@ class ThirdPartnerController extends Controller
     ) {
     }
 
+    private function seesSuppliers(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user->isAdmin() || $user->hasPermission('third_partners.view_suppliers');
+    }
+
+    /** Une fiche purement fournisseur n'existe pas pour qui ne voit que les clients. */
+    private function guardSupplier(ThirdPartner $partner): void
+    {
+        abort_if(
+            $partner->tp_Role === 'supplier' && ! $this->seesSuppliers(request()),
+            403,
+            'Votre rôle ne permet pas de consulter les fournisseurs.',
+        );
+    }
+
     public function index(Request $request): JsonResponse
     {
+        $role = $request->role;
+
+        if (! $this->seesSuppliers($request)) {
+            // « supplier » ne doit rien renvoyer, et non tout renvoyer.
+            $role = match ($role) {
+                'customer', 'both' => $role,
+                'supplier' => 'none',
+                default => ['customer', 'both'],
+            };
+        }
+
         return response()->json(
             $this->partners->paginate(
                 perPage: (int) $request->input('per_page', 15),
@@ -37,7 +65,7 @@ class ThirdPartnerController extends Controller
                         'columns' => ['tp_title', 'tp_phone', 'tp_email', 'tp_city'],
                         'value'   => $request->search,
                     ] : null,
-                    'tp_Role'   => $request->role,
+                    'tp_Role'   => $role,
                     'tp_status' => $request->has('status') ? $request->boolean('status') : null
                       ])
             )
@@ -63,6 +91,8 @@ class ThirdPartnerController extends Controller
             'frequence_facturation'    => ['nullable', 'required_if:type_compte,en_compte', 'in:mensuelle,trimestrielle,semestrielle'],
             'price_list_id'            => ['nullable', 'integer', 'exists:price_lists,id'],
         ]);
+
+        abort_if($data['tp_Role'] !== 'customer' && ! $this->seesSuppliers($request), 403, 'Votre rôle ne permet que de créer des clients.');
 
         // Force encours_actuel to 0 on creation — it's calculated from invoices/payments
         $data['encours_actuel'] = 0;
@@ -103,6 +133,7 @@ class ThirdPartnerController extends Controller
 
     public function show(Request $request, ThirdPartner $thirdPartner): JsonResponse
     {
+        $this->guardSupplier($thirdPartner);
         $types = $request->user()->visibleDocumentTypes();
 
         return response()->json(
@@ -135,6 +166,9 @@ class ThirdPartnerController extends Controller
             'frequence_facturation'    => ['nullable', 'required_if:type_compte,en_compte', 'in:mensuelle,trimestrielle,semestrielle'],
             'price_list_id'            => ['nullable', 'integer', 'exists:price_lists,id'],
         ]);
+
+        $this->guardSupplier($thirdPartner);
+        abort_if(isset($data['tp_Role']) && $data['tp_Role'] === 'supplier' && ! $this->seesSuppliers($request), 403, 'Votre rôle ne permet pas de gérer les fournisseurs.');
 
         // Never allow manual encours_actuel update — it's calculated from invoices/payments
         unset($data['encours_actuel']);
@@ -206,6 +240,8 @@ class ThirdPartnerController extends Controller
      */
     public function bulkPayment(Request $request, ThirdPartner $thirdPartner): JsonResponse
     {
+        $this->guardSupplier($thirdPartner);
+
         $data = $request->validate([
             'amount'        => ['required', 'numeric', 'min:0.01'],
             'method'        => ['required', 'string', 'max:50'],

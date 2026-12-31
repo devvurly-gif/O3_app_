@@ -84,7 +84,7 @@ abstract class BaseRepository implements BaseRepositoryInterface
                 continue;
             }
 
-            $query->where($key, $value);
+            is_array($value) ? $query->whereIn($key, $value) : $query->where($key, $value);
         }
 
         [$orderBy, $direction] = $this->sanitizeOrder($orderBy, $direction);

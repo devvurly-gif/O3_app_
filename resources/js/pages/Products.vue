@@ -1003,7 +1003,9 @@ async function openEdit(row) {
       http.get(`/products/${row.id}/statistics`),
       http.get(`/products/${row.id}/stock-history`, { params: { per_page: 20 } }),
       http.get(`/products/${row.id}/price-lists`),
-      http.get(`/products/${row.id}/suppliers`),
+      auth.hasPermission('third_partners.view_suppliers')
+        ? http.get(`/products/${row.id}/suppliers`)
+        : Promise.resolve({ data: [] }),
     ])
     loadSupplierOptions() // tenant-wide, met en cache après le premier chargement
 
