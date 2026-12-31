@@ -128,7 +128,7 @@ class PaymentTest extends TestCase
 
         $this->actingAs($cashier, 'sanctum')
              ->deleteJson("/api/payments/{$payment->id}")
-             ->assertNoContent();
+             ->assertForbidden();
     }
 
     public function test_index_filters_by_method(): void

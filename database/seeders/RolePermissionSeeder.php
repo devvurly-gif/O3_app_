@@ -136,14 +136,14 @@ class RolePermissionSeeder extends Seeder
                 && !str_starts_with($name, 'roles.')
                 && $name !== 'settings.manage',
 
-            // Cashier: gère les tickets de caisse, consulte et encaisse factures et BL ; *.view + payments.* + third_partners.create/update
+            // Cashier: gère les tickets de caisse, consulte et encaisse factures et BL ; *.view + payments.create (pas de suppression) + third_partners.create/update
             'cashier' => static function (string $name): bool {
                 if (str_starts_with($name, 'doc_')) {
                     // Factures et BL : en lecture seulement, pour pouvoir les encaisser.
                     return in_array($name, ['doc_TicketSale.view', 'doc_TicketSale.create', 'doc_TicketSale.update', 'doc_InvoiceSale.view', 'doc_DeliveryNote.view']);
                 }
                 if (str_ends_with($name, '.view')) return true;
-                if (str_starts_with($name, 'payments.')) return true;
+                if ($name === 'payments.create') return true;
                 if (in_array($name, ['third_partners.create', 'third_partners.update'])) return true;
                 // Le caissier saisit les dépenses courantes de la journée, mais ne
                 // touche pas au plan de comptes (treasury.manage/delete).

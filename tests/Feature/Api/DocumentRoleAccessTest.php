@@ -108,6 +108,22 @@ class DocumentRoleAccessTest extends TestCase
             ->assertJsonCount(0, 'document_headers');
     }
 
+    public function test_cashier_collects_but_cannot_delete_a_payment(): void
+    {
+        $role = User::factory()->cashier()->create()->role;
+        $names = fn () => $role->fresh()->permissions()->pluck('name')->all();
+
+        $this->assertContains('payments.create', $names());
+        $this->assertNotContains('payments.delete', $names());
+
+        // Un tenant déjà installé : la migration retire le droit.
+        $role->permissions()->syncWithoutDetaching(Permission::where('name', 'payments.delete')->pluck('id'));
+        (require database_path('migrations/tenant/2026_12_31_000001_revoke_cashier_payment_delete.php'))->up();
+
+        $this->assertNotContains('payments.delete', $names());
+        $this->assertContains('payments.create', $names());
+    }
+
     public function test_cashier_cannot_write_stock_documents(): void
     {
         $this->actingAsRole('cashier');
