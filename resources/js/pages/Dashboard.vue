@@ -573,7 +573,7 @@ const paymentColors: Record<string, string> = {
       <!-- ══ ROW 4: Sales vs Purchases + Top products ══ -->
       <div v-if="anyVisible('sales_purchases_chart', 'top_products')" class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
         <!-- Sales vs Purchases (6 months) -->
-        <div v-if="isVisible('sales_purchases_chart')" class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+        <div v-if="isVisible('sales_purchases_chart') && data?.sales_purchases_chart?.length" class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
           <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center gap-4">
             <h3 class="font-semibold text-gray-800 dark:text-gray-200">Ventes vs Achats — 6 derniers mois</h3>
             <div class="flex items-center gap-3 ml-auto text-xs">

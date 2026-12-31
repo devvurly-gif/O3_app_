@@ -835,37 +835,8 @@ class PosService
                 'notes'                   => 'Retour POS du BL ' . $bl->reference,
             ]);
 
-            // Copy all lines from the BL onto the BR (full return).
-            $totalHt = 0;
-            $totalTax = 0;
-            foreach ($bl->lignes as $i => $ligne) {
-                $lineHt  = $ligne->quantity * $ligne->unit_price * (1 - ($ligne->discount_percent ?? 0) / 100);
-                $lineTax = $lineHt * (($ligne->tax_percent ?? 0) / 100);
-                $totalHt  += $lineHt;
-                $totalTax += $lineTax;
-
-                $this->lignes->createForDocument($br, [
-                    'sort_order'       => $i + 1,
-                    'product_id'       => $ligne->product_id,
-                    'line_type'        => $ligne->line_type ?? 'product',
-                    'designation'      => $ligne->designation,
-                    'reference'        => $ligne->reference,
-                    'quantity'         => $ligne->quantity,
-                    'unit'             => $ligne->unit ?? 'pcs',
-                    'unit_price'       => $ligne->unit_price,
-                    'discount_percent' => $ligne->discount_percent ?? 0,
-                    'tax_percent'      => $ligne->tax_percent ?? 0,
-                ]);
-            }
-
-            $this->footers->upsertForDocument($br, [
-                'total_ht'       => $totalHt,
-                'total_discount' => 0,
-                'total_tax'      => $totalTax,
-                'total_ttc'      => $totalHt + $totalTax,
-                'amount_paid'    => 0,
-                'amount_due'     => 0,
-            ]);
+            // Tout ce qui n'a pas déjà été rendu (voir ReturnService).
+            app(ReturnService::class)->fill($bl, $br);
 
             // Stock: CreditNoteSale direction = IN (goods come back).
             $br->load('lignes');

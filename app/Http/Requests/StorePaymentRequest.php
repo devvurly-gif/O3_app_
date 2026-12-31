@@ -64,6 +64,17 @@ class StorePaymentRequest extends FormRequest
                     $message .= ' L\'option paiement sur BL n\'est pas activée dans les réglages.';
                 }
                 $v->errors()->add('document_header_id', $message);
+                return;
+            }
+
+            // Encaisser plus que le reste dû fausse la caisse, et celui qui
+            // saisit n'a pas toujours le droit d'annuler.
+            $due = $doc->footer?->amount_due;
+
+            if ($due !== null && $this->input('method') !== 'credit' && (float) $this->amount > round((float) $due, 2) + 0.001) {
+                $v->errors()->add('amount', (float) $due > 0
+                    ? 'Le montant dépasse le reste à payer (' . number_format((float) $due, 2, ',', ' ') . ' DH).'
+                    : 'Ce document est déjà soldé.');
             }
         });
     }

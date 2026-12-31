@@ -433,58 +433,7 @@ class DocumentVenteController extends Controller
                 'notes'                   => $request->input('notes', 'Retour client - ' . $document->reference),
             ]);
 
-            // If specific lines provided → partial return; else → full return
-            $requestedLines = $request->input('lines');
-
-            if ($requestedLines) {
-                $lineMap = collect($requestedLines)->keyBy('product_id');
-                $lignesData = [];
-                $totalHt = 0;
-                $totalTax = 0;
-
-                foreach ($document->lignes as $ligne) {
-                    if (!$lineMap->has($ligne->product_id)) continue;
-
-                    $qty = min($lineMap[$ligne->product_id]['quantity'], $ligne->quantity);
-                    $lineHt = $qty * $ligne->unit_price * (1 - ($ligne->discount_percent / 100));
-                    $lineTax = $lineHt * ($ligne->tax_percent / 100);
-                    $totalHt += $lineHt;
-                    $totalTax += $lineTax;
-
-                    $lignesData[] = [
-                        'document_header_id' => $retour->id,
-                        'product_id'         => $ligne->product_id,
-                        'sort_order'         => $ligne->sort_order,
-                        'line_type'          => $ligne->line_type,
-                        'designation'        => $ligne->designation,
-                        'reference'          => $ligne->reference,
-                        'quantity'           => $qty,
-                        'unit'               => $ligne->unit,
-                        'unit_price'         => $ligne->unit_price,
-                        'discount_percent'   => $ligne->discount_percent,
-                        'tax_percent'        => $ligne->tax_percent,
-                        'created_at'         => $now,
-                        'updated_at'         => $now,
-                    ];
-                }
-
-                if (!empty($lignesData)) {
-                    \App\Models\DocumentLigne::insert($lignesData);
-                }
-
-                $retour->footer()->create([
-                    'total_ht'       => $totalHt,
-                    'total_discount' => 0,
-                    'total_tax'      => $totalTax,
-                    'total_ttc'      => $totalHt + $totalTax,
-                    'amount_paid'    => 0,
-                    'amount_due'     => 0,
-                ]);
-            } else {
-                // Full return — copy all lines
-                $this->bulkCopyLines($document, $retour, $now);
-                $this->copyFooter($document, $retour);
-            }
+            app(\App\Services\ReturnService::class)->fill($document, $retour, $request->input('lines'));
 
             // Process stock: CreditNoteSale = stock IN (goods come back)
             $retour->load('lignes');
