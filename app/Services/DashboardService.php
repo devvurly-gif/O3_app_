@@ -101,15 +101,9 @@ class DashboardService
         $paymentsPrev    = $this->collected($startPrev, $endPrev);
         $creditCurrent   = $this->creditGranted($startMonth);
 
-        // Invoice count
-        $invoicesCurrent = DocumentHeader::whereIn('document_type', ['InvoiceSale', 'TicketSale'])
-            ->where('issued_at', '>=', $startMonth)
-            ->whereNotIn('status', ['cancelled'])
-            ->count();
-        $invoicesPrev = DocumentHeader::whereIn('document_type', ['InvoiceSale', 'TicketSale'])
-            ->whereBetween('issued_at', [$startPrev, $endPrev])
-            ->whereNotIn('status', ['cancelled'])
-            ->count();
+        // Documents de vente du mois (mêmes règles que le CA)
+        $invoicesCurrent = $this->salesHeaders($startMonth)->count();
+        $invoicesPrev    = $this->salesHeaders($startPrev, $endPrev)->count();
 
         // Outstanding.
         //
@@ -121,21 +115,10 @@ class DashboardService
         // A delivery note already turned into an invoice is skipped: the
         // invoice carries the same amount_due, and counting both would double
         // it. Same guard as marginBreakdown() and DocumentHeader::isBilled().
-        $outstandingDue = DocumentFooter::whereHas('header', fn ($q) =>
-            $q->whereIn('document_type', self::SALE_TYPES)
-              ->whereNotIn('status', ['paid', 'cancelled'])
-              ->whereNotExists(fn ($sub) => $sub->select(DB::raw(1))
-                  ->from('document_headers as inv')
-                  ->whereColumn('inv.parent_id', 'document_headers.id')
-                  ->where('inv.document_type', 'InvoiceSale'))
-        )->sum('amount_due');
+        $outstandingDue = $this->outstandingDue();
 
-        // Today's sales (all types)
-        $todaySales = DocumentFooter::whereHas('header', fn ($q) =>
-            $q->whereIn('document_type', ['InvoiceSale', 'TicketSale', 'DeliveryNote'])
-              ->whereNotIn('status', ['cancelled'])
-              ->where('issued_at', '>=', $startToday)
-        )->sum('total_ttc');
+        // Today's sales (all types), net des avoirs
+        $todaySales = $this->salesTotal($startToday);
 
         // Gross margin on the goods actually sold this month.
         $marginCurrent = $this->marginBreakdown($startMonth);
@@ -267,66 +250,37 @@ class DashboardService
         );
     }
 
-    // ── Revenue chart (last 12 months — sales) ──────────────────────
+    // ── Revenue chart (last 6 months — sales) ───────────────────────
     private function revenueChart(): array
     {
-        $rows = DocumentFooter::query()
-            ->join('document_headers', 'document_footers.document_header_id', '=', 'document_headers.id')
-            ->whereIn('document_headers.document_type', ['InvoiceSale', 'TicketSale'])
-            ->whereNotIn('document_headers.status', ['cancelled'])
-            ->where('document_headers.issued_at', '>=', Carbon::now()->subMonthsNoOverflow(5)->startOfMonth())
-            ->select(
-                DB::raw("DATE_FORMAT(document_headers.issued_at, '%Y-%m') as month"),
-                DB::raw('SUM(document_footers.total_ttc) as total')
-            )
-            ->groupBy('month')
-            ->orderBy('month')
-            ->get();
-
-        $months = collect();
-        for ($i = 5; $i >= 0; $i--) {
-            $m = Carbon::now()->subMonthsNoOverflow($i)->format('Y-m');
-            $months->put($m, 0);
-        }
-
-        foreach ($rows as $row) {
-            $months->put($row->month, round($row->total, 2));
-        }
-
-        return $months->map(fn ($total, $month) => [
-            'month' => $month,
-            'label' => Carbon::createFromFormat('Y-m', $month)->translatedFormat('M Y'),
-            'total' => $total,
-        ])->values()->all();
+        return array_map(fn (Carbon $from) => [
+            'month' => $from->format('Y-m'),
+            'label' => $from->translatedFormat('M Y'),
+            'total' => round($this->salesTotal($from, $from->copy()->endOfMonth()), 2),
+        ], $this->lastSixMonths());
     }
 
     // ── Sales vs Purchases chart (last 6 months) ────────────────────
     private function salesPurchasesChart(): array
     {
-        $result = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $from  = Carbon::now()->subMonthsNoOverflow($i)->startOfMonth();
-            $to    = Carbon::now()->subMonthsNoOverflow($i)->endOfMonth();
-            $label = $from->translatedFormat('M Y');
+        return array_map(function (Carbon $from) {
+            $to = $from->copy()->endOfMonth();
 
-            $sales = DocumentFooter::whereHas('header', fn ($q) =>
-                $q->whereIn('document_type', ['InvoiceSale', 'TicketSale'])
-                  ->whereNotIn('status', ['cancelled'])
-                  ->whereBetween('issued_at', [$from, $to])
-            )->sum('total_ttc');
-
-            $purchases = DocumentFooter::whereHas('header', function ($q) use ($from, $to) {
-                $this->scopePurchases($q);
-                $q->whereBetween('issued_at', [$from, $to]);
-            })->sum('total_ttc');
-
-            $result[] = [
-                'label'     => $label,
-                'sales'     => round($sales, 2),
-                'purchases' => round($purchases, 2),
+            return [
+                'label'     => $from->translatedFormat('M Y'),
+                'sales'     => round($this->salesTotal($from, $to), 2),
+                'purchases' => round($this->purchasesTotal($from, $to), 2),
             ];
-        }
-        return $result;
+        }, $this->lastSixMonths());
+    }
+
+    /** @return Carbon[] premier jour des 6 derniers mois, du plus ancien au courant */
+    private function lastSixMonths(): array
+    {
+        return array_map(
+            fn (int $i) => Carbon::now()->startOfMonth()->subMonths($i),
+            range(5, 0),
+        );
     }
 
     // ── Payment methods breakdown this month ─────────────────────────
@@ -350,18 +304,21 @@ class DashboardService
     // ── Top 10 products by revenue this month ──────────────────────
     private function topProducts(Carbon $since): array
     {
+        $signed = fn (string $expr) => "SUM(CASE WHEN h.document_type = 'CreditNoteSale' THEN -({$expr}) ELSE {$expr} END)";
+
         return DocumentLigne::query()
-            ->join('document_headers', 'document_lignes.document_header_id', '=', 'document_headers.id')
-            ->whereIn('document_headers.document_type', ['InvoiceSale', 'TicketSale'])
-            ->whereNotIn('document_headers.status', ['cancelled'])
-            ->where('document_headers.issued_at', '>=', $since)
+            ->join('document_headers as h', 'document_lignes.document_header_id', '=', 'h.id')
+            ->where(fn ($q) => $q
+                ->whereIn('h.id', $this->salesHeaders($since)->select('id'))
+                ->orWhereIn('h.id', $this->creditNotes('CreditNoteSale', $since)->select('id')))
             ->select(
                 'document_lignes.product_id',
                 'document_lignes.designation',
-                DB::raw('SUM(document_lignes.quantity) as total_qty'),
-                DB::raw('SUM(document_lignes.quantity * document_lignes.unit_price) as total_revenue')
+                DB::raw($signed('document_lignes.quantity') . ' as total_qty'),
+                DB::raw($signed('document_lignes.quantity * document_lignes.unit_price') . ' as total_revenue')
             )
             ->groupBy('document_lignes.product_id', 'document_lignes.designation')
+            ->having('total_revenue', '>', 0)
             ->orderByDesc('total_revenue')
             ->limit(10)
             ->get()
@@ -411,19 +368,20 @@ class DashboardService
     private function topClients(Carbon $since): array
     {
         return DocumentFooter::query()
-            ->join('document_headers', 'document_footers.document_header_id', '=', 'document_headers.id')
-            ->join('third_partners', 'document_headers.thirdPartner_id', '=', 'third_partners.id')
-            ->whereIn('document_headers.document_type', ['InvoiceSale', 'TicketSale'])
-            ->whereNotIn('document_headers.status', ['cancelled'])
-            ->where('document_headers.issued_at', '>=', $since)
+            ->join('document_headers as h', 'document_footers.document_header_id', '=', 'h.id')
+            ->join('third_partners', 'h.thirdPartner_id', '=', 'third_partners.id')
+            ->where(fn ($q) => $q
+                ->whereIn('h.id', $this->salesHeaders($since)->select('id'))
+                ->orWhereIn('h.id', $this->creditNotes('CreditNoteSale', $since)->select('id')))
             ->where('third_partners.tp_code', '!=', 'CLIENT-COMPTOIR')
             ->select(
                 'third_partners.id',
                 'third_partners.tp_title',
-                DB::raw('SUM(document_footers.total_ttc) as total_revenue'),
-                DB::raw('COUNT(document_headers.id) as invoice_count')
+                DB::raw("SUM(CASE WHEN h.document_type = 'CreditNoteSale' THEN -document_footers.total_ttc ELSE document_footers.total_ttc END) as total_revenue"),
+                DB::raw("SUM(h.document_type <> 'CreditNoteSale') as invoice_count")
             )
             ->groupBy('third_partners.id', 'third_partners.tp_title')
+            ->having('total_revenue', '>', 0)
             ->orderByDesc('total_revenue')
             ->limit(5)
             ->get()
@@ -549,51 +507,94 @@ class DashboardService
      * customer delivery notes that are confirmed but not yet invoiced (a credit
      * sale at the POS is stored as one). A delivery note already turned into an
      * invoice is skipped: its amount comes back through that invoice.
+     *
+     * @param array<int, string> $types
      */
+    private function salesHeaders(?Carbon $from = null, ?Carbon $to = null, array $types = self::SALE_TYPES): Builder
+    {
+        $direct = array_values(array_intersect(['InvoiceSale', 'TicketSale'], $types));
+
+        return $this->inPeriod(DocumentHeader::query(), $from, $to)
+            ->where(function ($q) use ($types, $direct) {
+                $q->whereRaw('1 = 0');
+                if ($direct) {
+                    $q->orWhere(fn ($q2) => $q2
+                        ->whereIn('document_type', $direct)
+                        ->whereNotIn('status', ['cancelled']));
+                }
+                if (in_array('DeliveryNote', $types, true)) {
+                    // 'delivered' n'est posé qu'à la facturation groupée.
+                    $q->orWhere(fn ($q2) => $q2
+                        ->where('document_type', 'DeliveryNote')
+                        ->whereNotIn('status', [...self::NON_COUNTING_STATUSES, 'delivered'])
+                        ->whereDoesntHave('children', fn ($c) => $c->where('document_type', 'InvoiceSale')));
+                }
+            });
+    }
+
+    /** Les avoirs vont en sens inverse : ils se déduisent. */
+    private function creditNotes(string $type, ?Carbon $from = null, ?Carbon $to = null): Builder
+    {
+        return $this->inPeriod(DocumentHeader::query(), $from, $to)
+            ->where('document_type', $type)
+            ->whereNotIn('status', self::NON_COUNTING_STATUSES);
+    }
+
+    private function inPeriod(Builder $query, ?Carbon $from, ?Carbon $to): Builder
+    {
+        return $query
+            ->when($from, fn ($q) => $q->where('issued_at', '>=', $from))
+            ->when($to, fn ($q) => $q->where('issued_at', '<=', $to));
+    }
+
+    private function footerSum(Builder $headers): float
+    {
+        return (float) DocumentFooter::query()
+            ->whereIn('document_header_id', $headers->select('id'))
+            ->sum('total_ttc');
+    }
+
+    /** Ventes nettes des avoirs. */
     private function salesTotal(Carbon $from, ?Carbon $to = null): float
     {
-        return $this->salesSum($from, $to, ['InvoiceSale', 'TicketSale', 'DeliveryNote']);
+        return $this->footerSum($this->salesHeaders($from, $to))
+            - $this->footerSum($this->creditNotes('CreditNoteSale', $from, $to));
     }
 
     /**
-     * Split of the month's sales (same rules as salesTotal): invoices and
-     * tickets vs confirmed delivery notes not yet invoiced.
+     * Split of the month's sales (same rules as salesHeaders): invoices and
+     * tickets vs confirmed delivery notes not yet invoiced, before credit notes.
      *
-     * @return array{invoices: float, receipts: float}
+     * @return array{invoices: float, receipts: float, credits?: float}
      */
     private function salesBreakdown(Carbon $from): array
     {
         return [
-            'invoices' => round($this->salesSum($from, null, ['InvoiceSale', 'TicketSale']), 2),
-            'receipts' => round($this->salesSum($from, null, ['DeliveryNote']), 2),
-        ];
+            'invoices' => round($this->footerSum($this->salesHeaders($from, null, ['InvoiceSale', 'TicketSale'])), 2),
+            'receipts' => round($this->footerSum($this->salesHeaders($from, null, ['DeliveryNote'])), 2),
+        ] + array_filter(['credits' => round($this->footerSum($this->creditNotes('CreditNoteSale', $from)), 2)]);
     }
 
-    /** @param array<int, string> $types */
-    private function salesSum(Carbon $from, ?Carbon $to, array $types): float
+    /**
+     * Ce que les clients doivent encore. Les avoirs d'un client (moins ce qui
+     * lui a été remboursé) réduisent sa dette, sans entamer celle des autres.
+     */
+    private function outstandingDue(): float
     {
-        return (float) DocumentFooter::query()
-            ->whereHas('header', function ($q) use ($from, $to, $types) {
-                $q->where(function ($q2) use ($types) {
-                    if (array_intersect(['InvoiceSale', 'TicketSale'], $types)) {
-                        $q2->orWhere(fn ($q3) => $q3
-                            ->whereIn('document_type', array_intersect(['InvoiceSale', 'TicketSale'], $types))
-                            ->whereNotIn('status', ['cancelled']));
-                    }
-                    if (in_array('DeliveryNote', $types, true)) {
-                        $q2->orWhere(fn ($q3) => $q3
-                            ->where('document_type', 'DeliveryNote')
-                            ->whereNotIn('status', self::NON_COUNTING_STATUSES)
-                            ->whereDoesntHave('children', fn ($c) => $c->where('document_type', 'InvoiceSale')));
-                    }
-                });
-                if ($to) {
-                    $q->whereBetween('issued_at', [$from, $to]);
-                } else {
-                    $q->where('issued_at', '>=', $from);
-                }
-            })
-            ->sum('total_ttc');
+        $byClient = fn (Builder $headers, string $expr) => DocumentFooter::query()
+            ->join('document_headers as h', 'document_footers.document_header_id', '=', 'h.id')
+            ->whereIn('h.id', $headers->select('id'))
+            ->selectRaw("COALESCE(h.thirdPartner_id, 0) as client, SUM({$expr}) as total")
+            ->groupBy('client')
+            ->pluck('total', 'client');
+
+        $due = $byClient($this->salesHeaders()->whereNotIn('status', ['paid', 'cancelled']), 'document_footers.amount_due');
+        $credits = $byClient(
+            $this->creditNotes('CreditNoteSale'),
+            'document_footers.total_ttc - COALESCE(document_footers.amount_paid, 0)',
+        );
+
+        return (float) $due->map(fn ($total, $client) => max(0, $total - ($credits[$client] ?? 0)))->sum();
     }
 
     /**
@@ -611,12 +612,15 @@ class DashboardService
             })
             ->sum('total_ttc');
 
-        return ['invoices' => round($sum('InvoicePurchase'), 2), 'receipts' => round($sum('ReceiptNotePurchase'), 2)];
+        return [
+            'invoices' => round($sum('InvoicePurchase'), 2),
+            'receipts' => round($sum('ReceiptNotePurchase'), 2),
+        ] + array_filter(['credits' => round($this->footerSum($this->creditNotes('CreditNotePurchase', $from)), 2)]);
     }
 
     private function purchasesTotal(Carbon $from, ?Carbon $to = null): float
     {
-        return (float) DocumentFooter::query()
+        $gross = (float) DocumentFooter::query()
             ->whereHas('header', function ($q) use ($from, $to) {
                 $this->scopePurchases($q);
                 if ($to) {
@@ -626,6 +630,8 @@ class DashboardService
                 }
             })
             ->sum('total_ttc');
+
+        return $gross - $this->footerSum($this->creditNotes('CreditNotePurchase', $from, $to));
     }
 
     /**
@@ -666,27 +672,20 @@ class DashboardService
     {
         $cost = 'COALESCE(NULLIF(p.p_cost, 0), NULLIF(p.p_purchasePrice, 0), 0)';
 
+        $signedCost = "CASE WHEN h.document_type <> 'CreditNoteSale' THEN document_lignes.quantity * {$cost}"
+            . " WHEN h.goods_returned = 1 THEN -(document_lignes.quantity * {$cost}) ELSE 0 END";
+
         $row = DocumentLigne::query()
             ->join('document_headers as h', 'h.id', '=', 'document_lignes.document_header_id')
             ->leftJoin('products as p', 'p.id', '=', 'document_lignes.product_id')
             ->where('document_lignes.line_type', 'product')
             ->where('document_lignes.status', 'active')
-            ->whereIn('h.document_type', self::SALE_TYPES)
-            ->whereNotIn('h.status', self::NON_COUNTING_STATUSES)
-            // A delivery note already turned into an invoice is counted through
-            // that invoice — same rule as DocumentHeader::isBilled().
-            ->whereNotExists(fn ($q) => $q->select(DB::raw(1))
-                ->from('document_headers as inv')
-                ->whereColumn('inv.parent_id', 'h.id')
-                ->where('inv.document_type', 'InvoiceSale'))
-            ->when(
-                $to,
-                fn ($q) => $q->whereBetween('h.issued_at', [$from, $to]),
-                fn ($q) => $q->where('h.issued_at', '>=', $from),
-            )
+            ->where(fn ($q) => $q
+                ->whereIn('h.id', $this->salesHeaders($from, $to)->whereNotIn('status', self::NON_COUNTING_STATUSES)->select('id'))
+                ->orWhereIn('h.id', $this->creditNotes('CreditNoteSale', $from, $to)->select('id')))
             ->selectRaw("
-                COALESCE(SUM(document_lignes.total_ligne_ht), 0)        AS revenue,
-                COALESCE(SUM(document_lignes.quantity * {$cost}), 0)    AS cogs,
+                COALESCE(SUM(CASE WHEN h.document_type = 'CreditNoteSale' THEN -document_lignes.total_ligne_ht ELSE document_lignes.total_ligne_ht END), 0) AS revenue,
+                COALESCE(SUM({$signedCost}), 0)                          AS cogs,
                 COALESCE(SUM(CASE WHEN {$cost} = 0 THEN 1 ELSE 0 END), 0) AS uncosted
             ")
             ->first();
@@ -707,7 +706,7 @@ class DashboardService
         if ($previous == 0) {
             return $current > 0 ? 100.0 : null;
         }
-        return round(($current - $previous) / $previous * 100, 1);
+        return round(($current - $previous) / abs($previous) * 100, 1);
     }
 
     private function paymentMethodLabel(string $method): string
