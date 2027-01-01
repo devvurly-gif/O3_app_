@@ -157,7 +157,7 @@ class OrchestratorMoreTest extends TestCase
     {
         $client = ThirdPartner::factory()->create(['tp_title' => 'Client Atlas']);
         $cat = Category::factory()->create();
-        $doc = DocumentHeader::factory()->create(['document_type' => 'InvoiceSale', 'status' => 'confirmed', 'issued_at' => now()->toDateString(), 'thirdPartner_id' => $client->id]);
+        $doc = DocumentHeader::factory()->create(['document_type' => 'InvoiceSale', 'status' => 'confirmed', 'issued_at' => \App\Support\BusinessDate::today()->toDateString(), 'thirdPartner_id' => $client->id]);
         DocumentFooter::factory()->create(['document_header_id' => $doc->id, 'total_ht' => 1000, 'total_ttc' => 1200]);
         for ($i = 1; $i <= 30; $i++) {                                                  // « Produit 30 » est le plus vendu, « Produit 01 » le moins
             $p = Product::factory()->create(['p_title' => sprintf('Produit %02d', $i), 'p_sku' => sprintf('SKU%02d', $i), 'p_status' => true, 'category_id' => $cat->id]);

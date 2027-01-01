@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Ecom;
 
+use App\Support\BusinessDate;
 use App\Http\Controllers\Controller;
 use App\Mail\EcomOrderConfirmationMail;
 use App\Models\DocumentHeader;
@@ -163,7 +164,7 @@ class EcomOrderController extends Controller
                 'thirdPartner_id'         => $customer->id,
                 'warehouse_id'            => $warehouse->id,
                 'user_id'                 => config('services.ecom.default_user_id', 1),
-                'issued_at'               => now(),
+                'issued_at'               => BusinessDate::today(),
                 'notes'                   => $validated['notes'] ?? null,
                 // Snapshot what the customer typed at checkout — the
                 // customer profile itself is never overwritten here, so a

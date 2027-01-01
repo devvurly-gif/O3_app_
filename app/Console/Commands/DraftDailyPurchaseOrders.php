@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\BusinessDate;
 use App\Console\Concerns\RunsForEachTenant;
 use App\Models\DocumentIncrementor;
 use App\Models\DocumentLigne;
@@ -197,7 +198,7 @@ class DraftDailyPurchaseOrders extends Command
                     'thirdPartner_id'         => $supplier->id,
                     'company_role'            => 'supplier',
                     'warehouse_id'            => $warehouse->id,
-                    'issued_at'               => Carbon::today(),
+                    'issued_at'               => BusinessDate::today(),
                     'due_at'                  => null,
                     'notes'                   => "Brouillon généré automatiquement (achats:draft-daily-po) — quantités vendues sur les {$days} dernier(s) jour(s). À relire et confirmer dans O3 avant tout envoi au fournisseur.",
                     'user_id'                 => $serviceUser->id,

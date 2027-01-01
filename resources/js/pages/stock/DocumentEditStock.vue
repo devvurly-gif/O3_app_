@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -162,7 +163,7 @@ onMounted(async () => {
     header.document_type = docData.document_type
     header.warehouse_id = docData.warehouse_id ?? ''
     header.warehouse_dest_id = (docData as any).warehouse_dest_id ?? ''
-    header.issued_at = docData.issued_at ?? new Date().toISOString().split('T')[0]
+    header.issued_at = docData.issued_at ?? toIsoDate()
     header.notes = docData.notes ?? ''
 
     if (docData.lignes?.length) {

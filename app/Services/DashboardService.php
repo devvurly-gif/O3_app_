@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\BusinessDate;
 use App\Models\DocumentFooter;
 use App\Models\DocumentHeader;
 use App\Models\DocumentLigne;
@@ -37,7 +38,7 @@ class DashboardService
 
     private function buildKpis(): array
     {
-        $now        = Carbon::now();
+        $now        = BusinessDate::today();
         $startMonth = $now->copy()->startOfMonth();
         $startPrev  = $now->copy()->subMonthNoOverflow()->startOfMonth();
         $endPrev    = $now->copy()->subMonthNoOverflow()->endOfMonth();
@@ -278,7 +279,7 @@ class DashboardService
     private function lastSixMonths(): array
     {
         return array_map(
-            fn (int $i) => Carbon::now()->startOfMonth()->subMonths($i),
+            fn (int $i) => BusinessDate::today()->startOfMonth()->subMonths($i),
             range(5, 0),
         );
     }

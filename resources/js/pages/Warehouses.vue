@@ -361,6 +361,7 @@
 </template>
 
 <script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
@@ -560,7 +561,7 @@ function exportStockXls() {
   const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' })
   const link = Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(blob),
-    download: `stock_${wh.wh_code}_${new Date().toISOString().split('T')[0]}.xls`,
+    download: `stock_${wh.wh_code}_${toIsoDate()}.xls`,
   })
   document.body.appendChild(link)
   link.click()

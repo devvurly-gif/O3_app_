@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use App\Support\BusinessDate;
 use App\Models\Agent;
 use App\Models\AgentAction;
 use App\Models\AgentEvent;
@@ -136,7 +137,7 @@ class ReorderAssistant
 
             $document = $this->documents->createWithLinesAndFooter([
                 'document_incrementor_id' => $incrementor->id, 'document_type' => self::TYPE, 'document_title' => 'Bon de Commande (Fournisseur)',
-                'thirdPartner_id' => $item['supplier_id'], 'company_role' => 'supplier', 'warehouse_id' => $warehouse->id, 'issued_at' => Carbon::today(), 'due_at' => null,
+                'thirdPartner_id' => $item['supplier_id'], 'company_role' => 'supplier', 'warehouse_id' => $warehouse->id, 'issued_at' => BusinessDate::today(), 'due_at' => null,
                 'notes' => 'Brouillon préparé par l\'orchestrateur (réapprovisionnement du stock faible), validé par ' . $admin->name . '. À relire et confirmer avant tout envoi au fournisseur.',
                 'user_id' => $admin->id,
             ], $lines, [

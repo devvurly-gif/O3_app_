@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { computed, onMounted, ref } from 'vue'
 import http from '@/services/http'
 import { useToastStore } from '@/stores/toastStore'
@@ -48,7 +49,7 @@ const form = ref({
   plan: '',
   billing_period: 'monthly' as 'monthly' | 'yearly',
   amount: '' as string,
-  paid_at: new Date().toISOString().slice(0, 10),
+  paid_at: toIsoDate(),
   method: 'virement',
   reference: '',
 })

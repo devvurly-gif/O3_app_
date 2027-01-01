@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\BusinessDate;
 use App\Console\Concerns\RunsForEachTenant;
 use App\Models\DocumentHeader;
 use App\Models\Payment;
@@ -28,7 +29,7 @@ class GeneratePeriodicInvoices extends Command
         DocumentIncrementorRepositoryInterface $incrementors,
         DocumentIncrementorService $incrementorService,
     ): int {
-        $today = Carbon::today();
+        $today = BusinessDate::today();
 
         // Determine which frequencies should be billed today
         $frequencies = $this->getFrequenciesToBill($today);
@@ -127,8 +128,8 @@ class GeneratePeriodicInvoices extends Command
                         // client n'etait jamais facture, sans que personne ne le voie.
                         'user_id'                 => $systemUserId,
                         'status'                  => 'pending',
-                        'issued_at'               => now(),
-                        'due_at'                  => now()->addDays(60),
+                        'issued_at'               => BusinessDate::today(),
+                        'due_at'                  => BusinessDate::today()->addDays(60),
                         'notes'                   => "Facture groupée — BL : {$blRefs}",
                     ]);
 

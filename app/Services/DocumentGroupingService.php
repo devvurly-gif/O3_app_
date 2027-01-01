@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\BusinessDate;
 use App\Models\DocumentFooter;
 use App\Models\DocumentHeader;
 use App\Models\DocumentIncrementor;
@@ -175,7 +176,7 @@ class DocumentGroupingService
         $sources->loadMissing(['lignes', 'footer', 'parent', 'payments', 'incrementor']);
         $sources = $sources->sortBy([['issued_at', 'asc'], ['id', 'asc']])->values();
 
-        $issuedAt ??= $sources->max('issued_at')?->toDateString() ?? now()->toDateString();
+        $issuedAt ??= $sources->max('issued_at')?->toDateString() ?? BusinessDate::today()->toDateString();
 
         // Une facture groupée n'est pas une affaire nouvelle à annoncer : les
         // documents qu'elle récapitule ont déjà été notifiés à leur création.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Achats;
 
+use App\Support\BusinessDate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDocumentHeaderRequest;
 use App\Models\DocumentIncrementor;
@@ -134,7 +135,7 @@ class OcrInvoiceController extends Controller
             'reference'               => $validated['reference'] ?? null,
             'thirdPartner_id'         => $supplierId,
             'warehouse_id'            => $validated['warehouse_id'] ?? null,
-            'issued_at'               => $validated['issued_at'] ?? now()->toDateString(),
+            'issued_at'               => $validated['issued_at'] ?? BusinessDate::today()->toDateString(),
             'due_at'                  => $validated['due_at'] ?? null,
             'notes'                   => $validated['notes'] ?? null,
             'user_id'                 => auth()->id(),

@@ -339,6 +339,7 @@
 </template>
 
 <script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { ref, reactive, onMounted, watch } from 'vue'
 import http from '@/services/http'
 import { useToastStore } from '@/stores/toastStore'
@@ -368,10 +369,10 @@ const now = new Date()
 const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
 
 const filters = reactive({
-  from: firstOfMonth.toISOString().split('T')[0],
-  to: now.toISOString().split('T')[0],
+  from: toIsoDate(firstOfMonth),
+  to: toIsoDate(now),
   warehouse_id: '',
-  pos_date: now.toISOString().split('T')[0],
+  pos_date: toIsoDate(now),
 })
 
 // Reset data when tab changes
@@ -437,7 +438,7 @@ async function downloadPdf() {
       case 'stock':
         endpoint = '/reports/stock/pdf'
         if (filters.warehouse_id) params.warehouse_id = filters.warehouse_id
-        filename = `Rapport_Stock_${new Date().toISOString().split('T')[0]}.pdf`
+        filename = `Rapport_Stock_${toIsoDate()}.pdf`
         break
       case 'pos':
         endpoint = '/pos/report/daily'

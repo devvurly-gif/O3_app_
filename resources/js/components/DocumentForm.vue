@@ -1,4 +1,5 @@
 ﻿<script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import http from '@/services/http'
 import { useSettingStore } from '@/stores/setting'
@@ -70,7 +71,7 @@ const form = reactive({
   document_incrementor_id: null as number | null,
   thirdPartner_id: null as number | null,
   warehouse_id: null as number | null,
-  issued_at: new Date().toISOString().split('T')[0],
+  issued_at: toIsoDate(),
   due_at: '',
   notes: '',
   payment_method: 'cash' as string,

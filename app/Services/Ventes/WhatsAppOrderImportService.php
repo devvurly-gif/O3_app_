@@ -2,6 +2,7 @@
 
 namespace App\Services\Ventes;
 
+use App\Support\BusinessDate;
 use App\Models\DocumentHeader;
 use App\Models\DocumentIncrementor;
 use App\Models\Product;
@@ -449,7 +450,7 @@ class WhatsAppOrderImportService
             'thirdPartner_id'         => $customer->id,
             'company_role'            => 'customer',
             'warehouse_id'            => $warehouse->id,
-            'issued_at'               => now(),
+            'issued_at'               => BusinessDate::today(),
             'notes'                   => $notes,
             'user_id'                 => $userId,
         ];

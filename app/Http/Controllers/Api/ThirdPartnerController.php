@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\BusinessDate;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\Setting;
@@ -317,7 +318,7 @@ class ThirdPartnerController extends Controller
                         'document_header_id' => $doc->id,
                         'amount'             => round($applied, 2),
                         'method'             => $data['method'],
-                        'paid_at'            => now(),
+                        'paid_at'            => BusinessDate::today(),
                         'reference'          => $data['reference'] ?? null,
                         'notes'              => $data['notes'] ?? null,
                         'user_id'            => $request->user()->id,

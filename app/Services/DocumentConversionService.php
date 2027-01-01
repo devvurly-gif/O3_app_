@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\BusinessDate;
 use App\Models\DocumentHeader;
 use App\Repositories\Contracts\DocumentHeaderRepositoryInterface;
 use App\Repositories\Contracts\DocumentIncrementorRepositoryInterface;
@@ -39,7 +40,7 @@ class DocumentConversionService
                 'warehouse_id'            => $source->warehouse_id,
                 'user_id'                 => auth()->id(),
                 'status'                  => 'draft',
-                'issued_at'               => now(),
+                'issued_at'               => BusinessDate::today(),
                 'due_at'                  => now()->addDays(30),
                 'notes'                   => $source->notes,
             ]);

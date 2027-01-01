@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\BusinessDate;
 use DateTimeInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ class InvoiceNumberService
      */
     public function next(?DateTimeInterface $date = null): string
     {
-        $date   = $date ? Carbon::instance($date) : Carbon::today();
+        $date   = $date ? Carbon::instance($date) : BusinessDate::today();
         $prefix = (string) config('billing.number_prefix', 'FA');
         $year   = $date->format('Y');
         $scope  = "{$prefix}-{$year}";

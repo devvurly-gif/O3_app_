@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\BusinessDate;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\ReportService;
@@ -147,11 +148,11 @@ class ReportController extends Controller
 
         $from = $request->query('from')
             ? Carbon::parse($request->query('from'))->startOfDay()
-            : Carbon::now()->startOfMonth();
+            : BusinessDate::today()->startOfMonth();
 
         $to = $request->query('to')
             ? Carbon::parse($request->query('to'))->endOfDay()
-            : Carbon::now()->endOfDay();
+            : BusinessDate::today()->endOfDay();
 
         return [$from, $to];
     }

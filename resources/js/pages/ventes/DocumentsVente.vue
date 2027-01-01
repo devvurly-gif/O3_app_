@@ -1,4 +1,5 @@
 ﻿<script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDocumentVenteStore } from '@/stores/ventes/useDocumentVenteStore'
@@ -269,7 +270,7 @@ const paymentTarget = ref<Record<string, unknown> | null>(null)
 const paymentForm = ref({
   amount: 0,
   method: 'cash' as string,
-  paid_at: new Date().toISOString().split('T')[0],
+  paid_at: toIsoDate(),
   reference: '',
   notes: '',
 })
@@ -287,7 +288,7 @@ function openPayment(row: Record<string, unknown>) {
   paymentForm.value = {
     amount: Number((row as any).footer?.amount_due ?? 0),
     method: 'cash',
-    paid_at: new Date().toISOString().split('T')[0],
+    paid_at: toIsoDate(),
     reference: '',
     notes: '',
   }

@@ -1,3 +1,4 @@
+import { toIsoDate } from '@/utils/date'
 import { computed, reactive, ref, toValue } from 'vue'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import http from '@/services/http'
@@ -163,7 +164,7 @@ export function useBulkPayment(options: BulkPaymentOptions) {
         document_header_id: selectedDocId.value,
         amount: form.amount,
         method: form.method,
-        paid_at: new Date().toISOString().slice(0, 10),
+        paid_at: toIsoDate(),
         reference: form.reference || null,
         notes: form.notes || null,
       })

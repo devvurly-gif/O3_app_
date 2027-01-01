@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\BusinessDate;
 use App\Models\DocumentFooter;
 use App\Models\DocumentHeader;
 use App\Models\DocumentLigne;
@@ -106,8 +107,8 @@ class DocumentPdfService
             'reference'     => 'APERCU-0001',
             'document_type' => $type,
             'status'        => 'confirmed',
-            'issued_at'     => Carbon::today(),
-            'due_at'        => Carbon::today()->addDays(30),
+            'issued_at'     => BusinessDate::today(),
+            'due_at'        => BusinessDate::today()->addDays(30),
             'notes'         => 'Ceci est un aperçu : aucun document réel n\'a été créé.',
         ]);
 

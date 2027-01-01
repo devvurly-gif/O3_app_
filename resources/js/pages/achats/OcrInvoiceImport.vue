@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '@/services/http'
@@ -608,7 +609,7 @@ async function populateForm(data: any) {
   supplierCreated.value = false
 
   form.invoice_number = data.invoice_number ?? ''
-  form.invoice_date = data.invoice_date ?? new Date().toISOString().split('T')[0]
+  form.invoice_date = data.invoice_date ?? toIsoDate()
   form.due_date = data.due_date ?? ''
   form.total_ht = data.totals?.total_ht ?? 0
   form.total_tax = data.totals?.total_tax ?? 0

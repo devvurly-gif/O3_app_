@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use App\Support\BusinessDate;
 use App\Models\Agent;
 use App\Models\AgentAction;
 use App\Models\AgentEvent;
@@ -139,7 +140,7 @@ class PaymentMatchAssistant
             DB::transaction(function () use ($items, $p, $admin, &$created) {
                 foreach ($items as $i) {
                     $payment = Payment::create([
-                        'document_header_id' => $i['document_id'], 'amount' => $i['applied'], 'method' => $p['method'], 'paid_at' => now(),
+                        'document_header_id' => $i['document_id'], 'amount' => $i['applied'], 'method' => $p['method'], 'paid_at' => BusinessDate::today(),
                         'reference' => $p['reference'] ?? null, 'user_id' => $admin->id,
                         'notes' => "Rapprochement validé par {$admin->name} depuis l'orchestrateur.",
                     ]);

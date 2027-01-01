@@ -1,6 +1,7 @@
 <?php
 namespace App\Services;
 
+use App\Support\BusinessDate;
 use App\Models\PriceList;
 use App\Models\PriceListItem;
 use App\Models\Product;
@@ -75,7 +76,7 @@ class PriceResolver
             ->first();
         if (!$list) return null;
 
-        $today = now()->toDateString();
+        $today = BusinessDate::today()->toDateString();
 
         return PriceListItem::where('price_list_id', $priceListId)
             ->where('product_id', $productId)
@@ -172,7 +173,7 @@ class PriceResolver
      */
     private function findValidItem(int $productId, int $priceListId, int $quantity): ?PriceListItem
     {
-        $today = now()->toDateString();
+        $today = BusinessDate::today()->toDateString();
 
         return PriceListItem::where('price_list_id', $priceListId)
             ->where('product_id', $productId)

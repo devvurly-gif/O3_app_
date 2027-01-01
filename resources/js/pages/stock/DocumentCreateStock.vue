@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { useAuthStore } from '@/stores/authStore'
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -56,7 +57,7 @@ const header = reactive({
   document_incrementor_id: '' as string | number,
   warehouse_id: '' as string | number,
   warehouse_dest_id: '' as string | number,
-  issued_at: new Date().toISOString().split('T')[0],
+  issued_at: toIsoDate(),
   notes: '',
 })
 

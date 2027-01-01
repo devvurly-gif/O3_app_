@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\BusinessDate;
 use App\Models\CashAccount;
 use App\Models\CashCategory;
 use App\Models\CashTransaction;
@@ -272,7 +273,7 @@ class PosService
                 'cash_category_id' => $this->salesCategoryId(),
                 'ct_direction'     => 'in',
                 'ct_amount'        => $amount,
-                'ct_date'          => $session->closed_at?->toDateString() ?? now()->toDateString(),
+                'ct_date'          => BusinessDate::of($session->closed_at ?? now())->toDateString(),
                 'ct_label'         => 'Recette caisse — ' . ($partner?->tp_title ?? 'Client comptoir')
                                       . ' — session #' . $session->id,
                 'ct_method'        => $row->method,
@@ -317,7 +318,7 @@ class PosService
             'cash_category_id' => $category->id,
             'ct_direction'     => $difference < 0 ? 'out' : 'in',
             'ct_amount'        => abs(round($difference, 2)),
-            'ct_date'          => $session->closed_at?->toDateString() ?? now()->toDateString(),
+            'ct_date'          => BusinessDate::of($session->closed_at ?? now())->toDateString(),
             'ct_label'         => ($difference < 0 ? 'Manque' : 'Excedent') . ' de caisse — session #' . $session->id,
             'ct_method'        => 'cash',
             'ct_reference'     => 'POS-' . $session->id,
@@ -386,7 +387,7 @@ class PosService
                 'warehouse_id'            => $warehouseId,
                 'pos_session_id'          => $session->id,
                 'status'                  => 'confirmed',
-                'issued_at'               => now(),
+                'issued_at'               => BusinessDate::today(),
             ]);
 
             // Create lines
@@ -604,7 +605,7 @@ class PosService
                         'document_header_id' => $document->id,
                         'amount'             => $amount,
                         'method'             => $payment['method'],
-                        'paid_at'            => now(),
+                        'paid_at'            => BusinessDate::today(),
                         'reference'          => $payment['reference'] ?? null,
                         'user_id'            => $session->user_id,
                         'notes'              => $payment['method'] === 'credit'
@@ -934,7 +935,7 @@ class PosService
             'warehouse_id'            => $warehouseId,
             'pos_session_id'          => $session->id,
             'status'                  => 'confirmed',
-            'issued_at'               => now(),
+            'issued_at'               => BusinessDate::today(),
             'notes'                   => 'Généré automatiquement depuis ticket POS ' . $ticket->reference,
         ]);
 

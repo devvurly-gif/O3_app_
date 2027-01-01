@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\BusinessDate;
 use App\Models\CashAccount;
 use App\Models\CashRecurrence;
 use App\Models\CashTransaction;
@@ -477,7 +478,7 @@ class TreasuryService
      */
     public function generateDueRecurrences(?string $upTo = null, bool $dryRun = false): array
     {
-        $limit   = CarbonImmutable::parse($upTo ?: now()->toDateString())->startOfDay();
+        $limit   = CarbonImmutable::parse($upTo ?: BusinessDate::today()->toDateString())->startOfDay();
         $created = 0;
         $touched = 0;
 

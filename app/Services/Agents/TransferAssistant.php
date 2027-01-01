@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use App\Support\BusinessDate;
 use App\Models\Agent;
 use App\Models\AgentAction;
 use App\Models\AgentEvent;
@@ -130,7 +131,7 @@ class TransferAssistant
 
             $document = $this->documents->createWithLinesAndFooter([
                 'document_incrementor_id' => $incrementor->id, 'document_type' => self::TYPE, 'document_title' => 'Bon de Transfert',
-                'warehouse_id' => $item['from_id'], 'warehouse_dest_id' => $item['to_id'], 'issued_at' => Carbon::today(), 'due_at' => null,
+                'warehouse_id' => $item['from_id'], 'warehouse_dest_id' => $item['to_id'], 'issued_at' => BusinessDate::today(), 'due_at' => null,
                 'notes' => "Brouillon préparé par l'orchestrateur ({$item['from']} → {$item['to']}), validé par {$admin->name}. Le stock ne bouge qu'à l'application du bon.",
                 'user_id' => $admin->id,
             ], $lines, null);

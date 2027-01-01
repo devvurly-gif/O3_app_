@@ -1,4 +1,5 @@
 ﻿<script setup lang="ts">
+import { toIsoDate } from '@/utils/date'
 import { ref, watch } from 'vue'
 import BaseModal from '@/components/BaseModal.vue'
 
@@ -47,7 +48,7 @@ const emit = defineEmits<{
 const form = ref({
   amount: 0,
   method: 'cash',
-  paid_at: new Date().toISOString().split('T')[0],
+  paid_at: toIsoDate(),
   reference: '',
   notes: '',
 })
@@ -58,7 +59,7 @@ watch(show, (open) => {
     form.value = {
       amount: props.amountDue,
       method: 'cash',
-      paid_at: new Date().toISOString().split('T')[0],
+      paid_at: toIsoDate(),
       reference: '',
       notes: '',
     }
