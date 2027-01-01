@@ -25,7 +25,7 @@ class TenantObserver
     {
         if ($this->ecomJustEnabled($tenant)) {
             Log::info("[ECOM] ecom_enabled activated for tenant {$tenant->id} — provisioning shop SSL");
-            ProvisionTenantSsl::dispatch($tenant->id)->delay(now()->addSeconds(3));
+            ProvisionTenantSsl::dispatch($tenant->id, true)->delay(now()->addSeconds(3));
         }
 
         if ($this->variantsJustEnabled($tenant)) {

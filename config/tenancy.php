@@ -22,6 +22,13 @@ return [
     ]),
 
     /**
+     * Domaine couvert par un certificat joker (*.domaine) : les clients en <sous-domaine>.<domaine> n'ont pas de certificat
+     * à émettre à l'inscription. Laisser vide si le serveur n'a pas de certificat joker. Les noms à deux niveaux
+     * (shop.<client>.domaine) ne sont PAS couverts : ils passent toujours par certbot.
+     */
+    'wildcard_ssl_domain' => env('WILDCARD_SSL_DOMAIN', ''),
+
+    /**
      * Tenancy bootstrappers are executed when tenancy is initialized.
      * Their responsibility is making Laravel features tenant-aware.
      *
