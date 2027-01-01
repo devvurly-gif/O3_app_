@@ -144,6 +144,15 @@ class AccountSecurityTest extends TestCase
         $this->actingAs($only, 'sanctum')->putJson("/api/users/{$only->id}", ['role_id' => $cashierRole])->assertOk();
     }
 
+    public function test_resuming_after_a_pause_needs_the_right_password(): void
+    {
+        $user = $this->admin();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/auth/verify-password', ['password' => 'faux'])->assertUnprocessable();
+        $this->actingAs($user, 'sanctum')->postJson('/api/auth/verify-password', ['password' => self::PASSWORD])->assertOk();
+        $this->assertSame(0, $user->tokens()->count());
+    }
+
     public function test_a_system_role_keeps_its_name(): void
     {
         $admin = $this->admin();

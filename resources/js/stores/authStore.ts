@@ -8,6 +8,15 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
   const token = ref<string | null>(localStorage.getItem('token') ?? null)
 
+  /** Écran en veille : survit au rechargement, sinon F5 le contournerait. */
+  const locked = ref(localStorage.getItem('locked') === '1')
+
+  function setLocked(value: boolean): void {
+    locked.value = value
+    if (value) localStorage.setItem('locked', '1')
+    else localStorage.removeItem('locked')
+  }
+
   // ── Getters ──────────────────────────────────────────────────────────────
   const isAuthenticated = computed(() => !!token.value)
   const userName = computed(() => user.value?.name ?? '')
@@ -59,10 +68,16 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = data ?? null
   }
 
+  async function unlock(password: string): Promise<void> {
+    await http.post('/auth/verify-password', { password })
+    setLocked(false)
+  }
+
   // ── Actions ──────────────────────────────────────────────────────────────
   async function login(email: string, password: string, code?: string): Promise<LoginResponse> {
     const { data } = await http.post<LoginResponse>('/auth/login', { email, password, code })
     if (data.two_factor_required) return data
+    setLocked(false)
     setToken(data.token)
     setUser(data.user)
     return data
@@ -74,6 +89,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch {
       // swallow — token may already be invalid
     } finally {
+      setLocked(false)
       setToken(null)
       setUser(null)
     }
@@ -94,6 +110,9 @@ export const useAuthStore = defineStore('auth', () => {
     // state
     user,
     token,
+    locked,
+    setLocked,
+    unlock,
     // getters
     isAuthenticated,
     isAdmin,

@@ -107,6 +107,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
     Route::prefix('auth')->group(function () {
         Route::get('/me',      [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post('/verify-password', [AuthController::class, 'verifyPassword'])->middleware('throttle:5,1');
         Route::put('/profile', [AuthController::class, 'updateProfile']);
         Route::put('/profile/password', [AuthController::class, 'updatePassword']);
         Route::post('/two-factor', [TwoFactorController::class, 'setup'])->middleware('throttle:5,1');

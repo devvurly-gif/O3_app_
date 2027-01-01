@@ -41,6 +41,8 @@ class EnsureTenantActive
         'auth/login',
         'auth/logout',
         'auth/me',
+        // Reprendre après une mise en veille n'est pas une saisie.
+        'auth/verify-password',
         'subscription',
     ];
 

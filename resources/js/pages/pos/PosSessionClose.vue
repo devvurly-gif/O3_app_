@@ -144,7 +144,7 @@
             {{ closing ? 'Fermeture...' : 'Fermer la session' }}
           </button>
 
-          <!-- After closing: Download report + Go to dashboard -->
+          <!-- Après fermeture : le rapport, puis retour à la connexion. -->
           <template v-else>
             <button
               class="flex-1 py-3 rounded-xl text-sm font-semibold text-white bg-green-600 hover:bg-green-700 transition flex items-center justify-center gap-2"
@@ -154,14 +154,15 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
               </svg>
-              {{ downloading ? 'Téléchargement...' : 'Rapport PDF' }}
+              {{ downloading ? 'Téléchargement...' : 'Imprimer le rapport' }}
             </button>
-            <router-link
-              to="/dashboard"
-              class="flex-1 py-3 text-center rounded-xl text-sm font-semibold text-white bg-orange-700 hover:bg-orange-800 transition"
+            <button
+              type="button"
+              class="flex-1 py-3 rounded-xl text-sm font-semibold text-white bg-orange-700 hover:bg-orange-800 transition"
+              @click="signOut"
             >
-              Tableau de bord
-            </router-link>
+              Terminer sans imprimer
+            </button>
           </template>
         </div>
       </form>
@@ -176,10 +177,12 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePosStore, type PosSessionData } from '@/stores/pos/posStore'
 import http from '@/services/http'
+import { useAuthStore } from '@/stores/authStore'
 import { useFormat } from '@/composables/useFormat'
 
 const router = useRouter()
 const posStore = usePosStore()
+const auth = useAuthStore()
 const { date: fmtDate } = useFormat()
 
 function formatDateTime(value: string): string {
@@ -271,6 +274,11 @@ async function close() {
   }
 }
 
+async function signOut() {
+  await auth.logout()
+  router.push('/login')
+}
+
 async function downloadReport() {
   if (!result.value) return
   downloading.value = true
@@ -287,6 +295,8 @@ async function downloadReport() {
     a.click()
     window.URL.revokeObjectURL(url)
     document.body.removeChild(a)
+    // La session de caisse est close et le rapport sorti : on rend le poste.
+    await signOut()
   } catch {
     alert('Erreur lors du téléchargement du rapport')
   } finally {

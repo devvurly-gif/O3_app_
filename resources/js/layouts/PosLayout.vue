@@ -17,12 +17,13 @@
       <div class="flex items-center gap-4">
         <span class="text-xs text-slate-400">{{ clock }}</span>
         <span class="text-xs text-slate-300">{{ auth.userName }}</span>
-        <router-link
-          to="/dashboard"
+        <button
+          type="button"
           class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition"
+          @click="auth.setLocked(true)"
         >
-          Quitter POS
-        </router-link>
+          Mettre en veille
+        </button>
       </div>
     </header>
 

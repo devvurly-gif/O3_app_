@@ -38,6 +38,14 @@ class AuthController extends Controller
         return response()->json($this->auth->getProfile($request->user()));
     }
 
+    /** Reprise après une mise en veille de la caisse : aucun jeton n'est émis. */
+    public function verifyPassword(Request $request): JsonResponse
+    {
+        $request->validate(['password' => ['required', 'string', 'current_password']]);
+
+        return response()->json(['ok' => true]);
+    }
+
     public function updateProfile(Request $request): JsonResponse
     {
         $data = $request->validate([
