@@ -7,3 +7,8 @@ export function cashierMayOpen(path: string): boolean {
 
   return p === '/pos' || p.startsWith('/pos/') || p === '/profile' || /^\/ventes\/documents(\/\d+)?\/?$/.test(p)
 }
+
+/** Faux seulement pour un caissier (avec le module caisse) hors de ses écrans. */
+export function canReach(role: string | undefined, hasPos: boolean, path: string): boolean {
+  return role !== 'cashier' || !hasPos || cashierMayOpen(path)
+}

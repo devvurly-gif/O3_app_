@@ -18,12 +18,13 @@
           2,84:1 contre les 4,5:1 exigés en AA. gray-500 monte à 4,83:1.
         -->
         <router-link
-          v-else
+          v-else-if="canReach(auth.userRole, auth.hasModule('pos'), crumb.path)"
           :to="crumb.path"
           class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors truncate max-w-[120px]"
         >
           {{ crumb.label }}
         </router-link>
+        <span v-else class="text-gray-500 dark:text-gray-400 truncate max-w-[120px]">{{ crumb.label }}</span>
 
         <!--
           Séparateur, en fin de li plutôt qu'en tête du suivant : il reste
@@ -50,10 +51,13 @@
 </template>
 
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/authStore'
+import { canReach } from '@/utils/cashierAccess'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
+const auth = useAuthStore()
 const router = useRouter()
 
 const crumbs = computed(() => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cashierMayOpen } from './cashierAccess'
+import { cashierMayOpen, canReach } from './cashierAccess'
 
 describe('cashierMayOpen', () => {
   it('ouvre la caisse et les documents de vente', () => {
@@ -12,5 +12,13 @@ describe('cashierMayOpen', () => {
     for (const p of ['/ventes/documents/create', '/ventes/documents/12/edit', '/dashboard', '/products', '/customers', '/posters']) {
       expect(cashierMayOpen(p)).toBe(false)
     }
+  })
+})
+
+describe('canReach', () => {
+  it('ne limite que le caissier', () => {
+    expect(canReach('cashier', true, '/guides')).toBe(false)
+    expect(canReach('cashier', false, '/guides')).toBe(true)
+    expect(canReach('manager', true, '/guides')).toBe(true)
   })
 })

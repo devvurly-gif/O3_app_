@@ -79,6 +79,7 @@ const buttonClasses = computed(() =>
     </div>
 
     <RouterLink
+      v-if="auth.isAdmin"
       to="/abonnement"
       class="shrink-0 inline-flex items-center px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
       :class="buttonClasses"

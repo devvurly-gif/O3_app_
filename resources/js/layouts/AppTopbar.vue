@@ -194,6 +194,7 @@
 
       <!-- Guide link -->
       <router-link
+        v-if="canReach(auth.userRole, auth.hasModule('pos'), '/guides')"
         to="/guides"
         class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
         title="Guides d'utilisation"
@@ -280,6 +281,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/authStore'
+import { canReach } from '@/utils/cashierAccess'
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -298,6 +301,7 @@ const props = defineProps({
 const emit = defineEmits(['menu', 'logout', 'toggleSidebar'])
 
 const route = useRoute()
+const auth = useAuthStore()
 const { locale } = useI18n()
 const notifOpen = ref(false)
 const userOpen = ref(false)
