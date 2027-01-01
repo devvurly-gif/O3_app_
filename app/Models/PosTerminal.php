@@ -15,11 +15,11 @@ class PosTerminal extends Model
         'name',
         'code',
         'warehouse_id',
-        'is_active', 'printer_name', 'auto_print',
+        'is_active', 'printer_name', 'auto_print', 'collect_invoices',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean', 'auto_print' => 'boolean',
+        'is_active' => 'boolean', 'auto_print' => 'boolean', 'collect_invoices' => 'boolean',
     ];
 
     public function warehouse(): BelongsTo

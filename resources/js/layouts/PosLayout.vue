@@ -17,6 +17,13 @@
       <div class="flex items-center gap-4">
         <span class="text-xs text-slate-400">{{ clock }}</span>
         <span class="text-xs text-slate-300">{{ auth.userName }}</span>
+        <router-link
+          v-if="posStore.currentTerminal?.collect_invoices && auth.hasPermission('payments.create') && auth.hasPermission('doc_InvoiceSale.view')"
+          to="/ventes/documents?a_encaisser=1"
+          class="text-xs bg-orange-700 hover:bg-orange-800 px-3 py-1.5 rounded-lg transition"
+        >
+          Factures à encaisser
+        </router-link>
         <button
           type="button"
           class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition"

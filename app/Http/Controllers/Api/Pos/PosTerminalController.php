@@ -25,7 +25,13 @@ class PosTerminalController extends Controller
             'is_active'    => ['sometimes', 'boolean'],
             'printer_name' => ['sometimes', 'nullable', 'string', 'max:150'],
             'auto_print'   => ['sometimes', 'boolean'],
+            'collect_invoices' => ['sometimes', 'boolean'],
         ]);
+
+        // Ouvrir l'encaissement de factures à une caisse est réservé à l'administrateur.
+        if (! $request->user()->isAdmin()) {
+            unset($data['collect_invoices']);
+        }
 
         $terminal = PosTerminal::create($data);
 
@@ -46,7 +52,13 @@ class PosTerminalController extends Controller
             'is_active'    => ['sometimes', 'boolean'],
             'printer_name' => ['sometimes', 'nullable', 'string', 'max:150'],
             'auto_print'   => ['sometimes', 'boolean'],
+            'collect_invoices' => ['sometimes', 'boolean'],
         ]);
+
+        // Ouvrir l'encaissement de factures à une caisse est réservé à l'administrateur.
+        if (! $request->user()->isAdmin()) {
+            unset($data['collect_invoices']);
+        }
 
         $terminal->update($data);
 

@@ -45,6 +45,7 @@ export interface PosTerminal {
   is_active: boolean
   printer_name?: string | null
   auto_print?: boolean
+  collect_invoices?: boolean
   warehouse?: { id: number; wh_title: string }
 }
 

@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
 import { toIsoDate } from '@/utils/date'
 import { ref, computed, watch, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useDocumentVenteStore } from '@/stores/ventes/useDocumentVenteStore'
 import { useToastStore } from '@/stores/toastStore'
 import { useAuthStore } from '@/stores/authStore'
@@ -14,6 +14,9 @@ import BaseModal from '@/components/BaseModal.vue'
 import { useFormat } from '@/composables/useFormat'
 
 const router = useRouter()
+const route = useRoute()
+// Arrivée depuis la caisse : seules les factures avec un reste à payer.
+const toCollect = computed(() => route.query.a_encaisser === '1')
 const store = useDocumentVenteStore()
 const toast = useToastStore()
 const auth = useAuthStore()
@@ -86,6 +89,7 @@ function buildFilters(): Record<string, string> {
   if (search.value.trim()) f.search = search.value.trim()
   if (typeFilter.value) f.document_type = typeFilter.value
   if (customerFilter.value) f.thirdPartner_id = customerFilter.value
+  if (toCollect.value) f.to_collect = '1'
   return f
 }
 
@@ -97,7 +101,7 @@ function onPageChange(page: number) {
   loadPage(page)
 }
 
-watch([search, typeFilter, customerFilter], () => {
+watch([search, typeFilter, customerFilter, toCollect], () => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(() => loadPage(1), 350)
 })
@@ -323,6 +327,16 @@ async function submitPayment() {
 
 <template>
   <div class="max-w-9xl mx-auto py-4 sm:py-6 px-3 sm:px-4">
+    <div
+      v-if="toCollect"
+      class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-lg bg-orange-50 dark:bg-orange-900/20 text-sm text-orange-800 dark:text-orange-300"
+    >
+      <span class="font-semibold">Factures à encaisser</span>
+      <span class="flex gap-4">
+        <router-link to="/ventes/documents" class="hover:underline">Tous les documents</router-link>
+        <router-link to="/pos" class="font-semibold hover:underline">Retour à la caisse</router-link>
+      </span>
+    </div>
     <div class="flex items-center justify-between gap-3 mb-6">
       <h1 class="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">Documents de Vente</h1>
       <div class="flex items-center gap-3">

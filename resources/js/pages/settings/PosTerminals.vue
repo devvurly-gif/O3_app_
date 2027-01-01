@@ -149,6 +149,15 @@
                 Impression automatique après chaque vente
               </label>
             </div>
+            <div v-if="auth.isAdmin" class="flex items-center gap-2">
+              <input
+                id="terminal-collect-invoices"
+                v-model="form.collect_invoices"
+                type="checkbox"
+                class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-accent focus:ring-primary-600"
+              />
+              <label for="terminal-collect-invoices" class="text-sm text-gray-700 dark:text-gray-300">Afficher « Factures à encaisser » sur cette caisse</label>
+            </div>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -202,6 +211,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/authStore'
 import { ref, reactive, onMounted } from 'vue'
 import http from '@/services/http'
 import BaseModal from '@/components/BaseModal.vue'
@@ -215,6 +225,7 @@ interface Terminal {
   is_active: boolean
   printer_name?: string | null
   auto_print?: boolean
+  collect_invoices?: boolean
   warehouse?: { id: number; wh_title: string }
 }
 
@@ -232,9 +243,10 @@ const saving = ref(false)
 const deleting = ref(false)
 const editTarget = ref<Terminal | null>(null)
 const deleteTarget = ref<Terminal | null>(null)
+const auth = useAuthStore()
 const toast = ref<InstanceType<typeof BaseNotification> | null>(null)
 
-const emptyForm = () => ({ name: '', code: '', warehouse_id: null as number | null, is_active: true, printer_name: '' as string | null, auto_print: true })
+const emptyForm = () => ({ name: '', code: '', warehouse_id: null as number | null, is_active: true, printer_name: '' as string | null, auto_print: true, collect_invoices: false })
 const form = reactive(emptyForm())
 
 onMounted(async () => {
@@ -257,7 +269,7 @@ function openCreate() {
 
 function openEdit(t: Terminal) {
   editTarget.value = t
-  Object.assign(form, { name: t.name, code: t.code, warehouse_id: t.warehouse_id, is_active: t.is_active, printer_name: t.printer_name ?? '', auto_print: t.auto_print ?? true })
+  Object.assign(form, { name: t.name, code: t.code, warehouse_id: t.warehouse_id, is_active: t.is_active, printer_name: t.printer_name ?? '', auto_print: t.auto_print ?? true, collect_invoices: t.collect_invoices ?? false })
   showModal.value = true
 }
 

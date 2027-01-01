@@ -153,6 +153,41 @@ class AccountSecurityTest extends TestCase
         $this->assertSame(0, $user->tokens()->count());
     }
 
+    public function test_the_till_lists_only_invoices_still_owed(): void
+    {
+        $make = function (string $type, string $status, float $due): int {
+            $doc = \App\Models\DocumentHeader::factory()->create(['document_type' => $type, 'status' => $status]);
+            \App\Models\DocumentFooter::factory()->create(['document_header_id' => $doc->id, 'total_ttc' => 100, 'amount_due' => $due]);
+
+            return $doc->id;
+        };
+        $owed = $make('InvoiceSale', 'partial', 40);
+        $make('InvoiceSale', 'paid', 0);
+        $make('DeliveryNote', 'confirmed', 100);
+
+        $ids = $this->actingAs(User::factory()->cashier()->create(), 'sanctum')
+            ->getJson('/api/documents?to_collect=1&per_page=100')->assertOk()->json('data.*.id');
+
+        $this->assertSame([$owed], $ids);
+    }
+
+    public function test_only_an_administrator_opens_invoice_collection_on_a_terminal(): void
+    {
+        // Le module caisse n'est pas un abonnement en test.
+        $this->withoutMiddleware(\App\Http\Middleware\CheckTenantFeature::class);
+        $terminal = \App\Models\PosTerminal::create([
+            'name' => 'Caisse 1', 'code' => 'C1', 'warehouse_id' => \App\Models\Warehouse::factory()->create()->id,
+        ]);
+        $url = "/api/pos/terminals/{$terminal->id}";
+        $this->assertFalse($terminal->fresh()->collect_invoices);
+
+        $this->actingAs(User::factory()->manager()->create(), 'sanctum')->putJson($url, ['collect_invoices' => true])->assertOk();
+        $this->assertFalse($terminal->fresh()->collect_invoices);
+
+        $this->actingAs($this->admin(), 'sanctum')->putJson($url, ['collect_invoices' => true])->assertOk();
+        $this->assertTrue($terminal->fresh()->collect_invoices);
+    }
+
     public function test_a_system_role_keeps_its_name(): void
     {
         $admin = $this->admin();

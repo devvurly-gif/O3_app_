@@ -61,6 +61,13 @@ class DocumentHeaderController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Factures de vente avec un reste à payer (bouton de la caisse).
+        if ($request->boolean('to_collect')) {
+            $query->where('document_type', 'InvoiceSale')
+                ->whereIn('status', ['confirmed', 'pending', 'partial'])
+                ->whereHas('footer', fn ($q) => $q->where('amount_due', '>', 0));
+        }
+
         return response()->json(
             $query->orderBy(
                 $request->input('sort', 'issued_at'),
