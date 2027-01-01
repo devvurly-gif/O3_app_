@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use Illuminate\Validation\Rules\Password;
+use App\Services\TwoFactorService;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\UserService;
@@ -26,7 +28,7 @@ class UserController extends Controller
             'name'      => ['required', 'string', 'max:255'],
             'email'     => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone'     => ['nullable', 'string', 'max:30', 'regex:/^\+?[\d\s.\-()]{8,}$/', 'unique:users,phone'],
-            'password'  => ['required', 'string', 'min:8'],
+            'password'  => ['required', 'string', Password::defaults()],
             'role_id'   => ['required', 'integer', 'exists:roles,id'],
             'is_active' => ['boolean'],
         ]);
@@ -47,14 +49,28 @@ class UserController extends Controller
             'name'      => ['sometimes', 'string', 'max:255'],
             'email'     => ['sometimes', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'phone'     => ['sometimes', 'nullable', 'string', 'max:30', 'regex:/^\+?[\d\s.\-()]{8,}$/', Rule::unique('users', 'phone')->ignore($user->id)],
-            'password'  => ['sometimes', 'nullable', 'string', 'min:8'],
+            'password'  => ['sometimes', 'nullable', 'string', Password::defaults()],
             'role_id'   => ['sometimes', 'integer', 'exists:roles,id'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
-        $updated = $this->userService->update($user, $data);
+        try {
+            $updated = $this->userService->update($user, $data);
+        } catch (\LogicException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
 
         return response()->json($updated->makeHidden(['password']));
+    }
+
+    /** Double authentification retirée par un administrateur (téléphone perdu). */
+    public function disableTwoFactor(User $user, TwoFactorService $twoFactor): JsonResponse
+    {
+        $twoFactor->disable($user);
+        $user->tokens()->delete();
+        activity()->performedOn($user)->causedBy(auth()->user())->log('Double authentification retirée');
+
+        return response()->json(null, 204);
     }
 
     public function destroy(User $user): JsonResponse

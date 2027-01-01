@@ -59,7 +59,7 @@
     <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
         <h2 class="text-lg font-bold text-gray-900 dark:text-white">Changer le mot de passe</h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Assurez-vous d'utiliser un mot de passe sécurisé</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">12 caractères au minimum</p>
       </div>
 
       <form class="p-6 space-y-5" @submit.prevent="updatePassword">
@@ -81,7 +81,7 @@
             v-model="passwordForm.password"
             type="password"
             required
-            minlength="8"
+            minlength="12"
             class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
           />
         </div>
@@ -93,7 +93,7 @@
             v-model="passwordForm.password_confirmation"
             type="password"
             required
-            minlength="8"
+            minlength="12"
             class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
           />
         </div>
@@ -110,6 +110,7 @@
       </form>
     </div>
 
+    <TwoFactorSettings />
   </div>
 </template>
 
@@ -118,6 +119,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import { useToastStore } from '@/stores/toastStore'
 import http from '@/services/http'
+import TwoFactorSettings from '@/components/TwoFactorSettings.vue'
 
 const auth = useAuthStore()
 const toast = useToastStore()

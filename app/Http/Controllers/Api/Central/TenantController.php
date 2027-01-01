@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Central;
 
+use Illuminate\Validation\Rules\Password;
 use App\Http\Controllers\Controller;
 use App\Mail\TenantContractMail;
 use App\Models\Tenant;
@@ -113,7 +114,7 @@ class TenantController extends Controller
             'email'               => 'required|email|unique:tenants,email',
             'domain'              => 'required|string|unique:domains,domain',
             'plan'                => ['required', Rule::in(array_keys((array) config('plans.plans', [])))],
-            'admin_password'      => 'required|string|min:6',
+            'admin_password'      => ['required', 'string', Password::defaults()],
             'pos_enabled'         => 'sometimes|boolean',
             'paiement_bl_enabled' => 'sometimes|boolean',
             'ecom_enabled'        => 'sometimes|boolean',
@@ -343,7 +344,7 @@ class TenantController extends Controller
     public function resetPassword(Request $request, Tenant $tenant): JsonResponse
     {
         $validated = $request->validate([
-            'password' => 'required|string|min:6',
+            'password' => ['required', 'string', Password::defaults()],
         ]);
 
         $tenant->run(function () use ($validated) {
@@ -372,7 +373,7 @@ class TenantController extends Controller
     {
         $validated = $request->validate([
             'confirm'        => 'required|in:RESET',
-            'admin_password' => 'required|string|min:6',
+            'admin_password' => ['required', 'string', Password::defaults()],
         ]);
 
         $adminPassword = $validated['admin_password'];

@@ -147,6 +147,23 @@
               </div>
             </div>
 
+            <!-- Second facteur -->
+            <div v-if="needsCode">
+              <label for="login-code" class="block text-sm font-medium text-gray-300 mb-1.5">Code de vérification</label>
+              <input
+                id="login-code"
+                ref="codeInput"
+                v-model="form.code"
+                type="text"
+                inputmode="text"
+                autocomplete="one-time-code"
+                required
+                placeholder="123456"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-gray-600 bg-gray-900 text-input text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
+              />
+              <p class="text-xs text-gray-400 mt-1">Code à 6 chiffres de votre application, ou un code de secours.</p>
+            </div>
+
             <!-- Remember me -->
             <div class="flex items-center gap-2">
               <input
@@ -182,7 +199,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, nextTick, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useI18n } from 'vue-i18n'
@@ -192,7 +209,15 @@ const route = useRoute()
 const authStore = useAuthStore()
 const { t } = useI18n()
 
-const form = reactive({ email: '', password: '', remember: false })
+const form = reactive({ email: '', password: '', code: '', remember: false })
+const needsCode = ref(false)
+const codeInput = ref<HTMLInputElement | null>(null)
+
+// Changer d'identifiants repart de l'étape mot de passe.
+watch(() => [form.email, form.password], () => {
+  needsCode.value = false
+  form.code = ''
+})
 const loading = ref(false)
 const error = ref('')
 const showPassword = ref(false)
@@ -215,12 +240,18 @@ async function handleLogin() {
   loading.value = true
   error.value = ''
   try {
-    await authStore.login(form.email, form.password)
+    const result = await authStore.login(form.email, form.password, needsCode.value ? form.code : undefined)
+    if (result.two_factor_required) {
+      needsCode.value = true
+      await nextTick()
+      codeInput.value?.focus()
+      return
+    }
     const redirect = (route.query.redirect as string) || '/dashboard'
     router.push(redirect)
   } catch (err: unknown) {
-    const e = err as { response?: { data?: { errors?: { email?: string[] }; message?: string } } }
-    error.value = e.response?.data?.errors?.email?.[0] ?? e.response?.data?.message ?? t('auth.invalidCredentials')
+    const e = err as { response?: { data?: { errors?: { email?: string[]; code?: string[] }; message?: string } } }
+    error.value = e.response?.data?.errors?.code?.[0] ?? e.response?.data?.errors?.email?.[0] ?? e.response?.data?.message ?? t('auth.invalidCredentials')
   } finally {
     loading.value = false
   }

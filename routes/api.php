@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Controllers\Api\WarehouseStockController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\PermissionController;
+use App\Http\Controllers\Api\TwoFactorController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\Achats\DocumentAchatController;
 use App\Http\Controllers\Api\Ventes\DocumentVenteController;
@@ -108,6 +109,9 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::put('/profile', [AuthController::class, 'updateProfile']);
         Route::put('/profile/password', [AuthController::class, 'updatePassword']);
+        Route::post('/two-factor', [TwoFactorController::class, 'setup'])->middleware('throttle:5,1');
+        Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1');
+        Route::delete('/two-factor', [TwoFactorController::class, 'destroy'])->middleware('throttle:5,1');
     });
 
     // ── Dashboard ────────────────────────────────────────────────────────
@@ -557,6 +561,7 @@ Route::middleware(['auth:sanctum', 'tenant.active'])->group(function () {
         Route::get('users/{user}',       [UserController::class, 'show']);
         Route::put('users/{user}',       [UserController::class, 'update']);
         Route::delete('users/{user}',    [UserController::class, 'destroy']);
+        Route::delete('users/{user}/two-factor', [UserController::class, 'disableTwoFactor']);
 
         // Suppression DÉFINITIVE d'un document (pas de corbeille) : admin seulement, stock contrepassé, règlements supprimés.
         Route::delete('documents/{documentHeader}/definitif', [DocumentHeaderController::class, 'forceDestroy']);

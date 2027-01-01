@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rules\Password;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,9 +18,10 @@ class AuthController extends Controller
         $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
+            'code'     => ['nullable', 'string', 'max:20'],
         ]);
 
-        $result = $this->auth->login($request->email, $request->password);
+        $result = $this->auth->login($request->email, $request->password, $request->input('code'));
 
         return response()->json($result);
     }
@@ -52,7 +54,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'string', 'current_password'],
-            'password'         => ['required', 'string', 'min:8', 'confirmed'],
+            'password'         => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
         $user = $request->user();

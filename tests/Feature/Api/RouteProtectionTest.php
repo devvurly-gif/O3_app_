@@ -13,7 +13,7 @@ class RouteProtectionTest extends TestCase
 
     /** Routes volontairement ouvertes à tout compte connecté : son propre compte, ou du référentiel sans montant. */
     private const OPEN_TO_ANY_USER = [
-        '#^(GET|PUT|POST) api/auth/#',
+        '#^(GET|PUT|POST|DELETE) api/auth/#',
         '#^(GET|PUT) api/dashboard(/widgets)?$#',
         '#api/(notifications|push-subscriptions)#',
         '#^GET api/(tax-settings|settings|package-info|feature/\{feature\}/enabled|subscription)$#',

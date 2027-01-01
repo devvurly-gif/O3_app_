@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Central;
 
+use Illuminate\Validation\Rules\Password;
 use App\Http\Controllers\Controller;
 use App\Enums\TenantStatus;
 use App\Mail\TenantSignupNotificationMail;
@@ -124,7 +125,7 @@ class PublicRegistrationController extends Controller
             'admin_name'     => ['required', 'string', 'max:255'],
             'email'          => ['required', 'email', 'max:255', 'unique:tenants,email'],
             'phone'          => ['nullable', 'string', 'max:30'],
-            'password'       => ['required', 'string', 'min:8', 'confirmed'],
+            'password'       => ['required', 'string', 'confirmed', Password::defaults()],
             'accept_terms'   => ['required', 'accepted'],
         ], [
             'accept_terms.accepted' => 'Vous devez accepter les conditions générales de service.',

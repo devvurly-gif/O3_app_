@@ -65,6 +65,7 @@ export interface User extends BaseModel {
   is_active: boolean
   avatar: string | null
   structure_id: number | null
+  two_factor_enabled?: boolean
   /** Etat commercial du tenant, renvoye par /auth/me et /auth/login. */
   subscription?: SubscriptionSummary | null
 }
@@ -132,6 +133,8 @@ export interface LoginPayload {
 export interface LoginResponse {
   token: string
   user: User
+  /** Aucun jeton : un code à six chiffres est attendu. */
+  two_factor_required?: boolean
 }
 
 // ── Brand ─────────────────────────────────────────────────────────────────

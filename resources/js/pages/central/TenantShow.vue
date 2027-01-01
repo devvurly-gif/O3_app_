@@ -138,8 +138,8 @@ const resettingPassword = ref(false)
 
 async function resetPassword() {
   if (!tenant.value || !newPassword.value) return
-  if (newPassword.value.length < 6) {
-    toast.error('Le mot de passe doit contenir au moins 6 caractères.')
+  if (newPassword.value.length < 12) {
+    toast.error('Le mot de passe doit contenir au moins 12 caractères.')
     return
   }
   resettingPassword.value = true
@@ -166,8 +166,8 @@ async function resetDatabase() {
     toast.error('Tapez RESET pour confirmer.')
     return
   }
-  if (!resetAdminPassword.value || resetAdminPassword.value.length < 6) {
-    toast.error('Le mot de passe admin doit contenir au moins 6 caractères.')
+  if (!resetAdminPassword.value || resetAdminPassword.value.length < 12) {
+    toast.error('Le mot de passe admin doit contenir au moins 12 caractères.')
     return
   }
   resettingDb.value = true
@@ -727,7 +727,7 @@ function getPlanColor(plan: string) {
                 id="tenantshow-newpassword"
                 v-model="newPassword"
                 :type="showPassword ? 'text' : 'password'"
-                placeholder="Min. 6 caractères"
+                placeholder="Min. 12 caractères"
                 class="w-full px-3 py-2 pr-10 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-input text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
                 @keyup.enter="resetPassword"
               />
@@ -796,7 +796,7 @@ function getPlanColor(plan: string) {
                   id="tenantshow-resetadminpassword"
                   v-model="resetAdminPassword"
                   :type="showResetPassword ? 'text' : 'password'"
-                  placeholder="Min. 6 caractères"
+                  placeholder="Min. 12 caractères"
                   class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-input text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
                 />
                 <button
@@ -820,7 +820,7 @@ function getPlanColor(plan: string) {
               />
               <button
                 @click="resetDatabase"
-                :disabled="resettingDb || resetConfirmText !== 'RESET' || resetAdminPassword.length < 6"
+                :disabled="resettingDb || resetConfirmText !== 'RESET' || resetAdminPassword.length < 12"
                 class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <svg v-if="resettingDb" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">

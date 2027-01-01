@@ -185,8 +185,8 @@ onMounted(async () => {
           v-model="form.admin_password"
           type="password"
           required
-          minlength="6"
-          placeholder="Minimum 6 caractères"
+          minlength="12"
+          placeholder="Minimum 12 caractères"
           class="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-input focus:ring-2 focus:ring-orange-500"
         />
         <p v-if="errors.admin_password" class="text-xs text-red-500 mt-1">{{ errors.admin_password[0] }}</p>

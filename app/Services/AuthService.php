@@ -13,16 +13,17 @@ class AuthService
     public function __construct(
         private UserRepositoryInterface $users,
         private PlanService $plans,
+        private TwoFactorService $twoFactor,
     ) {
     }
 
     /**
      * Authenticate a user by email/password credentials.
      *
-     * @return array{token: string, user: array}
+     * @return array{token: string, user: array}|array{two_factor_required: true}
      * @throws ValidationException
      */
-    public function login(string $email, string $password): array
+    public function login(string $email, string $password, ?string $code = null): array
     {
         $user = $this->users->findByEmail($email)?->load('role.permissions');
 
@@ -49,6 +50,14 @@ class AuthService
             throw ValidationException::withMessages([
                 'email' => ['La fonctionnalité POS n\'est pas activée pour ce compte. Contactez votre administrateur.'],
             ]);
+        }
+
+        // Aucun jeton tant que le second facteur n'est pas fourni.
+        if ($user->two_factor_enabled) {
+            if ($code === null || trim($code) === '') {
+                return ['two_factor_required' => true];
+            }
+            $this->twoFactor->challenge($user, $code);
         }
 
         $this->users->revokeApiTokens($user, 'api');
@@ -81,6 +90,7 @@ class AuthService
             'role_id'     => $user->role_id,
             'permissions' => $user->role?->permissions->pluck('name')->toArray() ?? [],
             'avatar'         => $user->avatar,
+            'two_factor_enabled' => $user->two_factor_enabled,
             // Slugs utilisés par le frontend pour le menu et les pages
             // (auth.hasModule('pos'/'ecom'/…)).
             'active_modules' => $this->activeModules(),

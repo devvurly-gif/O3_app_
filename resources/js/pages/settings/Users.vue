@@ -87,6 +87,14 @@
             </svg>
           </button>
           <button
+            v-if="row.two_factor_enabled"
+            class="whitespace-nowrap px-2 py-1 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+            title="Retirer la double authentification (téléphone perdu)"
+            @click="removeTwoFactor(row)"
+          >
+            Retirer 2FA
+          </button>
+          <button
             class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition"
             :title="$t('common.delete')"
             @click="confirmDelete(row)"
@@ -168,7 +176,8 @@
               v-model="form.password"
               type="password"
               :required="!editTarget"
-              placeholder="••••••••"
+              minlength="12"
+              placeholder="12 caractères minimum"
               class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-input focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
             />
           </div>
@@ -251,6 +260,7 @@ import BaseTable from '@/components/BaseTable.vue'
 import BasePagination from '@/components/BasePagination.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import { useToastStore } from '@/stores/toastStore'
+import http from '@/services/http'
 
 const { t } = useI18n()
 const store = useUserStore()
@@ -291,7 +301,12 @@ const filteredRows = computed(() => {
   const q = search.value.trim().toLowerCase()
   const r = roleFilter.value
   const s = statusFilter.value
-  return items.value.filter((u) => {
+  // La liste ne donne que role_id : le nom vient des rôles chargés.
+  const withRole = items.value.map((u) => ({
+    ...u,
+    role: roleStore.items.find((role) => role.id === u.role_id)?.name ?? '',
+  }))
+  return withRole.filter((u) => {
     const matchSearch =
       !q ||
       u.name?.toLowerCase().includes(q) ||
@@ -347,6 +362,15 @@ async function submit() {
     showModal.value = false
   } catch { /* Axios interceptor shows toast */ }
   saving.value = false
+}
+
+async function removeTwoFactor(row: Record<string, unknown>) {
+  if (!window.confirm(`Retirer la double authentification de ${row.name} ? Ses sessions seront fermées.`)) return
+  try {
+    await http.delete(`/users/${row.id}/two-factor`)
+    await store.fetchAll()
+    toast.success('Double authentification retirée.')
+  } catch { /* Axios interceptor shows toast */ }
 }
 
 function confirmDelete(row: Record<string, unknown>) {

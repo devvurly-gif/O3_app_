@@ -56,6 +56,11 @@ class RoleController extends Controller
             'permissions.*' => ['integer', 'exists:permissions,id'],
         ]);
 
+        // Le code reconnaît les rôles système à leur nom : il ne change pas.
+        if ($role->is_system) {
+            unset($data['name']);
+        }
+
         $role = $this->roleService->update($role, $data);
 
         return response()->json($role);

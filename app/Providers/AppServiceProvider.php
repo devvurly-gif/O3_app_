@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Validation\Rules\Password;
 use App\Mail\Transport\ResendTransport;
 use App\Models\DocumentHeader;
 use App\Models\Payment;
@@ -34,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Tout mot de passe nouveau ou changé ; les anciens restent valables.
+        Password::defaults(fn () => Password::min(12));
+
         // Les modifications de formules et de prix faites depuis la gestion des tenants se fusionnent dans config('plans').
         \App\Services\PlanCatalog::apply();
 

@@ -251,8 +251,8 @@ const canSubmit = computed(() =>
                 v-model="form.password"
                 type="password"
                 required
-                minlength="8"
-                placeholder="8 caractères minimum"
+                minlength="12"
+                placeholder="12 caractères minimum"
                 class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-input text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
               />
               <p v-if="errors.password" class="mt-1 text-xs text-red-500">{{ errors.password[0] }}</p>

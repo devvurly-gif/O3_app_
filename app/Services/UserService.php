@@ -30,10 +30,15 @@ class UserService
             unset($data['password']);
         }
 
+        $demoted = isset($data['role_id']) && (int) $data['role_id'] !== (int) $user->role_id;
+        if ($demoted || (array_key_exists('is_active', $data) && ! $data['is_active'])) {
+            $this->keepAnAdmin($user);
+        }
+
         // Un compte coupé, rétrogradé ou dont le mot de passe change ne garde
         // aucune session ouverte (sauf celle de qui se modifie lui-même).
         $revoke = isset($data['password'])
-            || (isset($data['role_id']) && (int) $data['role_id'] !== (int) $user->role_id)
+            || $demoted
             || (array_key_exists('is_active', $data) && ! $data['is_active']);
 
         $this->users->update($user, $data);
@@ -56,7 +61,26 @@ class UserService
             throw new \LogicException('Cannot delete your own account.');
         }
 
+        $this->keepAnAdmin($user);
+
         $user->tokens()->delete();
         $this->users->delete($user);
+    }
+
+    /** Refuse de couper, rétrograder ou supprimer le seul administrateur actif. */
+    private function keepAnAdmin(User $user): void
+    {
+        if (! $user->isAdmin() || ! $user->is_active) {
+            return;
+        }
+
+        $others = User::whereKeyNot($user->id)
+            ->where('is_active', true)
+            ->whereHas('role', fn ($q) => $q->where('name', 'admin'))
+            ->exists();
+
+        if (! $others) {
+            throw new \LogicException('Impossible : c\'est le dernier administrateur actif. Donnez d\'abord ce rôle à un autre compte.');
+        }
     }
 }

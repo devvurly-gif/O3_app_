@@ -60,8 +60,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   // ── Actions ──────────────────────────────────────────────────────────────
-  async function login(email: string, password: string): Promise<LoginResponse> {
-    const { data } = await http.post<LoginResponse>('/auth/login', { email, password })
+  async function login(email: string, password: string, code?: string): Promise<LoginResponse> {
+    const { data } = await http.post<LoginResponse>('/auth/login', { email, password, code })
+    if (data.two_factor_required) return data
     setToken(data.token)
     setUser(data.user)
     return data
