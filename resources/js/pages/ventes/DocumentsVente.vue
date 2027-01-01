@@ -20,6 +20,11 @@ const toCollect = computed(() => route.query.a_encaisser === '1')
 const store = useDocumentVenteStore()
 const toast = useToastStore()
 const auth = useAuthStore()
+const canCreate = computed(() =>
+  auth.hasAnyPermission(
+    ...['QuoteSale', 'CustomerOrder', 'DeliveryNote', 'InvoiceSale', 'CreditNoteSale'].map((t) => `doc_${t}.create`),
+  ),
+)
 const { date: fmtDate, fmt } = useFormat()
 
 // Suppression définitive (admin) : le document, ses règlements et ses mouvements de stock disparaissent.
@@ -356,6 +361,7 @@ async function submitPayment() {
           <span class="hidden sm:inline">{{ exporting ? 'Export...' : 'Export Excel' }}</span>
         </button>
         <router-link
+          v-if="canCreate"
           to="/ventes/documents/create"
           class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-orange-700 text-white text-sm font-medium rounded-lg hover:bg-orange-800 transition"
         >

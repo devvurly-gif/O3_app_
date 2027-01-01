@@ -188,6 +188,15 @@ class AccountSecurityTest extends TestCase
         $this->assertTrue($terminal->fresh()->collect_invoices);
     }
 
+    public function test_a_cashier_cannot_create_an_invoice(): void
+    {
+        $till = User::factory()->cashier()->create();
+        $note = \App\Models\DocumentHeader::factory()->create(['document_type' => 'DeliveryNote', 'status' => 'confirmed']);
+
+        $this->actingAs($till, 'sanctum')->postJson('/api/documents', ['document_type' => 'InvoiceSale'])->assertForbidden();
+        $this->actingAs($till, 'sanctum')->postJson('/api/ventes/documents/regrouper-bls', ['ids' => [$note->id]])->assertForbidden();
+    }
+
     public function test_a_system_role_keeps_its_name(): void
     {
         $admin = $this->admin();

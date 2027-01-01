@@ -1,4 +1,5 @@
 ﻿<script setup lang="ts">
+import { useAuthStore } from '@/stores/authStore'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDocumentVenteStore } from '@/stores/ventes/useDocumentVenteStore'
@@ -61,13 +62,18 @@ watch(() => route.params.id, (newId) => {
   if (newId) loadDocument()
 })
 
-const canEdit = computed(() => doc.value?.status === 'draft')
-const canConfirm = computed(() => doc.value?.status === 'draft')
+const auth = useAuthStore()
+// Les boutons suivent les droits du rôle : le serveur refuse de toute façon le reste.
+const may = (action: string, type = doc.value?.document_type) => auth.hasPermission(`doc_${type}.${action}`)
+const canEdit = computed(() => doc.value?.status === 'draft' && may('update'))
+const canConfirm = computed(() => doc.value?.status === 'draft' && may('update'))
+const canDuplicate = computed(() => may('create') && String(doc.value?.document_type) !== 'TicketSale')
 const canConvert = computed(() => {
   if (!doc.value) return false
-  if (doc.value.document_type === 'QuoteSale' && doc.value.status === 'confirmed') return true
-  if (doc.value.document_type === 'CustomerOrder' && doc.value.status === 'confirmed') return true
-  if (doc.value.document_type === 'DeliveryNote' && ['confirmed', 'delivered'].includes(doc.value.status)) return true
+  if (doc.value.document_type === 'QuoteSale' && doc.value.status === 'confirmed') return may('create', 'CustomerOrder')
+  if (doc.value.document_type === 'CustomerOrder' && doc.value.status === 'confirmed') return may('create', 'DeliveryNote')
+  if (doc.value.document_type === 'DeliveryNote' && ['confirmed', 'delivered'].includes(doc.value.status))
+    return may('create', 'InvoiceSale')
   return false
 })
 const canPay = computed(() => {
@@ -82,16 +88,17 @@ const canPay = computed(() => {
 })
 // Cancelling is a draft-only affair. Once a document is committed its stock
 // has moved and its reference is spent — undoing it means a return document.
-const canCancel = computed(() => doc.value?.status === 'draft')
+const canCancel = computed(() => doc.value?.status === 'draft' && may('update'))
 
 const canReturn = computed(() => {
   if (!doc.value) return false
   return (
+    may('create', 'CreditNoteSale') &&
     ['DeliveryNote', 'InvoiceSale'].includes(doc.value.document_type) &&
     ['confirmed', 'delivered', 'pending', 'paid', 'partial'].includes(doc.value.status)
   )
 })
-const canDelete = computed(() => doc.value?.status === 'draft')
+const canDelete = computed(() => doc.value?.status === 'draft' && may('delete'))
 
 const convertLabel = computed(() => {
   if (doc.value?.document_type === 'QuoteSale') return 'Transformer en BC'
@@ -418,6 +425,7 @@ const paymentProgress = computed(() => {
             <span class="hidden sm:inline">Aperçu</span>
           </button>
           <button
+            v-if="canDuplicate"
             class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
             @click="duplicateDocument"
           >

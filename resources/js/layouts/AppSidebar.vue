@@ -425,6 +425,7 @@
 </template>
 
 <script setup lang="ts">
+import { cashierMayOpen } from '@/utils/cashierAccess'
 import { PURCHASE_TYPES, SALES_TYPES, STOCK_TYPES, viewAny } from '@/utils/documentPermissions'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -978,6 +979,7 @@ const tenantGroups: SidebarGroup[] = [
 
 // ── Filtering: permission + module ───────────────────────────────────
 function canSee(link: SidebarLink): boolean {
+  if (auth.userRole === 'cashier' && auth.hasModule('pos') && !cashierMayOpen(link.to)) return false
   if (link.module && !auth.hasModule(link.module)) return false
   if (link.anyOf && !auth.hasAnyPermission(...link.anyOf)) return false
   if (!link.permission) return true

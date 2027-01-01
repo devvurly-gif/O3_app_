@@ -1,3 +1,4 @@
+import { cashierMayOpen } from '@/utils/cashierAccess'
 import { PURCHASE_TYPES, SALES_TYPES, viewAny } from '@/utils/documentPermissions'
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
@@ -404,6 +405,12 @@ router.beforeEach(async (to, from) => {
   const arriving = from === START_LOCATION || from.path === '/login'
   if (arriving && to.path === '/dashboard' && !onCentralDomain && auth.userRole === 'cashier'
     && auth.hasModule('pos') && auth.hasPermission('pos.access')) {
+    return { path: '/pos' }
+  }
+
+  // Le caissier ne sort pas de la caisse et des documents de vente.
+  if (!onCentralDomain && auth.userRole === 'cashier' && auth.hasModule('pos') && auth.hasPermission('pos.access')
+    && !cashierMayOpen(to.path)) {
     return { path: '/pos' }
   }
 
