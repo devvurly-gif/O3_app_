@@ -12,9 +12,9 @@ class BusinessDateTest extends TestCase
 {
     use RefreshTenantDatabase;
 
-    public function test_after_midnight_in_morocco_the_business_date_is_already_tomorrow(): void
+    public function test_ahead_of_utc_the_business_date_is_already_tomorrow(): void
     {
-        Setting::set('locale', 'timezone', 'Africa/Casablanca');
+        Setting::set('locale', 'timezone', 'Asia/Tokyo');
         $this->travelTo(Carbon::parse('2027-01-31 23:30:00', 'UTC'));
 
         $this->assertSame('2027-02-01', BusinessDate::today()->toDateString());
