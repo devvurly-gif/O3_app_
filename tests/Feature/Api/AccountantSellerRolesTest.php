@@ -38,6 +38,21 @@ class AccountantSellerRolesTest extends TestCase
         $this->as('manager')->getJson("/api/third-partners/{$supplier->id}")->assertOk();
     }
 
+    public function test_the_warehouse_keeper_sees_no_treasury_once_migrated(): void
+    {
+        $this->as('warehouse')->getJson('/api/treasury/summary')->assertForbidden();
+
+        // Situation d'avant, puis migration.
+        $keeper = User::factory()->warehouse()->create();
+        $keeper->role->permissions()->syncWithoutDetaching(
+            Permission::firstOrCreate(['name' => 'treasury.view'], ['module' => 'treasury', 'action' => 'view', 'display_name' => 'x'])->id,
+        );
+
+        (require database_path('migrations/tenant/2027_01_01_000002_remove_treasury_from_warehouse.php'))->up();
+
+        $this->assertNotContains('treasury.view', $keeper->role->permissions()->pluck('name')->all());
+    }
+
     public function test_the_accountant_reads_and_settles_without_managing(): void
     {
         $this->as('accountant')->getJson('/api/treasury/summary')->assertOk();

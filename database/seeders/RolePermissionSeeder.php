@@ -170,6 +170,8 @@ class RolePermissionSeeder extends Seeder
 
             // Warehouse: *.view + stock.* + warehouses.*
             'warehouse' => static function (string $name): bool {
+                // L'argent ne concerne pas le dépôt.
+                if ($name === 'treasury.view') return false;
                 if (str_ends_with($name, '.view')) return true;
                 if (str_starts_with($name, 'stock.')) return true;
                 if (str_starts_with($name, 'warehouses.')) return true;

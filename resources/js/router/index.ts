@@ -1,5 +1,5 @@
 import { PURCHASE_TYPES, SALES_TYPES, viewAny } from '@/utils/documentPermissions'
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -354,7 +354,7 @@ const router = createRouter({
   routes,
 })
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   const auth = useAuthStore()
 
   if (to.meta.public) return undefined
@@ -397,6 +397,14 @@ router.beforeEach(async (to) => {
     if (!auth.isAuthenticated) {
       return { path: '/login' }
     }
+  }
+
+  // La caisse est la page d'accueil du caissier : à la connexion et à l'ouverture
+  // de l'application. Le tableau de bord reste accessible depuis la caisse.
+  const arriving = from === START_LOCATION || from.path === '/login'
+  if (arriving && to.path === '/dashboard' && !onCentralDomain && auth.userRole === 'cashier'
+    && auth.hasModule('pos') && auth.hasPermission('pos.access')) {
+    return { path: '/pos' }
   }
 
   // ── 3. Admin-only guard ────────────────────────────────────────
