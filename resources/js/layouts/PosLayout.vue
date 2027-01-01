@@ -20,9 +20,12 @@
         <router-link
           v-if="posStore.currentTerminal?.collect_invoices && auth.hasPermission('payments.create') && auth.hasPermission('doc_InvoiceSale.view')"
           to="/ventes/documents?a_encaisser=1"
-          class="text-xs bg-orange-700 hover:bg-orange-800 px-3 py-1.5 rounded-lg transition"
+          class="inline-flex items-center text-xs bg-orange-700 hover:bg-orange-800 px-3 py-1.5 rounded-lg transition"
         >
           Factures à encaisser
+        </router-link>
+        <router-link to="/profile" class="inline-flex items-center text-xs text-slate-300 hover:text-white px-2 py-1.5 transition">
+          Mon profil
         </router-link>
         <button
           type="button"

@@ -1,5 +1,12 @@
 ﻿<template>
   <div class="max-w-2xl mx-auto space-y-6">
+    <router-link
+      v-if="auth.userRole === 'cashier' && auth.hasModule('pos')"
+      to="/pos"
+      class="inline-block text-sm font-semibold text-orange-700 dark:text-orange-300 hover:underline"
+    >
+      Retour à la caisse
+    </router-link>
     <!-- Profile Info -->
     <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
