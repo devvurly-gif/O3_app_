@@ -296,6 +296,19 @@ class PublicRegistrationController extends Controller
         // ne lisait : il ne se terminait jamais.
         $this->subscriptions->startTrial($tenant);
 
+        // Même espace prêt à l'emploi qu'un client créé depuis la console. Ici
+        // et non à l'inscription : le terminal de caisse dépend des capacités,
+        // que l'essai vient d'ouvrir. Un échec ne doit pas bloquer l'activation,
+        // le lien de vérification étant déjà consommé.
+        try {
+            $tenant->run(fn () => (new \Database\Seeders\TenantDefaultDataSeeder())->run((bool) $tenant->pos_enabled));
+        } catch (\Throwable $e) {
+            Log::error('Default data seeding failed after verification', [
+                'tenant_id' => $tenant->id,
+                'error'     => $e->getMessage(),
+            ]);
+        }
+
         $tenant->load('domains');
         $domain = $tenant->domains->first()?->domain;
         $protocol = $request->isSecure() ? 'https' : 'http';
