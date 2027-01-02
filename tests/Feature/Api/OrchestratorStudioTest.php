@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Services\Agents\CustomAgentRunner;
 use App\Models\Agent;
 use App\Models\AgentDirective;
 use App\Models\AgentEvent;
@@ -285,6 +286,22 @@ class OrchestratorStudioTest extends TestCase
         });
         // Aucune écriture : les produits et leur stock sont intacts.
         $this->assertSame(2.0, (float) WarehouseHasStock::where('product_id', $low->id)->value('stockLevel'));
+    }
+
+    public function test_a_tool_called_without_arguments_is_sent_back_as_an_object(): void
+    {
+        $agent = $this->stockAgent(scopes: ['catalogue']);
+        $this->modelSays(
+            [$this->toolUse('qualite_fiches', [])],
+            [$this->toolUse('submit_report', ['report' => 'Fiches contrôlées.', 'level' => 'ok'], 'toolu_2')],
+        );
+
+        $this->assertNotNull(app(CustomAgentRunner::class)->run($agent, 'Contrôle le catalogue.'));
+
+        // L'API refuse (400) un "input" rendu sous forme de liste vide.
+        $second = Http::recorded()->last()[0]->body();
+        $this->assertStringContainsString('"input":{}', $second);
+        $this->assertStringNotContainsString('"input":[]', $second);
     }
 
     public function test_an_inactive_agent_is_not_run_and_a_failing_run_says_why(): void

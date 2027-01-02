@@ -78,7 +78,10 @@ class CustomAgentRunner
                     ]);
 
                 if (!$response->successful()) {
-                    Log::warning("Agent recruté : réponse {$response->status()} de l'API Anthropic.");
+                    // Le détail reste au journal du serveur : sans lui un refus (400) est indiagnosticable.
+                    Log::warning("Agent recruté : réponse {$response->status()} de l'API Anthropic.", [
+                        'detail' => mb_substr((string) $response->json('error.message'), 0, 300),
+                    ]);
                     $this->failure = $this->interpreter->describe($response->status(), (string) $response->json('error.message'));
 
                     return null;
@@ -100,7 +103,11 @@ class CustomAgentRunner
                     }
                 }
 
-                $messages[] = ['role' => 'assistant', 'content' => $content];
+                // Un outil appelé sans paramètre revient en [] après décodage : l'API exige un objet {}.
+                $messages[] = ['role' => 'assistant', 'content' => array_map(
+                    fn ($b) => ($b['type'] ?? null) === 'tool_use' ? [...$b, 'input' => (object) ($b['input'] ?? [])] : $b,
+                    $content,
+                )];
                 $results = [];
                 foreach ($toolUses as $use) {
                     $name = (string) ($use['name'] ?? '');
